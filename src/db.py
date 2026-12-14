@@ -213,3 +213,36 @@ def export_players_csv():
     for player in list_players():
         writer.writerow({key: player.get(key, "") for key in fields})
     return output.getvalue().encode("utf-8-sig")
+
+
+def _export_rows_csv(rows, fields):
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=fields, extrasaction="ignore")
+    writer.writeheader()
+    for row in rows:
+        writer.writerow({key: row.get(key, "") for key in fields})
+    return output.getvalue().encode("utf-8-sig")
+
+
+def export_evaluations_csv():
+    if is_supabase_configured():
+        rows = (_supabase_client().table("evaluations").select("*")
+                .order("id").execute().data or [])
+    else:
+        with get_connection() as conn:
+            rows = _dicts(conn.execute("SELECT * FROM evaluations ORDER BY id").fetchall())
+    fields = ["id", "player_id", "technical", "tactical", "physical", "mental",
+              "decision_making", "overall", "evaluator", "context", "comments", "created_at"]
+    return _export_rows_csv(rows, fields)
+
+
+def export_matches_csv():
+    if is_supabase_configured():
+        rows = (_supabase_client().table("matches").select("*")
+                .order("id").execute().data or [])
+    else:
+        with get_connection() as conn:
+            rows = _dicts(conn.execute("SELECT * FROM matches ORDER BY id").fetchall())
+    fields = ["id", "match_date", "opponent", "competition", "own_team",
+              "result", "phase", "notes", "created_at"]
+    return _export_rows_csv(rows, fields)

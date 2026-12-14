@@ -333,3 +333,97 @@ def export_matches_csv():
     fields = ["id", "match_date", "opponent", "competition", "own_team",
               "result", "phase", "notes", "created_at"]
     return _export_rows_csv(rows, fields)
+
+
+def import_scouting_evaluations_json(file_obj):
+    """Import an audited batch using only the app's existing evaluation fields and role criteria.
+
+    JSON shape:
+      {"batch_id": "...", "evaluations": [{
+        "player_name": "...", "position": "DFC",
+        "technical": 7.0, "tactical": 7.0, "physical": 7.0,
+        "mental": 7.0, "decision_making": 7.0,
+        "role": "Central constructor",
+        "role_scores": {"Pase progresivo": 7.0, ...},
+        "context": "...", "evidence": "...", "confidence": "media"
+      }]}
+    """
+    from src.role_profiles import get_role_profile
+
+    raw = file_obj.read()
+    if isinstance(raw, bytes):
+        raw = raw.decode("utf-8-sig")
+    payload = json.loads(raw)
+    batch_id = str(payload.get("batch_id", "")).strip()
+    records = payload.get("evaluations", [])
+    if not batch_id or not records:
+        raise ValueError("El JSON debe incluir batch_id y una lista evaluations no vacía.")
+    if len(batch_id) > 80:
+        raise ValueError("batch_id demasiado largo.")
+
+    players_by_name = {
+        _normalized_player_name(player["name"]): player
+        for player in list_players()
+    }
+    added_individual = 0
+    added_role = 0
+    skipped = []
+    for index, record in enumerate(records, start=1):
+        name = str(record.get("player_name", "")).strip()
+        player = players_by_name.get(_normalized_player_name(name))
+        if not player:
+            skipped.append(f"{name or 'Registro ' + str(index)}: jugador no encontrado")
+            continue
+        position = str(record.get("position", player.get("position", ""))).strip()
+        if position != player.get("position"):
+            skipped.append(f"{name}: posición del archivo no coincide con la ficha")
+            continue
+        marker = f"[AUTO-SCOUTING:{batch_id}]"
+        evidence = str(record.get("evidence", "")).strip()
+        confidence = str(record.get("confidence", "no indicada")).strip()
+        context = (str(record.get("context", "")).strip() + " " + marker).strip()
+        comments = f"Evidencia: {evidence or 'No especificada'}. Confianza: {confidence}."
+        individual_fields = ("technical", "tactical", "physical", "mental", "decision_making")
+        if all(field in record and record[field] is not None for field in individual_fields):
+            existing = get_evaluations(player["id"])
+            if not any(marker in str(item.get("context", "")) for item in existing):
+                scores = {field: float(record[field]) for field in individual_fields}
+                add_evaluation(player["id"], scores, "Carga de scouting auditada", context, comments)
+                added_individual += 1
+
+        role = str(record.get("role", "")).strip()
+        role_values = record.get("role_scores") or {}
+        if role and role_values:
+            try:
+                profile = get_role_profile(position, role)
+            except (KeyError, TypeError):
+                skipped.append(f"{name}: rol no válido ({role})")
+                continue
+            criteria = profile["criteria"]
+            expected = {item["criterion"]: item["weight"] for item in criteria}
+            if set(role_values) != set(expected):
+                skipped.append(f"{name}: indicadores incompletos o distintos para {role}")
+                continue
+            existing_roles = get_role_evaluations(player["id"])
+            already_imported = any(
+                item.get("position") == position and item.get("role") == role
+                and marker in str(item.get("context", ""))
+                for item in existing_roles
+            )
+            if not already_imported:
+                weighted_scores = {
+                    criterion: {"score": float(role_values[criterion]), "weight": weight}
+                    for criterion, weight in expected.items()
+                }
+                add_role_evaluation(
+                    player["id"], position, role, weighted_scores,
+                    "Carga de scouting auditada", context, comments
+                )
+                added_role += 1
+
+    return {
+        "individual_added": added_individual,
+        "role_added": added_role,
+        "skipped": skipped,
+        "batch_id": batch_id,
+    }

@@ -9,7 +9,7 @@ import streamlit as st
 from src.db import (
     init_db, list_players, add_player, update_player, delete_player,
     list_matches, add_match, add_evaluation, get_evaluations,
-    import_players_csv, export_players_csv, is_supabase_configured, get_storage_backend
+    import_players_csv, export_players_csv, export_evaluations_csv, export_matches_csv, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 
@@ -202,6 +202,9 @@ elif page == "Importar / exportar":
         except Exception as exc:
             st.error(f"No se pudo importar el archivo: {exc}")
     if players:
-        csv_bytes = export_players_csv()
-        st.download_button("Descargar base de jugadores (CSV)", data=csv_bytes, file_name="football_scouting_players.csv", mime="text/csv")
-    st.caption(f"Almacenamiento activo: {get_storage_backend()}. Mantén copias de seguridad periódicas.")
+        st.download_button("Descargar jugadores (CSV)", data=export_players_csv(), file_name="football_scouting_players.csv", mime="text/csv")
+    if list_players():
+        st.download_button("Descargar evaluaciones (CSV)", data=export_evaluations_csv(), file_name="football_scouting_evaluations.csv", mime="text/csv")
+    if list_matches():
+        st.download_button("Descargar partidos y observaciones (CSV)", data=export_matches_csv(), file_name="football_scouting_matches.csv", mime="text/csv")
+    st.caption(f"Almacenamiento activo: {get_storage_backend()}. Para una copia completa, descarga los tres CSV antes de migrar.")

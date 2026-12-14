@@ -9,7 +9,7 @@ import streamlit as st
 from src.db import (
     init_db, list_players, add_player, update_player, delete_player,
     list_matches, add_match, add_evaluation, get_evaluations,
-    import_players_csv, export_players_csv
+    import_players_csv, export_players_csv, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 
@@ -17,6 +17,14 @@ st.set_page_config(page_title="Football Scouting Analytics", page_icon="⚽", la
 init_db()
 
 st.title("⚽ Football Scouting & Performance Analytics")
+if is_supabase_configured():
+    st.success("Almacenamiento conectado: Supabase PostgreSQL.")
+else:
+    st.warning(
+        "Almacenamiento actual: SQLite local. Para persistencia fiable en Streamlit Cloud, "
+        "configura Supabase siguiendo los pasos de README.md. No uses esta instancia como "
+        "única copia de datos profesionales."
+    )
 st.caption("Plataforma de trabajo para scouting, evaluación y análisis futbolístico.")
 
 players = list_players()
@@ -196,4 +204,4 @@ elif page == "Importar / exportar":
     if players:
         csv_bytes = export_players_csv()
         st.download_button("Descargar base de jugadores (CSV)", data=csv_bytes, file_name="football_scouting_players.csv", mime="text/csv")
-    st.caption("La base de datos SQLite se guarda localmente en la carpeta data/. Haz copias de seguridad periódicas.")
+    st.caption(f"Almacenamiento activo: {get_storage_backend()}. Mantén copias de seguridad periódicas.")

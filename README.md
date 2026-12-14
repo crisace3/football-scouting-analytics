@@ -34,7 +34,22 @@ También se admiten las variables de entorno `SUPABASE_URL` y `SUPABASE_KEY`.
 
 ## Importante: datos existentes
 
-La configuración de Supabase no migra automáticamente los datos que ya están en el archivo SQLite del hosting. Antes de cambiar el backend, exporta los jugadores desde **Importar / exportar** y guarda el CSV. Las evaluaciones y partidos deben exportarse o migrarse por separado antes de abandonar la instancia SQLite. No borres la base anterior hasta verificar la nueva.
+La configuración de Supabase no migra automáticamente los datos que ya están en SQLite. Antes de activar Supabase:
+
+1. En **Importar / exportar**, descarga los tres archivos: jugadores, evaluaciones y partidos/observaciones.
+2. En Supabase, importa los CSV en este orden: `players`, `evaluations`, `matches` (los IDs de jugador deben conservarse para mantener las relaciones).
+3. Tras importar, ejecuta en SQL Editor para sincronizar los contadores de IDs:
+
+```sql
+select setval(pg_get_serial_sequence('public.players','id'), coalesce(max(id), 1), max(id) is not null) from public.players;
+select setval(pg_get_serial_sequence('public.evaluations','id'), coalesce(max(id), 1), max(id) is not null) from public.evaluations;
+select setval(pg_get_serial_sequence('public.matches','id'), coalesce(max(id), 1), max(id) is not null) from public.matches;
+```
+
+4. Añade los secretos de Supabase en Streamlit Cloud y reinicia la app.
+5. Comprueba que jugadores, evaluaciones y partidos aparecen correctamente y crea un registro de prueba.
+
+No borres la instancia anterior ni los CSV hasta verificar la migración.
 
 ## Desarrollo local
 

@@ -1,0 +1,199 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+from src.db import (
+    init_db, list_players, add_player, update_player, delete_player,
+    list_matches, add_match, add_evaluation, get_evaluations,
+    import_players_csv, export_players_csv
+)
+from src.scoring import calculate_overall, CATEGORY_FIELDS
+
+st.set_page_config(page_title="Football Scouting Analytics", page_icon="⚽", layout="wide")
+init_db()
+
+st.title("⚽ Football Scouting & Performance Analytics")
+st.caption("Plataforma de trabajo para scouting, evaluación y análisis futbolístico.")
+
+players = list_players()
+page = st.sidebar.radio(
+    "Navegación",
+    ["Dashboard", "Jugadores", "Evaluación técnica", "Comparador", "Partidos y observaciones", "Importar / exportar"]
+)
+
+if page == "Dashboard":
+    st.subheader("Resumen de scouting")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Jugadores registrados", len(players))
+    c2.metric("Partidos registrados", len(list_matches()))
+    avg = round(sum(p["overall"] for p in players) / len(players), 1) if players else 0
+    c3.metric("Media de valoración", avg if players else "—")
+    if players:
+        df = pd.DataFrame(players)
+        st.subheader("Jugadores por posición")
+        pos = df["position"].fillna("Sin posición").value_counts().rename_axis("Posición").reset_index(name="Jugadores")
+        st.plotly_chart(px.bar(pos, x="Posición", y="Jugadores"), use_container_width=True)
+        st.subheader("Mejores valoraciones globales")
+        top = df.sort_values("overall", ascending=False).head(10)
+        st.dataframe(top[["name", "team", "position", "age", "overall"]], use_container_width=True, hide_index=True)
+    else:
+        st.info("Todavía no hay jugadores. Añade el primero desde la sección Jugadores.")
+
+elif page == "Jugadores":
+    st.subheader("Base de datos de jugadores")
+    with st.expander("Añadir jugador", expanded=not players):
+        with st.form("new_player"):
+            a, b, c = st.columns(3)
+            name = a.text_input("Nombre *")
+            team = b.text_input("Equipo")
+            position = c.selectbox("Posición", ["POR", "DFC", "LD", "LI", "MC", "MCD", "MP", "ED", "EI", "DC", "Otro"])
+            d, e, f = st.columns(3)
+            age = d.number_input("Edad", min_value=14, max_value=50, value=20)
+            foot = e.selectbox("Pierna dominante", ["Derecha", "Izquierda", "Ambas", "Desconocida"])
+            competition = f.text_input("Competición")
+            notes = st.text_area("Notas")
+            submitted = st.form_submit_button("Guardar jugador", type="primary")
+            if submitted:
+                if not name.strip():
+                    st.error("El nombre es obligatorio.")
+                else:
+                    add_player(name.strip(), team.strip(), position, int(age), foot, competition.strip(), notes.strip())
+                    st.success("Jugador guardado.")
+                    st.rerun()
+
+    if players:
+        df = pd.DataFrame(players)
+        search = st.text_input("Buscar por nombre, equipo o posición")
+        if search:
+            mask = df.astype(str).apply(lambda col: col.str.contains(search, case=False, na=False)).any(axis=1)
+            df = df[mask]
+        st.dataframe(df[["id", "name", "team", "position", "age", "foot", "overall"]], use_container_width=True, hide_index=True)
+        st.markdown("#### Editar o eliminar")
+        options = {f'{p["name"]} · {p["team"] or "Sin equipo"} (#{p["id"]})': p for p in players}
+        selected_label = st.selectbox("Selecciona un jugador", list(options))
+        selected = options[selected_label]
+        with st.form("edit_player"):
+            x, y, z = st.columns(3)
+            new_name = x.text_input("Nombre", value=selected["name"])
+            new_team = y.text_input("Equipo", value=selected["team"] or "")
+            positions = ["POR", "DFC", "LD", "LI", "MC", "MCD", "MP", "ED", "EI", "DC", "Otro"]
+            new_pos = z.selectbox("Posición", positions, index=positions.index(selected["position"]) if selected["position"] in positions else 10)
+            new_age = st.number_input("Edad", min_value=14, max_value=50, value=int(selected["age"] or 20))
+            new_notes = st.text_area("Notas", value=selected["notes"] or "")
+            save = st.form_submit_button("Actualizar ficha")
+            if save:
+                update_player(selected["id"], new_name, new_team, new_pos, int(new_age), new_notes)
+                st.success("Ficha actualizada.")
+                st.rerun()
+        if st.button("Eliminar jugador seleccionado", type="secondary"):
+            delete_player(selected["id"])
+            st.warning("Jugador eliminado.")
+            st.rerun()
+    else:
+        st.info("No hay jugadores registrados todavía.")
+
+elif page == "Evaluación técnica":
+    st.subheader("Evaluación individual")
+    if not players:
+        st.info("Primero registra un jugador.")
+    else:
+        chosen = st.selectbox("Jugador", players, format_func=lambda p: f'{p["name"]} — {p["team"] or "Sin equipo"}')
+        st.caption("Puntúa cada dimensión de 1 a 10. Utiliza el mismo criterio de observación para mantener consistencia.")
+        with st.form("evaluation"):
+            scores = {}
+            cols = st.columns(2)
+            for i, (field, label) in enumerate(CATEGORY_FIELDS.items()):
+                with cols[i % 2]:
+                    scores[field] = st.slider(label, 1, 10, 5)
+            evaluator = st.text_input("Analista")
+            context = st.text_input("Contexto (rival, fecha, competición)")
+            comments = st.text_area("Observaciones cualitativas")
+            save_eval = st.form_submit_button("Guardar evaluación", type="primary")
+            if save_eval:
+                add_evaluation(chosen["id"], scores, evaluator, context, comments)
+                st.success("Evaluación guardada.")
+                st.rerun()
+        history = get_evaluations(chosen["id"])
+        if history:
+            st.markdown("#### Historial de evaluaciones")
+            hist = pd.DataFrame(history)
+            st.dataframe(hist, use_container_width=True, hide_index=True)
+            latest = history[0]
+            vals = {k: latest[k] for k in CATEGORY_FIELDS}
+            st.metric("Valoración global de la última evaluación", f'{calculate_overall(vals):.1f}/10')
+
+elif page == "Comparador":
+    st.subheader("Comparación de futbolistas")
+    if len(players) < 2:
+        st.info("Registra al menos dos jugadores para compararlos.")
+    else:
+        labels = {f'{p["name"]} — {p["position"]} ({p["team"] or "Sin equipo"})': p for p in players}
+        chosen_labels = st.multiselect("Selecciona entre 2 y 5 jugadores", list(labels), default=list(labels)[:2], max_selections=5)
+        if len(chosen_labels) >= 2:
+            selected_players = [labels[x] for x in chosen_labels]
+            rows = []
+            for p in selected_players:
+                evs = get_evaluations(p["id"])
+                row = {"Jugador": p["name"], "Equipo": p["team"], "Posición": p["position"]}
+                if evs:
+                    for field, label in CATEGORY_FIELDS.items():
+                        row[label] = evs[0][field]
+                else:
+                    for label in CATEGORY_FIELDS.values():
+                        row[label] = 0
+                rows.append(row)
+            comp = pd.DataFrame(rows)
+            st.dataframe(comp, use_container_width=True, hide_index=True)
+            numeric = list(CATEGORY_FIELDS.values())
+            if any(comp[numeric].to_numpy().flatten()):
+                long = comp.melt(id_vars=["Jugador"], value_vars=numeric, var_name="Dimensión", value_name="Valor")
+                st.plotly_chart(px.line_polar(long, r="Valor", theta="Dimensión", color="Jugador", line_close=True, range_r=[0, 10]), use_container_width=True)
+            else:
+                st.info("Guarda al menos una evaluación por jugador para ver el gráfico comparativo.")
+
+elif page == "Partidos y observaciones":
+    st.subheader("Seguimiento de partidos")
+    with st.form("new_match"):
+        a, b, c = st.columns(3)
+        date = a.date_input("Fecha")
+        opponent = b.text_input("Rival *")
+        competition = c.text_input("Competición")
+        d, e = st.columns(2)
+        own_team = d.text_input("Equipo observado")
+        result = e.text_input("Resultado (ej. 2-1)")
+        phase = st.selectbox("Fase / contexto", ["Ataque", "Defensa", "Transición ofensiva", "Transición defensiva", "ABP", "General"])
+        notes = st.text_area("Observaciones tácticas")
+        save_match = st.form_submit_button("Guardar partido", type="primary")
+        if save_match:
+            if not opponent.strip():
+                st.error("El rival es obligatorio.")
+            else:
+                add_match(str(date), opponent.strip(), competition.strip(), own_team.strip(), result.strip(), phase, notes.strip())
+                st.success("Partido guardado.")
+                st.rerun()
+    matches = list_matches()
+    if matches:
+        st.markdown("#### Historial")
+        st.dataframe(pd.DataFrame(matches), use_container_width=True, hide_index=True)
+    else:
+        st.info("Todavía no hay partidos registrados.")
+
+elif page == "Importar / exportar":
+    st.subheader("Importación y exportación")
+    st.markdown("Puedes importar jugadores mediante un CSV con las columnas: `name, team, position, age, foot, competition, notes`.")
+    uploaded = st.file_uploader("Subir CSV de jugadores", type=["csv"])
+    if uploaded is not None and st.button("Importar jugadores", type="primary"):
+        try:
+            count = import_players_csv(uploaded)
+            st.success(f"Importación completada: {count} jugadores añadidos.")
+            st.rerun()
+        except Exception as exc:
+            st.error(f"No se pudo importar el archivo: {exc}")
+    if players:
+        csv_bytes = export_players_csv()
+        st.download_button("Descargar base de jugadores (CSV)", data=csv_bytes, file_name="football_scouting_players.csv", mime="text/csv")
+    st.caption("La base de datos SQLite se guarda localmente en la carpeta data/. Haz copias de seguridad periódicas.")

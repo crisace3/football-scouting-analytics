@@ -48,7 +48,7 @@ ROLE_PROFILES = {
             "criteria": [
                 ("Defensa de profundidad", "Control de la espalda, orientación y carrera hacia portería propia.", 25),
                 ("Duelos defensivos", "Rendimiento en duelos terrestres y aéreos.", 20),
-                ("Anticipación", "Lectura de trayectorias e интерcepción de líneas de pase.", 20),
+                ("Anticipación", "Lectura de trayectorias e intercepción de líneas de pase.", 20),
                 ("Velocidad y agilidad", "Capacidad de reacción, giro y desplazamiento en campo abierto.", 15),
                 ("Concentración", "Continuidad defensiva y reducción de errores no forzados.", 10),
                 ("Salida de balón", "Primer pase seguro tras recuperación.", 10),

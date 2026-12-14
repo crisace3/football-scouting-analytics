@@ -1,19 +1,66 @@
+"""Data access layer: Supabase PostgreSQL when configured, SQLite for local/dev fallback.
+
+Configure Streamlit secrets:
+[supabase]
+url = "https://YOUR-PROJECT.supabase.co"
+key = "YOUR-SERVER-SIDE-KEY"
+"""
 import csv
 import io
+import os
 import sqlite3
 from pathlib import Path
+from functools import lru_cache
+
 from src.scoring import CATEGORY_FIELDS, calculate_overall
 
 DB_PATH = Path(__file__).resolve().parents[1] / "data" / "scouting.db"
 
+
+def _supabase_settings():
+    url = os.getenv("SUPABASE_URL", "")
+    key = os.getenv("SUPABASE_KEY", "")
+    try:
+        import streamlit as st
+        section = st.secrets.get("supabase", {})
+        url = url or section.get("url", "")
+        key = key or section.get("key", "")
+    except Exception:
+        pass
+    return url, key
+
+
+def is_supabase_configured():
+    url, key = _supabase_settings()
+    return bool(url and key)
+
+
+def get_storage_backend():
+    return "Supabase PostgreSQL" if is_supabase_configured() else "SQLite local"
+
+
+@lru_cache(maxsize=1)
+def _supabase_client():
+    url, key = _supabase_settings()
+    if not (url and key):
+        raise RuntimeError("Supabase no está configurado. Añade SUPABASE_URL y SUPABASE_KEY en los secretos del hosting.")
+    from supabase import create_client
+    return create_client(url, key)
+
+
 def get_connection():
+    """SQLite connection used only when Supabase credentials are absent."""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
+
 def init_db():
+    if is_supabase_configured():
+        # Supabase schema is provisioned once with supabase/schema.sql.
+        return
     with get_connection() as conn:
         conn.executescript("""
         CREATE TABLE IF NOT EXISTS players (
@@ -38,10 +85,24 @@ def init_db():
         );
         """)
 
+
 def _dicts(rows):
     return [dict(row) for row in rows]
 
+
 def list_players():
+    if is_supabase_configured():
+        client = _supabase_client()
+        players = client.table("players").select("*").order("name").execute().data or []
+        evaluations = client.table("evaluations").select("player_id,overall").execute().data or []
+        totals = {}
+        for ev in evaluations:
+            bucket = totals.setdefault(ev["player_id"], [])
+            bucket.append(float(ev["overall"]))
+        for player in players:
+            vals = totals.get(player["id"], [])
+            player["overall"] = round(sum(vals) / len(vals), 2) if vals else 0
+        return players
     with get_connection() as conn:
         rows = conn.execute("""
             SELECT p.*,
@@ -50,42 +111,79 @@ def list_players():
         """).fetchall()
         return _dicts(rows)
 
+
 def add_player(name, team="", position="Otro", age=None, foot="", competition="", notes=""):
+    values = dict(name=name, team=team, position=position, age=age, foot=foot,
+                  competition=competition, notes=notes)
+    if is_supabase_configured():
+        _supabase_client().table("players").insert(values).execute()
+        return
     with get_connection() as conn:
         conn.execute("INSERT INTO players(name,team,position,age,foot,competition,notes) VALUES(?,?,?,?,?,?,?)",
                      (name, team, position, age, foot, competition, notes))
 
+
 def update_player(player_id, name, team, position, age, notes):
+    values = dict(name=name, team=team, position=position, age=age, notes=notes)
+    if is_supabase_configured():
+        _supabase_client().table("players").update(values).eq("id", player_id).execute()
+        return
     with get_connection() as conn:
         conn.execute("UPDATE players SET name=?,team=?,position=?,age=?,notes=? WHERE id=?",
                      (name, team, position, age, notes, player_id))
 
+
 def delete_player(player_id):
+    if is_supabase_configured():
+        _supabase_client().table("players").delete().eq("id", player_id).execute()
+        return
     with get_connection() as conn:
         conn.execute("DELETE FROM players WHERE id=?", (player_id,))
 
+
 def add_evaluation(player_id, scores, evaluator="", context="", comments=""):
     overall = calculate_overall(scores)
-    values = [float(scores[f]) for f in CATEGORY_FIELDS]
+    values = {field: float(scores[field]) for field in CATEGORY_FIELDS}
+    values.update(player_id=player_id, overall=overall, evaluator=evaluator,
+                  context=context, comments=comments)
+    if is_supabase_configured():
+        _supabase_client().table("evaluations").insert(values).execute()
+        return
+    ordered = [float(scores[f]) for f in CATEGORY_FIELDS]
     with get_connection() as conn:
         conn.execute("""INSERT INTO evaluations(player_id,technical,tactical,physical,mental,decision_making,overall,evaluator,context,comments)
                         VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                     (player_id, *values, overall, evaluator, context, comments))
+                     (player_id, *ordered, overall, evaluator, context, comments))
+
 
 def get_evaluations(player_id):
+    if is_supabase_configured():
+        return (_supabase_client().table("evaluations").select("*")
+                .eq("player_id", player_id).order("created_at", desc=True).order("id", desc=True).execute().data or [])
     with get_connection() as conn:
         return _dicts(conn.execute("SELECT * FROM evaluations WHERE player_id=? ORDER BY created_at DESC, id DESC",
                                    (player_id,)).fetchall())
 
+
 def add_match(match_date, opponent, competition="", own_team="", result="", phase="", notes=""):
+    values = dict(match_date=match_date, opponent=opponent, competition=competition,
+                  own_team=own_team, result=result, phase=phase, notes=notes)
+    if is_supabase_configured():
+        _supabase_client().table("matches").insert(values).execute()
+        return
     with get_connection() as conn:
         conn.execute("""INSERT INTO matches(match_date,opponent,competition,own_team,result,phase,notes)
                         VALUES(?,?,?,?,?,?,?)""",
                      (match_date, opponent, competition, own_team, result, phase, notes))
 
+
 def list_matches():
+    if is_supabase_configured():
+        return (_supabase_client().table("matches").select("*")
+                .order("match_date", desc=True).order("id", desc=True).execute().data or [])
     with get_connection() as conn:
         return _dicts(conn.execute("SELECT * FROM matches ORDER BY match_date DESC, id DESC").fetchall())
+
 
 def import_players_csv(file_obj):
     content = file_obj.read()
@@ -105,6 +203,7 @@ def import_players_csv(file_obj):
                    row.get("foot", ""), row.get("competition", ""), row.get("notes", ""))
         count += 1
     return count
+
 
 def export_players_csv():
     output = io.StringIO()

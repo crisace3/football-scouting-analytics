@@ -9,6 +9,7 @@ import streamlit as st
 from src.db import (
     init_db, list_players, add_player, update_player, delete_player,
     list_matches, add_match, add_evaluation, get_evaluations,
+    add_role_evaluation, get_role_evaluations,
     import_players_csv, export_players_csv, export_evaluations_csv, export_matches_csv, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
@@ -155,10 +156,65 @@ elif page == "Matriz por posición":
     matrix["Peso"] = matrix["weight"].map(lambda value: f"{value}%")
     matrix = matrix.rename(columns={"criterion": "Indicador", "description": "Qué observar"})
     st.dataframe(matrix[["Indicador", "Qué observar", "Peso"]], use_container_width=True, hide_index=True)
-    st.info(
-        "Siguiente fase: guardar estas valoraciones por jugador, rol y contexto de partido, "
-        "y generar informes comparables. Esta primera entrega define y documenta la matriz."
-    )
+    st.divider()
+    st.subheader("Evaluar jugador con esta matriz")
+    if not players:
+        st.info("Primero registra un jugador en la sección Jugadores.")
+    else:
+        eligible = [p for p in players if p.get("position") == position]
+        if not eligible:
+            st.warning("No hay jugadores registrados con esta posición. Añade o actualiza un jugador para continuar.")
+        else:
+            chosen_player = st.selectbox(
+                "Jugador a evaluar", eligible,
+                format_func=lambda p: f'{p["name"]} · {p.get("team") or "Sin equipo"}'
+            )
+            st.caption("Valora cada indicador de 1 a 10. La nota final se calcula automáticamente según los pesos de la matriz.")
+            with st.form("role_evaluation_form"):
+                role_scores = {}
+                for idx, criterion in enumerate(profile["criteria"]):
+                    st.markdown(f'**{criterion["criterion"]}** · {criterion["weight"]}%')
+                    st.caption(criterion["description"])
+                    role_scores[criterion["criterion"]] = {
+                        "score": st.slider(
+                            f'Nota · {criterion["criterion"]}', 1, 10, 5,
+                            key=f'role_score_{position}_{role}_{idx}'
+                        ),
+                        "weight": criterion["weight"],
+                    }
+                role_evaluator = st.text_input("Analista responsable")
+                role_context = st.text_input("Contexto (partido, rival, competición o periodo)")
+                role_comments = st.text_area("Observaciones cualitativas")
+                save_role = st.form_submit_button("Guardar evaluación por rol", type="primary")
+                if save_role:
+                    weighted = add_role_evaluation(
+                        chosen_player["id"], position, role, role_scores,
+                        role_evaluator.strip(), role_context.strip(), role_comments.strip()
+                    )
+                    st.success(f"Evaluación guardada. Nota ponderada: {weighted:.2f}/10")
+                    st.rerun()
+
+            role_history = get_role_evaluations(chosen_player["id"])
+            filtered_history = [item for item in role_history if item["position"] == position and item["role"] == role]
+            if filtered_history:
+                st.markdown("#### Historial de este jugador y rol")
+                history_rows = [{
+                    "Fecha": item.get("created_at", ""),
+                    "Jugador": chosen_player["name"],
+                    "Posición": item["position"],
+                    "Rol": item["role"],
+                    "Nota ponderada": item["overall"],
+                    "Analista": item.get("evaluator", ""),
+                    "Contexto": item.get("context", ""),
+                } for item in filtered_history]
+                st.dataframe(pd.DataFrame(history_rows), use_container_width=True, hide_index=True)
+                latest = filtered_history[0]
+                st.markdown("#### Desglose de la última evaluación")
+                breakdown = pd.DataFrame([
+                    {"Indicador": name, "Nota": values["score"], "Peso": f'{values["weight"]}%'}
+                    for name, values in latest["scores"].items()
+                ])
+                st.dataframe(breakdown, use_container_width=True, hide_index=True)
 
 elif page == "Comparador":
     st.subheader("Comparación de futbolistas")

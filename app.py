@@ -10,7 +10,7 @@ from src.db import (
     init_db, list_players, add_player, update_player, delete_player,
     list_matches, add_match, add_evaluation, get_evaluations,
     add_role_evaluation, get_role_evaluations,
-    import_players_csv, export_players_csv, export_evaluations_csv, export_matches_csv, is_supabase_configured, get_storage_backend
+    import_players_csv, import_scouting_evaluations_json, export_players_csv, export_evaluations_csv, export_matches_csv, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 
@@ -298,3 +298,18 @@ elif page == "Importar / exportar":
     if list_matches():
         st.download_button("Descargar partidos y observaciones (CSV)", data=export_matches_csv(), file_name="football_scouting_matches.csv", mime="text/csv")
     st.caption(f"Almacenamiento activo: {get_storage_backend()}. Para una copia completa, descarga los tres CSV antes de migrar.")
+
+    st.divider()
+    st.markdown("#### Cargar evaluaciones auditadas")
+    st.caption("Importa un JSON preparado con las cinco dimensiones individuales y los indicadores de rol ya definidos en la matriz. La carga es idempotente por batch_id: repetir el mismo archivo no duplica esas evaluaciones.")
+    evaluation_file = st.file_uploader("Subir evaluaciones de scouting (JSON)", type=["json"], key="scouting_evaluations_json")
+    if evaluation_file is not None and st.button("Importar evaluaciones auditadas", type="primary"):
+        try:
+            result = import_scouting_evaluations_json(evaluation_file)
+            st.success(f"Lote {result['batch_id']}: {result['individual_added']} evaluaciones individuales y {result['role_added']} evaluaciones por rol añadidas.")
+            if result["skipped"]:
+                st.warning("Registros omitidos: " + " · ".join(result["skipped"]))
+            st.rerun()
+        except Exception as exc:
+            st.error(f"No se pudo importar el lote: {exc}")
+

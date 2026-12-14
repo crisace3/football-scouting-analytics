@@ -10,6 +10,7 @@ import io
 import json
 import os
 import sqlite3
+import unicodedata
 from pathlib import Path
 from functools import lru_cache
 
@@ -232,24 +233,63 @@ def list_matches():
         return _dicts(conn.execute("SELECT * FROM matches ORDER BY match_date DESC, id DESC").fetchall())
 
 
+def _normalized_player_name(value):
+    value = unicodedata.normalize("NFKD", str(value or "").casefold())
+    return "".join(char for char in value if not unicodedata.combining(char)).strip()
+
+
 def import_players_csv(file_obj):
     content = file_obj.read()
     if isinstance(content, bytes):
         content = content.decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(content))
-    if not reader.fieldnames or "name" not in reader.fieldnames:
-        raise ValueError("El CSV debe incluir al menos la columna 'name'.")
-    count = 0
-    for row in reader:
+    required = ["name", "team", "position", "age", "foot", "competition", "notes"]
+    if not reader.fieldnames or any(column not in reader.fieldnames for column in required):
+        raise ValueError("El CSV debe incluir estas columnas: " + ", ".join(required))
+
+    rows = list(reader)
+    if len(rows) != 100:
+        raise ValueError(f"Se esperaban exactamente 100 jugadores; el archivo contiene {len(rows)}.")
+
+    allowed_positions = {"POR", "DFC", "LD", "LI", "MCD", "MC", "MP", "ED", "EI", "DC"}
+    seen_names = set()
+    for line_number, row in enumerate(rows, start=2):
         name = (row.get("name") or "").strip()
         if not name:
+            raise ValueError(f"Falta el nombre del jugador en la fila {line_number}.")
+        normalized = _normalized_player_name(name)
+        if normalized in seen_names:
+            raise ValueError(f"Nombre duplicado dentro del CSV: {name} (fila {line_number}).")
+        seen_names.add(normalized)
+        try:
+            age = int((row.get("age") or "").strip())
+        except ValueError:
+            raise ValueError(f"Edad no válida para {name} (fila {line_number}).")
+        if not 18 <= age <= 25:
+            raise ValueError(f"{name} tiene {age} años; el rango permitido es 18–25.")
+        if (row.get("position") or "").strip() not in allowed_positions:
+            raise ValueError(f"Posición no válida para {name}: {row.get('position')}.")
+
+    existing_names = {
+        _normalized_player_name(player.get("name"))
+        for player in list_players()
+        if player.get("name")
+    }
+    added = 0
+    skipped_names = []
+    for row in rows:
+        name = (row.get("name") or "").strip()
+        normalized = _normalized_player_name(name)
+        if normalized in existing_names:
+            skipped_names.append(name)
             continue
-        age_raw = (row.get("age") or "").strip()
-        age = int(age_raw) if age_raw else None
-        add_player(name, row.get("team", ""), row.get("position", "Otro"), age,
-                   row.get("foot", ""), row.get("competition", ""), row.get("notes", ""))
-        count += 1
-    return count
+        age = int((row.get("age") or "").strip())
+        foot = (row.get("foot") or "").strip()
+        add_player(name, (row.get("team") or "").strip(), row["position"].strip(), age,
+                   foot, (row.get("competition") or "").strip(), (row.get("notes") or "").strip())
+        existing_names.add(normalized)
+        added += 1
+    return {"added": added, "skipped": len(skipped_names), "skipped_names": skipped_names}
 
 
 def export_players_csv():

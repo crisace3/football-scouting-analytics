@@ -51,3 +51,59 @@ def test_weighted_score_rejects_invalid_values():
     from src.scoring import calculate_weighted_score
     with pytest.raises(ValueError):
         calculate_weighted_score({"Técnica": {"score": 11, "weight": 100}})
+
+
+
+def test_bulk_scouting_import_is_idempotent(tmp_path, monkeypatch):
+    import json
+    from src.role_profiles import get_role_profile
+
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    db.add_player("Central Test", "Club", "DFC", 20)
+    profile = get_role_profile("DFC", "Central constructor")
+    role_scores = {item["criterion"]: 6.5 for item in profile["criteria"]}
+    payload = {
+        "batch_id": "test-batch-001",
+        "evaluations": [{
+            "player_name": "Central Test",
+            "position": "DFC",
+            "technical": 6, "tactical": 6, "physical": 6,
+            "mental": 6, "decision_making": 6,
+            "role": "Central constructor",
+            "role_scores": role_scores,
+            "context": "Prueba con datos de temporada",
+            "evidence": "Fuente de prueba",
+            "confidence": "media",
+        }],
+    }
+    raw = json.dumps(payload).encode("utf-8")
+    first = db.import_scouting_evaluations_json(io.BytesIO(raw))
+    second = db.import_scouting_evaluations_json(io.BytesIO(raw))
+    player = db.list_players()[0]
+    assert first["individual_added"] == 1
+    assert first["role_added"] == 1
+    assert second["individual_added"] == 0
+    assert second["role_added"] == 0
+    assert len(db.get_evaluations(player["id"])) == 1
+    assert len(db.get_role_evaluations(player["id"])) == 1
+
+
+def test_bulk_scouting_import_rejects_mismatched_position(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    db.add_player("Central Test", "Club", "DFC", 20)
+    payload = {
+        "batch_id": "test-batch-002",
+        "evaluations": [{
+            "player_name": "Central Test", "position": "MC",
+            "technical": 6, "tactical": 6, "physical": 6,
+            "mental": 6, "decision_making": 6,
+        }],
+    }
+    result = db.import_scouting_evaluations_json(io.BytesIO(json.dumps(payload).encode()))
+    assert result["individual_added"] == 0
+    assert result["skipped"]

@@ -30,7 +30,7 @@ st.caption("Plataforma de trabajo para scouting, evaluación y análisis futbol�
 players = list_players()
 page = st.sidebar.radio(
     "Navegación",
-    ["Dashboard", "Jugadores", "Evaluación técnica", "Comparador", "Partidos y observaciones", "Importar / exportar"]
+    ["Dashboard", "Jugadores", "Evaluación técnica", "Matriz por posición", "Comparador", "Partidos y observaciones", "Importar / exportar"]
 )
 
 if page == "Dashboard":
@@ -133,6 +133,32 @@ elif page == "Evaluación técnica":
             latest = history[0]
             vals = {k: latest[k] for k in CATEGORY_FIELDS}
             st.metric("Valoración global de la última evaluación", f'{calculate_overall(vals):.1f}/10')
+
+
+elif page == "Matriz por posición":
+    from src.role_profiles import POSITIONS, get_roles, get_role_profile
+
+    st.subheader("Matriz de scouting por posición y rol")
+    st.caption(
+        "Biblioteca de criterios para orientar la observación. Los pesos indican la importancia "
+        "relativa de cada indicador dentro del rol, no una nota automática del futbolista."
+    )
+    left, right = st.columns(2)
+    position = left.selectbox("Posición", list(POSITIONS), format_func=lambda p: POSITIONS[p]["label"])
+    role_names = get_roles(position)
+    role = right.selectbox("Rol específico", role_names)
+    profile = get_role_profile(position, role)
+
+    st.markdown(f"### {profile['name']}")
+    st.write(profile["description"])
+    matrix = pd.DataFrame(profile["criteria"])
+    matrix["Peso"] = matrix["weight"].map(lambda value: f"{value}%")
+    matrix = matrix.rename(columns={"criterion": "Indicador", "description": "Qué observar"})
+    st.dataframe(matrix[["Indicador", "Qué observar", "Peso"]], use_container_width=True, hide_index=True)
+    st.info(
+        "Siguiente fase: guardar estas valoraciones por jugador, rol y contexto de partido, "
+        "y generar informes comparables. Esta primera entrega define y documenta la matriz."
+    )
 
 elif page == "Comparador":
     st.subheader("Comparación de futbolistas")

@@ -7,6 +7,7 @@ key = "YOUR-SERVER-SIDE-KEY"
 """
 import csv
 import io
+import json
 import os
 import sqlite3
 from pathlib import Path
@@ -82,6 +83,13 @@ def init_db():
             opponent TEXT NOT NULL, competition TEXT DEFAULT '', own_team TEXT DEFAULT '',
             result TEXT DEFAULT '', phase TEXT DEFAULT '', notes TEXT DEFAULT '',
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS role_evaluations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            position TEXT NOT NULL, role TEXT NOT NULL, scores TEXT NOT NULL,
+            overall REAL NOT NULL, evaluator TEXT DEFAULT '', context TEXT DEFAULT '',
+            comments TEXT DEFAULT '', created_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
         """)
 
@@ -163,6 +171,45 @@ def get_evaluations(player_id):
     with get_connection() as conn:
         return _dicts(conn.execute("SELECT * FROM evaluations WHERE player_id=? ORDER BY created_at DESC, id DESC",
                                    (player_id,)).fetchall())
+
+
+
+def add_role_evaluation(player_id, position, role, scores, evaluator="", context="", comments=""):
+    """Save a role-specific assessment with a weighted score."""
+    from src.scoring import calculate_weighted_score
+    overall = calculate_weighted_score(scores)
+    values = dict(player_id=player_id, position=position, role=role,
+                  scores=scores, overall=overall, evaluator=evaluator,
+                  context=context, comments=comments)
+    if is_supabase_configured():
+        _supabase_client().table("role_evaluations").insert(values).execute()
+        return overall
+    with get_connection() as conn:
+        conn.execute(
+            """INSERT INTO role_evaluations
+               (player_id,position,role,scores,overall,evaluator,context,comments)
+               VALUES(?,?,?,?,?,?,?,?)""",
+            (player_id, position, role, json.dumps(scores, ensure_ascii=False),
+             overall, evaluator, context, comments),
+        )
+    return overall
+
+
+def get_role_evaluations(player_id):
+    if is_supabase_configured():
+        rows = (_supabase_client().table("role_evaluations").select("*")
+                .eq("player_id", player_id).order("created_at", desc=True)
+                .order("id", desc=True).execute().data or [])
+    else:
+        with get_connection() as conn:
+            rows = _dicts(conn.execute(
+                "SELECT * FROM role_evaluations WHERE player_id=? ORDER BY created_at DESC, id DESC",
+                (player_id,),
+            ).fetchall())
+    for row in rows:
+        if isinstance(row.get("scores"), str):
+            row["scores"] = json.loads(row["scores"])
+    return rows
 
 
 def add_match(match_date, opponent, competition="", own_team="", result="", phase="", notes=""):

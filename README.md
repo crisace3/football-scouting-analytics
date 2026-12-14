@@ -1,100 +1,76 @@
 # Football Scouting & Performance Analytics
 
-Plataforma web local para organizar scouting individual, evaluaciones técnicas, comparativas y observaciones de partidos.
+Plataforma web para organizar scouting individual, evaluaciones, comparativas y observaciones de partidos.
 
-## Funcionalidades incluidas
+## Funcionalidades
 
-- Base de datos local SQLite.
+- Dashboard de scouting.
 - Alta, edición, búsqueda y eliminación de jugadores.
-- Evaluaciones de 5 dimensiones: técnica, táctica, físico, mental y toma de decisiones.
-- Cálculo automático de valoración global.
-- Historial de evaluaciones por jugador.
-- Comparación visual de hasta cinco futbolistas mediante gráfico radar.
+- Evaluaciones de técnica, táctica, físico, mental y toma de decisiones.
+- Valoración global e historial por jugador.
+- Comparación visual de hasta cinco futbolistas.
 - Registro de partidos y observaciones tácticas.
-- Importación y exportación de jugadores en CSV.
+- Importación y exportación CSV.
+- Persistencia con Supabase PostgreSQL cuando se configura; SQLite local como alternativa de desarrollo.
 - Pruebas automáticas con pytest y GitHub Actions.
 
-## Requisitos
+## Publicación en Streamlit Community Cloud
 
-- Python 3.10 o superior.
-- Git (recomendado).
-- Cuenta de GitHub para publicar el repositorio.
+1. Crea un proyecto en [Supabase](https://supabase.com/).
+2. En Supabase, abre **SQL Editor**, crea una consulta y ejecuta el contenido de [supabase/schema.sql](supabase/schema.sql).
+3. En el proyecto de Streamlit Cloud, abre **Settings → Secrets** y añade:
 
-## Instalación local
+```toml
+[supabase]
+url = "https://TU-PROYECTO.supabase.co"
+key = "TU_CLAVE_DE_SERVIDOR"
+```
+
+Usa la clave de servidor (service role/secret key) solo en los secretos privados de Streamlit. Nunca la guardes en el repositorio, en archivos compartidos ni en el navegador. No uses la clave pública/anon para esta configuración de servidor sin diseñar antes políticas RLS específicas.
+
+4. Guarda los secretos y reinicia/redeploy la aplicación. La app seleccionará Supabase automáticamente cuando encuentre ambas variables. Si no existen, seguirá usando SQLite local y mostrará un aviso.
+
+También se admiten las variables de entorno `SUPABASE_URL` y `SUPABASE_KEY`.
+
+## Importante: datos existentes
+
+La configuración de Supabase no migra automáticamente los datos que ya están en el archivo SQLite del hosting. Antes de cambiar el backend, exporta los jugadores desde **Importar / exportar** y guarda el CSV. Las evaluaciones y partidos deben exportarse o migrarse por separado antes de abandonar la instancia SQLite. No borres la base anterior hasta verificar la nueva.
+
+## Desarrollo local
 
 ```bash
-git clone https://github.com/TU-USUARIO/football-scouting-analytics.git
+git clone https://github.com/crisace3/football-scouting-analytics.git
 cd football-scouting-analytics
-
 python -m venv .venv
 ```
 
-Activar entorno virtual:
+Windows PowerShell: `.venv\Scripts\Activate.ps1`
 
-**Windows PowerShell**
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-**macOS / Linux**
-```bash
-source .venv/bin/activate
-```
-
-Instalar dependencias y arrancar:
+macOS/Linux: `source .venv/bin/activate`
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-La aplicación se abrirá normalmente en `http://localhost:8501`.
+Sin credenciales Supabase, el desarrollo local usa `data/scouting.db`.
 
-## Ejecutar tests
+## Tests
 
 ```bash
 pytest -q
 ```
 
-## Importar jugadores
+## Privacidad y uso profesional
 
-Desde la sección **Importar / exportar**, carga un CSV con estas columnas:
+No introduzcas datos personales, médicos o confidenciales de futbolistas sin base legítima y autorización adecuada. Restringe el acceso al proyecto de Supabase y a los secretos de Streamlit. Programa exportaciones de respaldo y verifica restauraciones periódicamente.
 
-```csv
-name,team,position,age,foot,competition,notes
-Jugador Ejemplo,Club Ejemplo,MC,21,Derecha,Competición,Centrocampista
-```
+## Roadmap
 
-## Datos y privacidad
-
-La base de datos se crea automáticamente en `data/scouting.db`. Es un archivo local: no se suben datos a GitHub salvo que tú decidas añadirlos y hacer commit. No publiques información personal, médica o confidencial de jugadores sin autorización.
-
-## Publicar en GitHub
-
-1. Crea un repositorio vacío en GitHub llamado `football-scouting-analytics`.
-2. Descomprime este proyecto y abre una terminal en su carpeta.
-3. Ejecuta:
-
-```bash
-git init
-git add .
-git commit -m "Initial release: Football Scouting Analytics MVP"
-git branch -M main
-git remote add origin https://github.com/TU-USUARIO/football-scouting-analytics.git
-git push -u origin main
-```
-
-Sustituye `TU-USUARIO` por tu usuario de GitHub.
-
-## Próximas fases recomendadas
-
-1. Plantillas de informes PDF con identidad visual configurable.
-2. Matrices de valoración por posición y rol táctico.
-3. Comparación con percentiles y datos de competición.
-4. Integración de proveedores de datos mediante API, respetando sus licencias.
-5. Etiquetado de vídeo y vinculación de clips a observaciones.
-6. Modelos de IA como apoyo al análisis, siempre con validación del analista.
-
-## Licencia
-
-MIT. Consulta `LICENSE`.
+1. Matrices de valoración por posición y rol.
+2. Informes PDF profesionales.
+3. Percentiles y comparativas por competición.
+4. Scouting colectivo y análisis táctico.
+5. Etiquetado de vídeo y vinculación de clips.
+6. Integraciones de datos con licencias adecuadas.
+7. IA como apoyo al analista, con validación humana.

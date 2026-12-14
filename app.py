@@ -274,15 +274,23 @@ elif page == "Partidos y observaciones":
 
 elif page == "Importar / exportar":
     st.subheader("Importación y exportación")
-    st.markdown("Puedes importar jugadores mediante un CSV con las columnas: `name, team, position, age, foot, competition, notes`.")
+    st.markdown("Sube un CSV con las columnas: `name, team, position, age, foot, competition, notes`.")
+    st.info("La importación valida los 100 registros y omite automáticamente jugadores cuyo nombre ya exista en la base de datos.")
     uploaded = st.file_uploader("Subir CSV de jugadores", type=["csv"])
-    if uploaded is not None and st.button("Importar jugadores", type="primary"):
+    if uploaded is not None:
         try:
-            count = import_players_csv(uploaded)
-            st.success(f"Importación completada: {count} jugadores añadidos.")
-            st.rerun()
+            preview = pd.read_csv(uploaded, encoding="utf-8-sig")
+            uploaded.seek(0)
+            st.caption(f"Vista previa: {len(preview)} filas · {len(preview.columns)} columnas")
+            st.dataframe(preview.head(10), use_container_width=True, hide_index=True)
+            if st.button("Importar jugadores", type="primary"):
+                result = import_players_csv(uploaded)
+                st.success(f"Importación completada: {result['added']} jugadores añadidos; {result['skipped']} omitidos por existir previamente.")
+                if result["skipped_names"]:
+                    st.warning("Ya estaban registrados: " + ", ".join(result["skipped_names"]))
+                st.rerun()
         except Exception as exc:
-            st.error(f"No se pudo importar el archivo: {exc}")
+            st.error(f"No se pudo validar/importar el archivo: {exc}")
     if players:
         st.download_button("Descargar jugadores (CSV)", data=export_players_csv(), file_name="football_scouting_players.csv", mime="text/csv")
     if list_players():

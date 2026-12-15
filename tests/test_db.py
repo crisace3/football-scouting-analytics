@@ -316,3 +316,18 @@ def test_app_password_verification():
     assert not verify_app_password("wrong", "correct horse battery")
     assert not verify_app_password("", "correct horse battery")
     assert not verify_app_password("anything", "")
+
+
+def test_player_csv_import_accepts_small_batches_and_exports_importable_schema(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    raw = (
+        "name,team,position,age,foot,competition,notes\\n"
+        "Player One,Club,DFC,20,Derecha,Liga,\\n"
+    ).encode("utf-8")
+    result = db.import_players_csv(io.BytesIO(raw))
+    assert result["added"] == 1
+    exported = db.export_players_import_template().decode("utf-8-sig")
+    assert exported.splitlines()[0] == "name,team,position,age,foot,competition,notes"
+    assert "Player One" in exported

@@ -27,7 +27,7 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 | Joaquin Seys | Club Brugge | Club Brugge; 13 partidos, 1.160 minutos, 4 asistencias (Opta Analyst). |
 | Jorrel Hato | AFC Ajax | Chelsea (Soccerway). |
 | Maxim De Cuyper | Club Brugge | Brighton; 14 partidos y más de 1.100 minutos (Futistik/FotMob). |
-| Souffian El Karouani | FC Utrecht | Al-Qadsiah (salida de Utrecht en 2026; Footbase). |
+| Souffian El Karouani | FC Utrecht | Benfica (cedido por Al-Qadsiah; comunicado oficial del club). |
 | Ryan Flamingo | PSV Eindhoven | PSV; 10 partidos y 534 minutos (Opta Analyst). |
 | Raphael Onyedika | Club Brugge | Eintracht Frankfurt; 13 partidos, 1.149 minutos (Opta Analyst). |
 | Noah Sadiki | Union SG | Sunderland; 14 partidos, 1.199 minutos (Opta Analyst). |
@@ -102,3 +102,8 @@ Se han añadido comprobaciones individuales adicionales con datos de temporada 2
 - [FotMob — Oskar Pietuszewski](https://www.fotmob.com/players/1647807/oskar-pietuszewski)
 - [Tifolab — Francesco Pio Esposito](https://www.tifolab.com/players/345808?season=2026%2F27)
 - [Tifolab — Yeremay Hernández](https://www.tifolab.com/players/295880?season=2026%2F27)
+
+
+### Corrección posterior basada en fuente primaria — 15-12-2026
+La mención anterior a Al-Qadsiah como club actual de Souffian El Karouani era incompleta. Benfica anunció oficialmente el 1 de septiembre de 2026 su incorporación cedido por Al-Qadsiah hasta el final de 2026/27. El campo `team` debe reflejar Benfica (cedido por Al-Qadsiah), no Al-Qadsiah como equipo de competición. Opta y Soccerway corroboran Benfica como equipo actual y la cesión.
+Fuentes: [comunicado oficial Benfica](https://www.slbenfica.pt/es-es/agora/noticias/2026/09/01/futebol-benfica-el-karouani-reforco-contratacao), [Opta Analyst](https://theanalyst.com/players/7554/souffian-el-karouani), [Soccerway](https://www.soccerway.com/player/el-karouani-souffian/2a6uUHNC/).

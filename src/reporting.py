@@ -96,6 +96,8 @@ def _metric_value(player, rows):
     minutes = int(row.get("minutes") or 0)
     apps = int(row.get("appearances") or 0)
     metrics = _safe_json(row.get("metric_set"))
+    if minutes <= 0:
+        return None, row
     if position == "POR":
         save_pct = metrics.get("save_percentage")
         if save_pct is not None:
@@ -107,7 +109,7 @@ def _metric_value(player, rows):
         if row.get("clean_sheets") is not None and apps:
             return 100.0 * int(row["clean_sheets"]) / apps, row
         return None, row
-    if minutes < 180 or (row.get("goals") is None and row.get("assists") is None):
+    if row.get("goals") is None and row.get("assists") is None:
         return None, row
     goals = int(row.get("goals") or 0)
     assists = int(row.get("assists") or 0)
@@ -145,7 +147,7 @@ def generate_missing_desk_reports(force=False):
     pending_reports = []
     for player in players:
         player_id = player["id"]
-        if not force and existing.get(player_id) == "desk-scout-v11":
+        if not force and existing.get(player_id) == "desk-scout-v12":
             continue
         audit = audits.get(player_id, {})
         stat = selected_rows.get(player_id)
@@ -166,9 +168,12 @@ def generate_missing_desk_reports(force=False):
             raw = 5.0 + 4.0 * pct
             current_score = round(5.0 + (raw - 5.0) * sample_factor, 2)
             confidence = "medium" if minutes >= 700 else "low"
-            recommendation = "priority_watch" if current_score >= 7.5 and minutes >= 700 else (
-                "watch" if current_score >= 6.5 and minutes >= 450 else "monitor"
-            )
+            if minutes < 180:
+                recommendation = "insufficient_evidence"
+            else:
+                recommendation = "priority_watch" if current_score >= 7.5 and minutes >= 700 else (
+                    "watch" if current_score >= 6.5 and minutes >= 450 else "monitor"
+                )
         elif stat and minutes >= 450:
             recommendation = "monitor"
             confidence = "low"
@@ -266,7 +271,7 @@ def generate_missing_desk_reports(force=False):
         decision = "Toma de decisiones pendiente de validación mediante secuencias completas: escaneo, elección de acción, ejecución bajo presión y respuesta tras pérdida."
         pending_reports.append({
             "player_id": player_id,
-            "report_version": "desk-scout-v11",
+            "report_version": "desk-scout-v12",
             "assessment_basis": "public_data_review",
             "report_date": "2026-12-15",
             "role": role,
@@ -294,4 +299,4 @@ def generate_missing_desk_reports(force=False):
         })
     upsert_player_scouting_reports_bulk(pending_reports)
     created = len(pending_reports)
-    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v11")}
+    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v12")}

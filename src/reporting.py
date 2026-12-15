@@ -131,7 +131,7 @@ def generate_missing_desk_reports():
         ordered = sorted(cohort, key=lambda item: item[1])
         n = len(ordered)
         for rank, (player_id, _) in enumerate(ordered):
-            percentiles[player_id] = 0.5 if n == 1 else rank / (n - 1)
+            percentiles[player_id] = 0.5 if n == 1 else (rank + 1) / (n + 1)
 
     created = 0
     for player in players:
@@ -246,13 +246,13 @@ def generate_missing_desk_reports():
         physical = "No se asigna nota física sin datos de tracking o pruebas estandarizadas. Validar aceleración, velocidad máxima, potencia y capacidad de repetir esfuerzos."
         decision = "Toma de decisiones pendiente de validación mediante secuencias completas: escaneo, elección de acción, ejecución bajo presión y respuesta tras pérdida."
         upsert_player_scouting_report(player_id, {
-            "report_version": "desk-scout-v1",
+            "report_version": "desk-scout-v2",
             "assessment_basis": "public_data_review",
             "report_date": "2026-12-15",
             "role": role,
             "current_level_score": current_score,
             "potential_score": None,
-            "role_fit_score": current_score,
+            "role_fit_score": None,
             "confidence": confidence,
             "evidence_coverage": min(100, (25 if audit.get("identity_source_url") else 0)
                                      + (25 if audit.get("club_source_url") else 0)

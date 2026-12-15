@@ -13,6 +13,16 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 ### Contraste adicional — perfiles de Eredivisie y Pro League
 
+### Contraste adicional — Club Brugge y Brighton
+
+- Kyriani Sabbe: Pro League confirma Club Brugge, edad 21 y pie derecho. No se cargan estadísticas por discrepancia entre la ficha indexada y la página abierta (12/933/1 frente a 13/1.023/2 en PJ/minutos/asistencias); se deja la discrepancia registrada.
+- Maxim De Cuyper: la lista oficial de dorsales Premier League 2026/27 confirma Brighton; se actualizó la competición. El resto de sus campos sigue pendiente.
+
+Fuentes:
+- Pro League: https://www.proleague.be/spillere/kyriani-sabbe-109516
+- Premier League: https://www.premierleague.com/en/news/4725682/all-20-premier-league-clubs-squad-numbers-for-202627-season
+
+
 - Jorthy Mokio: DOB 29-02-2008, Ajax, 13 partidos, 11 titularidades, 920 minutos, 4 goles y 1 asistencia.
 - Kees Smit: DOB 20-01-2006, AZ, 6 partidos, 4 titularidades, 373 minutos y 2 asistencias.
 - Lucca Brughmans: Pro League oficial confirma DOB 27-06-2008, edad 18 y pie derecho. La ficha mantiene expresamente la discrepancia con otra fuente que mostraba 17-06-2008. Pro League registra 13 partidos y 1.170 minutos.
@@ -60,7 +70,7 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 29 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 71 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 31 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 69 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
 - `player_season_stats`: 15 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.

@@ -10,7 +10,7 @@ from src.db import (
     init_db, list_players, add_player, update_player, delete_player,
     list_matches, add_match, add_evaluation, get_evaluations,
     add_role_evaluation, get_role_evaluations,
-    import_players_csv, import_scouting_evaluations_json, export_players_csv, export_evaluations_csv, export_matches_csv, is_supabase_configured, get_storage_backend
+    import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 
@@ -298,6 +298,20 @@ elif page == "Importar / exportar":
     if list_matches():
         st.download_button("Descargar partidos y observaciones (CSV)", data=export_matches_csv(), file_name="football_scouting_matches.csv", mime="text/csv")
     st.caption(f"Almacenamiento activo: {get_storage_backend()}. Para una copia completa, descarga los tres CSV antes de migrar.")
+
+    st.divider()
+    st.markdown("#### Importar auditoría y estadísticas con fuentes")
+    st.caption("El JSON debe incluir para cada jugador los campos de auditoría y líneas estadísticas con temporada, competición, proveedor y URL. Se actualiza por jugador y por combinación de temporada/competición/proveedor; no duplica líneas al repetir el archivo.")
+    audit_stats_file = st.file_uploader("Subir auditoría y estadísticas (JSON)", type=["json"], key="player_audit_stats_json")
+    if audit_stats_file is not None and st.button("Importar auditoría y estadísticas", type="primary", key="import_audit_stats"):
+        try:
+            result = import_player_audit_stats_json(audit_stats_file)
+            st.success(f"Lote {result['batch_id']}: {result['audit_records']} fichas de auditoría y {result['stat_lines']} líneas estadísticas guardadas.")
+            if result["skipped"]:
+                st.warning("Registros omitidos: " + " · ".join(result["skipped"]))
+            st.rerun()
+        except Exception as exc:
+            st.error(f"No se pudo importar la auditoría: {exc}")
 
     st.divider()
     st.markdown("#### Cargar evaluaciones auditadas")

@@ -4,6 +4,13 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 ## Estado de producción comprobado — 15-12-2026
 
+
+### Contraste oficial de clubes — Bundesliga 2026/27
+
+Se contrastaron también los registros oficiales de plantilla de Bundesliga 2026/27. Se corrigieron club/competición y se añadieron fuentes para Jonas Urbig (Bayern), Maarten Vandevoordt (RB Leipzig), Sander Tangvik y Zakaria El Ouahdi (Hamburger SV), Jobe Bellingham y Konstantinos Karetsas (Borussia Dortmund), Assan Ouédraogo, Antonio Nusa y Johan Bakayoko (RB Leipzig), y Bilal El Khannouss (VfB Stuttgart). Fuente oficial: https://www.bundesliga.com/en/bundesliga/player
+
+Además, Ousmane Diomande (Nottingham Forest) se contrastó en la lista oficial de plantillas de Premier League 2026/27. En conjunto, hay 20 fichas parciales con evidencia de club/competición. Fuente: https://www.premierleague.com/en/news/4725682/all-20-premier-league-clubs-squad-numbers-for-202627-season
+
 ### Contraste oficial de clubes — Premier League 2026/27
 
 Se ha contrastado la plantilla/dorsales publicados por la Premier League el 22-09-2026 y se han actualizado competición y fuente de club de nueve perfiles: Christos Tzolis (Arsenal), Antoni Milambo (Brentford), Jorrel Hato y Geovany Quenda (Chelsea), Hugo Larsson y Shea Charles (Fulham), Brian Brobbey y Noah Sadiki (Sunderland), y Mateus Fernandes (Tottenham Hotspur). Fuente oficial: https://www.premierleague.com/en/news/4725682/all-20-premier-league-clubs-squad-numbers-for-202627-season
@@ -16,7 +23,7 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 9 partial (confianza medium, solo club/competición contrastados), 91 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 20 partial (confianza medium, solo club/competición contrastados), 80 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
 - `player_season_stats`: 6 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.

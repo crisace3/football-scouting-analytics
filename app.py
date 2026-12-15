@@ -1,4 +1,6 @@
 import sys
+import os
+import hmac
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -17,8 +19,44 @@ from src.db import (
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 
 st.set_page_config(page_title="Football Scouting Analytics", page_icon="⚽", layout="wide")
-init_db()
 
+def _app_password():
+    configured = os.getenv("SCOUTING_APP_PASSWORD", "")
+    try:
+        configured = configured or st.secrets.get("app", {}).get("password", "")
+    except Exception:
+        pass
+    return str(configured or "")
+
+expected_password = _app_password()
+if not expected_password:
+    st.error("Acceso bloqueado: falta configurar la contraseña privada de la aplicación.")
+    st.markdown(
+        "En Streamlit Cloud → Settings → Secrets, añade una sección [app] "
+        "con password = \"TU_CONTRASEÑA_LARGA_Y_UNICA\". "
+        "No reutilices la clave de Supabase como contraseña."
+    )
+    st.stop()
+
+if not st.session_state.get("scouting_authenticated", False):
+    st.title("⚽ Football Scouting Analytics")
+    with st.form("scouting_login"):
+        candidate = st.text_input("Contraseña de acceso", type="password")
+        login = st.form_submit_button("Acceder", type="primary")
+        if login:
+            if hmac.compare_digest(candidate.encode("utf-8"), expected_password.encode("utf-8")):
+                st.session_state["scouting_authenticated"] = True
+                st.rerun()
+            else:
+                st.error("Contraseña incorrecta.")
+    st.stop()
+
+with st.sidebar:
+    if st.button("Cerrar sesión"):
+        st.session_state["scouting_authenticated"] = False
+        st.rerun()
+
+init_db()
 st.title("⚽ Football Scouting & Performance Analytics")
 if is_supabase_configured():
     st.success("Almacenamiento conectado: Supabase PostgreSQL.")

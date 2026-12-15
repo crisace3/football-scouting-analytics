@@ -47,9 +47,9 @@ También se admiten las variables de entorno `SUPABASE_URL` y `SUPABASE_KEY`.
 
 La configuración de Supabase no migra automáticamente los datos que ya están en SQLite. Antes de activar Supabase:
 
-1. En **Importar / exportar**, descarga los seis archivos de copia de seguridad: jugadores, evaluaciones individuales, evaluaciones por rol, partidos/observaciones, auditorías y estadísticas de temporada. Para editar y volver a importar jugadores, utiliza el archivo separado **jugadores importables**, que contiene solo las siete columnas admitidas.
+1. En **Importar / exportar**, descarga los siete archivos de copia de seguridad: jugadores, evaluaciones individuales, evaluaciones por rol, partidos/observaciones, auditorías, estadísticas de temporada e informes de scouting. Para editar y volver a importar jugadores, utiliza el archivo separado **jugadores importables**, que contiene solo las siete columnas admitidas.
 2. En Supabase, importa los CSV en este orden: `players`, `evaluations`, `matches` (los IDs de jugador deben conservarse para mantener las relaciones).
-3. Para un proyecto existente, aplica primero las migraciones versionadas de `supabase/migrations/` en orden cronológico. Importa también las tablas `role_evaluations`, `player_audit` y `player_season_stats`, conservando `player_id` y `id` cuando proceda. No ejecutes todos los scripts de `supabase/updates/` indiscriminadamente: los scripts de corrección/seed son operaciones de datos específicas y deben revisarse contra el estado actual.
+3. Para un proyecto existente, aplica primero las migraciones versionadas de `supabase/migrations/` en orden cronológico. Importa también las tablas `role_evaluations`, `player_audit`, `player_season_stats` y `player_scouting_reports`, conservando `player_id` y `id` cuando proceda. No ejecutes todos los scripts de `supabase/updates/` indiscriminadamente: los scripts de corrección/seed son operaciones de datos específicas y deben revisarse contra el estado actual.
 4. Tras importar, ejecuta en SQL Editor para sincronizar los contadores de IDs:
 
 ```sql
@@ -58,7 +58,7 @@ select setval(pg_get_serial_sequence('public.evaluations','id'), coalesce(max(id
 select setval(pg_get_serial_sequence('public.matches','id'), coalesce(max(id), 1), max(id) is not null) from public.matches;
 select setval(pg_get_serial_sequence('public.role_evaluations','id'), coalesce(max(id), 1), max(id) is not null) from public.role_evaluations;
 select setval(pg_get_serial_sequence('public.player_audit','id'), coalesce(max(id), 1), max(id) is not null) from public.player_audit;
-select setval(pg_get_serial_sequence('public.player_season_stats','id'), coalesce(max(id), 1), max(id) is not null) from public.player_season_stats;
+select setval(pg_get_serial_sequence('public.player_season_stats','id'), coalesce(max(id), 1), max(id) is not null) from public.player_season_stats;\nselect setval(pg_get_serial_sequence('public.player_scouting_reports','id'), coalesce(max(id), 1), max(id) is not null) from public.player_scouting_reports;
 ```
 
 5. Añade los secretos de Supabase en Streamlit Cloud y reinicia la app.
@@ -90,6 +90,19 @@ Sin credenciales Supabase, el desarrollo local usa `data/scouting.db`.
 La sección **Auditoría y estadísticas** muestra el estado de verificación de cada jugador y las líneas estadísticas por temporada/competición. Una ficha solo puede marcarse como `verified` si incluye fecha de nacimiento, equipo, posición, pie dominante y una fuente HTTP(S) para cada dimensión. La edad se recalcula contra la fecha de corte y se rechazan discrepancias. No se deben cargar notas de rendimiento como si fueran estadísticas oficiales.
 
 Para un proyecto nuevo, utiliza `supabase/schema.sql` como bootstrap completo. Para proyectos ya existentes, utiliza las migraciones versionadas de `supabase/migrations/` en orden cronológico. Los scripts de `supabase/updates/` son operaciones de datos específicas; no los ejecutes en bloque ni sobre producción sin revisar previamente sus condiciones y efectos.
+
+## Informes de scouting y matriz de rol
+
+La aplicación genera automáticamente un dossier inicial para cada jugador a partir de las fuentes de identidad/club, las notas de perfil y las estadísticas de temporada disponibles. Los informes incluyen rol de trabajo propuesto, fortalezas documentadas, prioridades para revisar en vídeo, desglose por competición, fuentes enlazadas, limitaciones y prioridad de seguimiento.
+
+El índice de producción es deliberadamente parcial:
+- Jugadores de campo: contribuciones de gol por 90 minutos, comparadas únicamente con la muestra disponible de la misma posición.
+- Porteros: porcentaje de paradas cuando la fuente lo aporta; si no, porcentaje de porterías a cero.
+- El resultado se ajusta por tamaño de muestra y **no** es una nota global, una valoración técnica observacional ni una predicción de potencial.
+- Una ficha sin índice significa muestra insuficiente o métricas no comparables; no significa que el jugador sea malo.
+- Los atributos técnicos, tácticos, físicos y de toma de decisiones que exigen vídeo o tracking permanecen pendientes de validación humana.
+
+En **Informes de scouting** se puede actualizar toda la plantilla después de importar datos nuevos y exportar los dossiers. La matriz por posición propone un rol de trabajo y conserva la evaluación observacional separada del índice estadístico.
 
 ## Tests
 

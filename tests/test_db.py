@@ -251,3 +251,43 @@ def test_audit_stats_json_import_is_idempotent(tmp_path, monkeypatch):
     assert second["stat_lines"] == 1
     assert len(db.list_player_audits()) == 1
     assert len(db.list_all_player_season_stats()) == 1
+
+
+def test_supabase_jsonb_upserts_keep_native_json_values(monkeypatch):
+    captured = {}
+
+    class Query:
+        def __init__(self, table_name):
+            self.table_name = table_name
+
+        def upsert(self, values, on_conflict=None):
+            captured[self.table_name] = values
+            return self
+
+        def execute(self):
+            return type("Response", (), {"data": [captured[self.table_name]]})()
+
+    class Client:
+        def table(self, table_name):
+            return Query(table_name)
+
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: True)
+    monkeypatch.setattr(db, "_supabase_client", lambda: Client())
+
+    db.upsert_player_audit(7, {
+        "verification_status": "partial",
+        "confidence": "medium",
+        "discrepancies": ["DOB pendiente", {"field": "foot", "status": "unknown"}],
+    })
+    assert isinstance(captured["player_audit"]["discrepancies"], list)
+    assert captured["player_audit"]["discrepancies"][0] == "DOB pendiente"
+
+    db.upsert_player_season_stats(7, {
+        "season": "2026/27",
+        "competition": "Liga",
+        "provider": "Proveedor",
+        "source_url": "https://example.com/stats",
+        "metric_set": {"xg": 1.25, "notes": ["dato contextual"]},
+    })
+    assert isinstance(captured["player_season_stats"]["metric_set"], dict)
+    assert captured["player_season_stats"]["metric_set"]["xg"] == 1.25

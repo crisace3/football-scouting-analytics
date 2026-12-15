@@ -226,6 +226,17 @@ def generate_missing_desk_reports():
                 "sample_scope": stat.get("sample_scope"),
                 "source_url": stat.get("source_url"),
                 "cohort_percentile": round(pct * 100, 1) if pct is not None else None,
+                "all_competitions": [
+                    {
+                        "season": line.get("season"), "competition": line.get("competition"),
+                        "team": line.get("team"), "appearances": line.get("appearances"),
+                        "starts": line.get("starts"), "minutes": line.get("minutes"),
+                        "goals": line.get("goals"), "assists": line.get("assists"),
+                        "provider": line.get("provider"), "source_url": line.get("source_url"),
+                        "sample_scope": line.get("sample_scope"),
+                    }
+                    for line in stats.get(player_id, [])
+                ],
             }
         evidence_parts = [
             f"Equipo registrado: {player.get('team') or 'pendiente'}.",

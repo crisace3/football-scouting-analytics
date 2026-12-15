@@ -16,6 +16,21 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 
 
+
+### Correcciones adicionales — DFB Data Center
+
+El registro oficial de la DFB permitió corregir cuatro movimientos que no estaban reflejados en la base:
+- Finn Jeltsch: 1. FC Nürnberg → VfB Stuttgart; DOB 17-07-2006, edad 20; Bundesliga.
+- Dennis Seimen: SC Paderborn → VfB Stuttgart; DOB 01-12-2005, edad 21; Bundesliga.
+- Ibrahim Maza: Hertha BSC → Bayer 04 Leverkusen; DOB 24-11-2005, edad 21; Bundesliga.
+- Max Weiß: Karlsruher SC → Burnley FC; DOB 15-06-2004, edad 22; Premier League.
+
+Fuentes DFB:
+- https://datencenter.dfb.de/en/data-center/people/402573/player
+- https://datencenter.dfb.de/en/data-center/people/390269/player
+- https://datencenter.dfb.de/en/data-center/people/402114/player
+- https://datencenter.dfb.de/en/data-center/people/398445/player
+
 ### Actualización de transferencias — nueve perfiles
 
 Se corrigieron nueve equipos/competiciones que habían quedado obsoletos:
@@ -128,7 +143,7 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 49 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 51 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 53 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 47 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
 - `player_season_stats`: 21 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.

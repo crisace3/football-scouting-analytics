@@ -11,7 +11,8 @@ from src.db import (
     list_matches, add_match, add_evaluation, get_evaluations,
     add_role_evaluation, get_role_evaluations,
     get_player_audit, get_player_season_stats, list_player_audits, list_all_player_season_stats,
-    import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv,\n    export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, is_supabase_configured, get_storage_backend
+    import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv,
+    export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 

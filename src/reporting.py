@@ -8,7 +8,7 @@ from collections import defaultdict
 
 from src.db import (
     list_players, list_player_audits, list_all_player_season_stats,
-    list_player_scouting_reports, upsert_player_scouting_report,
+    list_player_scouting_reports, upsert_player_scouting_reports_bulk,
 )
 from src.role_profiles import get_role_profile, get_roles
 
@@ -137,7 +137,7 @@ def generate_missing_desk_reports():
         for rank, (player_id, _) in enumerate(ordered):
             percentiles[player_id] = 0.5 if n == 1 else (rank + 1) / (n + 1)
 
-    created = 0
+    pending_reports = []
     for player in players:
         player_id = player["id"]
         if existing.get(player_id) == "desk-scout-v7":
@@ -259,7 +259,8 @@ def generate_missing_desk_reports():
         tactical = f"Rol de trabajo propuesto: {role}. {role_description} La asignación es una hipótesis inicial que debe confirmarse con vídeo."
         physical = "No se asigna nota física sin datos de tracking o pruebas estandarizadas. Validar aceleración, velocidad máxima, potencia y capacidad de repetir esfuerzos."
         decision = "Toma de decisiones pendiente de validación mediante secuencias completas: escaneo, elección de acción, ejecución bajo presión y respuesta tras pérdida."
-        upsert_player_scouting_report(player_id, {
+        pending_reports.append({
+            "player_id": player_id,
             "report_version": "desk-scout-v7",
             "assessment_basis": "public_data_review",
             "report_date": "2026-12-15",
@@ -286,5 +287,6 @@ def generate_missing_desk_reports():
             "stats_snapshot": stat_summary,
             "criterion_scores": {item["criterion"]: None for item in profile["criteria"]},
         })
-        created += 1
+    upsert_player_scouting_reports_bulk(pending_reports)
+    created = len(pending_reports)
     return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v7")}

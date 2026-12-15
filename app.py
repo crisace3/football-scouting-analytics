@@ -431,7 +431,7 @@ elif page == "Informes de scouting":
     q = f1.text_input("Buscar jugador / club", key="report_search")
     pos_options = ["Todas"] + sorted(report_df["Posición"].dropna().unique().tolist())
     pos_choice = f2.selectbox("Posición", pos_options, key="report_position")
-    rec_options = ["Todas"] + sorted(report_df["Recomendación"].dropna().unique().tolist())
+    rec_options = ["Todas"] + sorted(report_df["Prioridad de vídeo"].dropna().unique().tolist())
     rec_choice = f3.selectbox("Seguimiento", rec_options, key="report_recommendation")
     filtered = report_df.copy()
     if q:
@@ -439,7 +439,7 @@ elif page == "Informes de scouting":
     if pos_choice != "Todas":
         filtered = filtered[filtered["Posición"] == pos_choice]
     if rec_choice != "Todas":
-        filtered = filtered[filtered["Recomendación"] == rec_choice]
+        filtered = filtered[filtered["Prioridad de vídeo"] == rec_choice]
     st.dataframe(filtered, use_container_width=True, hide_index=True)
     st.download_button("Exportar informes (CSV)", data=filtered.to_csv(index=False).encode("utf-8-sig"), file_name="scouting_reports.csv", mime="text/csv")
     st.divider()

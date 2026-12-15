@@ -469,10 +469,11 @@ def upsert_player_audit(player_id, audit):
     columns = list(values)
     placeholders = ",".join("?" for _ in columns)
     updates = ",".join(f"{key}=excluded.{key}" for key in columns if key != "player_id")
+    action = f"DO UPDATE SET {updates}, updated_at=CURRENT_TIMESTAMP" if updates else "DO NOTHING"
     with get_connection() as conn:
         conn.execute(
             f"INSERT INTO player_audit ({','.join(columns)}) VALUES ({placeholders}) "
-            f"ON CONFLICT(player_id) DO UPDATE SET {updates}, updated_at=CURRENT_TIMESTAMP",
+            f"ON CONFLICT(player_id) {action}",
             [values[key] for key in columns],
         )
 
@@ -510,6 +511,13 @@ def upsert_player_season_stats(player_id, stats):
     values["player_id"] = int(player_id)
     if "metric_set" in values and not isinstance(values["metric_set"], str):
         values["metric_set"] = json.dumps(values["metric_set"], ensure_ascii=False)
+    for field in ("appearances", "starts", "minutes", "goals", "assists", "saves", "clean_sheets"):
+        value = values.get(field)
+        if value is not None and int(value) < 0:
+            raise ValueError(f"{field} no puede ser negativo.")
+    if values.get("starts") is not None and values.get("appearances") is not None:
+        if int(values["starts"]) > int(values["appearances"]):
+            raise ValueError("Las titularidades no pueden superar las apariciones.")
     conflict = "player_id,season,competition,provider,sample_scope"
     if is_supabase_configured():
         return (_supabase_client().table("player_season_stats")
@@ -518,11 +526,12 @@ def upsert_player_season_stats(player_id, stats):
     placeholders = ",".join("?" for _ in columns)
     updates = ",".join(f"{key}=excluded.{key}" for key in columns
                        if key not in {"player_id", "season", "competition", "provider", "sample_scope"})
+    action = f"DO UPDATE SET {updates}" if updates else "DO NOTHING"
     with get_connection() as conn:
         conn.execute(
             f"INSERT INTO player_season_stats ({','.join(columns)}) VALUES ({placeholders}) "
             f"ON CONFLICT(player_id,season,competition,provider,sample_scope) "
-            f"DO UPDATE SET {updates}",
+            f"{action}",
             [values[key] for key in columns],
         )
 

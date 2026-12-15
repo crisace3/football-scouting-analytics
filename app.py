@@ -424,7 +424,7 @@ elif page == "Informes de scouting":
             "Minutos": snap.get("minutes"),
             "Confianza": report.get("confidence", "low"),
             "Cobertura": f'{report.get("evidence_coverage", 0)}%',
-            "Recomendación": report.get("recommendation", "insufficient_evidence"),
+            "Prioridad de vídeo": report.get("recommendation", "insufficient_evidence"),
         })
     report_df = pd.DataFrame(report_rows)
     f1, f2, f3 = st.columns(3)
@@ -450,11 +450,12 @@ elif page == "Informes de scouting":
     selected_report_label = st.selectbox("Abrir dossier completo", list(report_labels), key="open_report")
     selected_report = report_labels[selected_report_label]
     selected_player = players_by_id[selected_report["player_id"]]
-    a, b, c, d = st.columns(4)
+    a, b, c, d, e = st.columns(5)
     a.metric("Índice estadístico", f'{selected_report["current_level_score"]:.2f}/10' if selected_report.get("current_level_score") is not None else "N/D")
     b.metric("Confianza", selected_report.get("confidence", "low").upper())
     c.metric("Cobertura de fuentes", f'{selected_report.get("evidence_coverage", 0)}%')
-    d.metric("Minutos analizados", (selected_report.get("stats_snapshot") or {}).get("minutes") or "N/D")
+    d.metric("Prioridad de vídeo", selected_report.get("recommendation", "monitor").replace("_", " ").upper())
+    e.metric("Minutos analizados", (selected_report.get("stats_snapshot") or {}).get("minutes") or "N/D")
     st.markdown(f'<div class="scout-card"><div class="scout-section">Dossier · {selected_player.get("team","")}</div><div class="scout-card-title">{selected_player["name"]} · {selected_report.get("role","")}</div><p>{selected_report.get("evidence_summary","")}</p><p class="scout-muted">{selected_report.get("tactical_summary","")}</p></div>', unsafe_allow_html=True)
     left, right = st.columns(2)
     with left:

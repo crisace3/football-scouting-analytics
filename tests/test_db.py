@@ -23,7 +23,7 @@ def test_sqlite_crud_and_full_csv_exports(tmp_path, monkeypatch):
     db.add_match("2026-12-14", "Rival", "Liga", "Club", "2-1", "Ataque", "Notas tácticas")
     assert len(db.list_matches()) == 1
 
-    for exported in (db.export_players_csv(), db.export_evaluations_csv(), db.export_matches_csv()):
+    for exported in (db.export_players_csv(), db.export_evaluations_csv(), db.export_matches_csv(), db.export_role_evaluations_csv(), db.export_player_audits_csv(), db.export_player_season_stats_csv()):
         rows = list(csv.DictReader(io.StringIO(exported.decode("utf-8-sig"))))
         assert len(rows) == 1
 

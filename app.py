@@ -114,9 +114,9 @@ if page == "Dashboard":
     evaluated = [p for p in players if float(p.get("overall") or 0) > 0]
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Jugadores", len(players))
-    c2.metric("Evaluados", len(evaluated))
-    c3.metric("Partidos", len(list_matches()))
-    c4.metric("Fichas verificadas", sum(1 for a in audit_snapshot if a.get("verification_status") == "verified"))
+    c2.metric("Dossiers", len(reports))
+    c3.metric("Con estadísticas de liga", len({row.get("player_id") for row in stat_snapshot if row.get("sample_scope") == "league"}))
+    c4.metric("Partidos analizados", len(list_matches()))
     st.caption(
         f"Auditoría: {sum(1 for a in audit_snapshot if a.get('verification_status') == 'pending')} pendientes · "
         f"{sum(1 for a in audit_snapshot if a.get('verification_status') == 'partial')} parciales · "
@@ -124,9 +124,9 @@ if page == "Dashboard":
         f"Estadísticas con fuente: {len(stat_snapshot)} líneas."
     )
     r1, r2 = st.columns(2)
-    r1.metric("Dossiers de scouting", len(reports))
+    r1.metric("Evaluaciones observacionales", len(evaluated))
     scored = [r for r in reports if r.get("current_level_score") is not None]
-    r2.metric("Índices estadísticos disponibles", len(scored))
+    r2.metric("Índices estadísticos parciales", len(scored))
     if evaluated:
         avg = round(sum(float(p["overall"]) for p in evaluated) / len(evaluated), 1)
         st.metric("Media de evaluación observacional", f"{avg:.1f}/10")
@@ -136,7 +136,7 @@ if page == "Dashboard":
         df = pd.DataFrame(players)
         st.subheader("Jugadores por posición")
         pos = df["position"].fillna("Sin posición").value_counts().rename_axis("Posición").reset_index(name="Jugadores")
-        st.plotly_chart(px.bar(pos, x="Posición", y="Jugadores"), use_container_width=True)
+        st.plotly_chart(px.bar(pos, x="Posición", y="Jugadores", template="plotly_dark", color_discrete_sequence=["#a3e635"]), use_container_width=True)
         st.subheader("Mejores valoraciones globales")
         if evaluated:
             top = pd.DataFrame(evaluated).sort_values("overall", ascending=False).head(10)
@@ -209,8 +209,11 @@ elif page == "Jugadores":
             df = df[df["competition"].isin(top_five)]
         elif scope_filter == "Fuera de Europa":
             df = df[df["competition"].isin(outside_europe)]
+        df["Rol de scouting"] = df["id"].map(lambda pid: reports_by_id.get(pid, {}).get("role", "Pendiente"))
+        df["Índice de producción"] = df["id"].map(lambda pid: reports_by_id.get(pid, {}).get("current_level_score"))
+        df["Seguimiento"] = df["id"].map(lambda pid: reports_by_id.get(pid, {}).get("recommendation", "Pendiente"))
         st.caption(f"{len(df)} jugadores coinciden con los filtros.")
-        st.dataframe(df[["id", "name", "team", "position", "age", "foot", "competition", "overall"]], use_container_width=True, hide_index=True)
+        st.dataframe(df[["id", "name", "team", "position", "age", "foot", "competition", "Rol de scouting", "Índice de producción", "Seguimiento", "overall"]], use_container_width=True, hide_index=True)
         st.markdown("#### Editar o eliminar")
         options = {f'{p["name"]} · {p["team"] or "Sin equipo"} (#{p["id"]})': p for p in players}
         selected_label = st.selectbox("Selecciona un jugador", list(options))

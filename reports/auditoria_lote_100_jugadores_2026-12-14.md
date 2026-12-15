@@ -23,6 +23,20 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 
 
+
+### Correcciones — Everton, Wolves, Braga y Benfica
+
+- Hayden Hackney: Middlesbrough → Everton; DOB 26-06-2002, edad 24, pie derecho; Premier League 13 PJ/429 min/1 asistencia y League Cup 2 PJ/142 min/1 gol/1 asistencia.
+- Mateus Mané: Wolves, DOB 16-09-2007, edad 19, pie derecho. No se importan estadísticas porque overview Opta indica 20 PJ/1.287 min y su breakdown indica 21 PJ/1.377 min.
+- Bright Arrey-Mbi: Braga, DOB 26-03-2003, edad 23, pie izquierdo. Se retienen estadísticas por discrepancia entre overview y breakdown (Primeira Liga 5/314 vs 4/224; Conference League 6/363 vs 5/338).
+- Gianluca Prestianni: Benfica, DOB 31-01-2006, edad 20, pie derecho; Primeira Liga 13 PJ/1.097 min/8 goles/4 asistencias; Europa League 9 PJ/477 min/5 goles/3 asistencias; Taça da Liga 1 PJ/18 min; Taça de Portugal 1 PJ/84 min/1 gol.
+
+Fuentes:
+- Hayden Hackney: https://theanalyst.com/players/894/hayden-hackney
+- Mateus Mané: https://theanalyst.com/players/13377/mateus-mane
+- Bright Arrey-Mbi: https://theanalyst.com/players/14785/bright-arrey-mbi
+- Gianluca Prestianni: https://theanalyst.com/players/9028/gianluca-prestianni
+
 ### Contraste adicional — Fenerbahçe, Sparta, Sporting, AZ y Strasbourg
 
 - Archie Brown: Gent → Fenerbahçe; DOB 28-05-2002, edad 24, pie izquierdo; Süper Lig 10 PJ/791 min/1 asistencia y Champions 10 PJ/870 min/3 goles/2 asistencias.
@@ -237,8 +251,8 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 79 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 20 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
-- `player_season_stats`: 56 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 83 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 16 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_season_stats`: 62 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.

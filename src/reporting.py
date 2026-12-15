@@ -98,7 +98,7 @@ def _metric_value(player, rows):
         if row.get("clean_sheets") is not None and apps:
             return 100.0 * int(row["clean_sheets"]) / apps, row
         return None, row
-    if minutes < 180:
+    if minutes < 180 or (row.get("goals") is None and row.get("assists") is None):
         return None, row
     goals = int(row.get("goals") or 0)
     assists = int(row.get("assists") or 0)

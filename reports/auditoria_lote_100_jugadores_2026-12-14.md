@@ -506,6 +506,15 @@ Se añadió `supabase/updates/duplicate_import_preflight_2026-12-15.sql`. Es est
 - [Opta Analyst — historial de carrera de Elias Jelert](https://theanalyst.com/players/6804/elias-jelert/career)
 
 
+
+### Mejoras finales de la aplicación
+
+- Filtros en la base de jugadores por búsqueda, posición, competición, tramo de edad y estado de evaluación.
+- Altas y ediciones manuales limitadas a edades 18–25, posiciones permitidas y etiquetas de pie normalizadas; errores de validación se muestran sin romper la interfaz.
+- Prevención de duplicados por nombre normalizado tanto en altas como en ediciones, respaldada por índice único en PostgreSQL.
+- Importación CSV flexible y exportaciones completas mantenidas.
+- Acceso privado con contraseña obligatoria; la aplicación se bloquea de forma segura si falta el secreto `[app] password`.
+
 ## Cobertura final del lote — comprobación en Supabase (15-12-2026)
 
 La auditoría se ha completado para los 100 registros a nivel de cobertura de fuente: las 100 fichas tienen al menos una fuente de club/equipo y estado `partial`. No se marca ninguna como `verified` porque la verificación completa requiere identidad, DOB, posición específica, pie dominante y club respaldados individualmente.

@@ -107,3 +107,61 @@ Se han añadido comprobaciones individuales adicionales con datos de temporada 2
 ### Corrección posterior basada en fuente primaria — 15-12-2026
 La mención anterior a Al-Qadsiah como club actual de Souffian El Karouani era incompleta. Benfica anunció oficialmente el 1 de septiembre de 2026 su incorporación cedido por Al-Qadsiah hasta el final de 2026/27. El campo `team` debe reflejar Benfica (cedido por Al-Qadsiah), no Al-Qadsiah como equipo de competición. Opta y Soccerway corroboran Benfica como equipo actual y la cesión.
 Fuentes: [comunicado oficial Benfica](https://www.slbenfica.pt/es-es/agora/noticias/2026/09/01/futebol-benfica-el-karouani-reforco-contratacao), [Opta Analyst](https://theanalyst.com/players/7554/souffian-el-karouani), [Soccerway](https://www.soccerway.com/player/el-karouani-souffian/2a6uUHNC/).
+
+
+## Segunda pasada: contraste de plantillas y situación contractual — 15-12-2026
+Se ha contrastado una selección adicional de nombres contra comunicados oficiales de clubes, plantillas UEFA y listados oficiales de liga. Estos controles permiten corregir equipo de competición, pero no equivalen a completar el scouting estadístico/técnico de los 100.
+
+| Jugador | Club/equipo de competición a 15-12-2026 | Situación / evidencia |
+|---|---|---|
+| Lucca Brughmans | KRC Genk | Sigue en Genk durante 2026/27 tras acuerdo con Liverpool para incorporarse después de la temporada. Fuente oficial Liverpool. |
+| Tommaso Martinelli | US Avellino | Cesión desde Fiorentina confirmada por Avellino. |
+| Maarten Vandevoordt | RB Leipzig | Plantilla Bundesliga 2026/27. |
+| Jonas Urbig | Bayern München | Plantilla UEFA/Bundesliga 2026/27. |
+| Devyne Rensch | AS Roma | Plantilla UEFA 2026/27. |
+| Ousmane Diomande | Nottingham Forest | Dorsales/plantilla oficial Premier League 2026/27. |
+| Zakaria El Ouahdi | Hamburger SV | Traspaso confirmado por KRC Genk. |
+| Jorrel Hato | Chelsea | Dorsales oficiales del Chelsea 2026/27. |
+| Maxim De Cuyper | Brighton | Plantilla oficial Premier League 2026/27. |
+| Souffian El Karouani | Benfica | Cesión desde Al-Qadsiah confirmada por Benfica. |
+| Raphael Onyedika | Eintracht Frankfurt | Plantilla oficial de Eintracht. |
+| Noah Sadiki | Sunderland | Plantilla oficial Premier League 2026/27. |
+| Konstantinos Karetsas | Borussia Dortmund | Traspaso confirmado por Dortmund y Genk; estadísticas Opta. |
+| Jobe Bellingham | Borussia Dortmund | Plantilla UEFA 2026/27. |
+| Bilal El Khannouss | VfB Stuttgart | Plantilla Bundesliga 2026/27. |
+| Johan Bakayoko | RB Leipzig | Plantilla Bundesliga 2026/27. |
+| Antonio Nusa | RB Leipzig | Plantilla Bundesliga 2026/27. |
+| Christos Tzolis | Arsenal | Plantilla oficial Premier League 2026/27. |
+| Hugo Larsson | Fulham | Plantilla oficial Premier League 2026/27. |
+| Mateus Fernandes | Tottenham Hotspur | Plantilla oficial Premier League 2026/27. |
+| Shea Charles | Fulham | Plantilla oficial Premier League 2026/27. |
+| Amario Cozier-Duberry | Middlesbrough | Cesión desde Brighton; listado de plantillas Premier League registra el movimiento y el destino. |
+| Antoni Milambo | Brentford | Dorsales oficiales Brentford 2026/27. |
+| Givairo Read | Feyenoord | Plantilla 2026/27 y participación de liga. |
+| Nicolò Tresoldi | Club Brugge | Alineación oficial del club en Champions, octubre 2026. |
+
+### Fuentes primarias y oficiales utilizadas
+- [Liverpool — acuerdo por Lucca Brughmans y permanencia en Genk durante 2026/27](https://www.liverpoolfc.com/news/liverpool-agree-deal-sign-goalkeeper-lucca-brughmans)
+- [US Avellino — Martinelli cedido por Fiorentina](https://www.usavellino1912.com/tommaso-martinelli-in-prestito-dalla-fiorentina/)
+- [Bundesliga — plantillas 2026/27](https://www.bundesliga.com/en/bundesliga/news/bayern-munich-borussia-dortmund-rb-leipzig-stuttgart-champions-league-squads-39017)
+- [UEFA — plantilla AS Roma](https://www.uefa.com/uefachampionsleague/clubs/50137/squad/)
+- [Premier League — dorsales y plantillas 2026/27](https://www.premierleague.com/es/news/4725682)
+- [KRC Genk — Zakaria El Ouahdi a Hamburger SV y Karetsas a Dortmund](https://www.krcgenk.be/en/news/4998/2)
+- [Benfica — Souffian El Karouani, cedido por Al-Qadsiah](https://www.slbenfica.pt/es-es/agora/noticias/2026/09/01/futebol-benfica-el-karouani-reforco-contratacao)
+- [Eintracht Frankfurt — plantilla 2026/27](https://en.eintracht.de/squad/)
+- [Borussia Dortmund — fichaje de Karetsas](https://www.bvb.de/de/en/news/news-overview/news.html/2026/8/3/BVB-Signs-Konstantinos-Karetsas.html)
+- [Chelsea — dorsales 2026/27](https://www.chelseafc.com/en/news/article/chelsea-squad-numbers-confirmed-for-the-2026-27-season)
+- [Brentford — dorsales 2026/27](https://www.brentfordfc.com/en/news/first-team-2026-27-premier-league-squad-numbers-confirmed)
+- [Inter — alineación oficial Club Brugge–Inter, octubre 2026](https://www.inter.it/en/news/team-news-inter-club-brugge-champions-league-26-27)
+- [Opta Analyst — Lucca Brughmans](https://theanalyst.com/players/15023/lucca-brughmans)
+- [Opta Analyst — Tommaso Martinelli](https://theanalyst.com/players/4432/tommaso-martinelli)
+- [Opta Analyst — Konstantinos Karetsas](https://theanalyst.com/players/15021/konstantinos-karetsas)
+
+### Discrepancias detectadas que impiden declarar el lote perfecto
+- Lucca Brughmans: la página oficial de Genk indica fecha de nacimiento 17-06-2008, mientras que Opta muestra 27-06-2008. Debe resolverse contra documento federativo/registro del club antes de fijar el DOB definitivo. Edad a 15-12-2026: 18 en ambos casos.
+- Souffian El Karouani: el CSV le asigna 25 años, pero su fecha de nacimiento 19-10-2000 implica 26 años a 15-12-2026. Corregir edad a 26 si el campo representa edad actual a fecha de corte.
+- Las descripciones de notas del CSV están redactadas como afirmaciones de rendimiento y titularidad sin métrica ni enlace específico; no se han certificado como observaciones objetivas.
+- El pie dominante de Lucca Brughmans y Mateus Mané continúa sin evidencia primaria en el lote.
+- Las posiciones del CSV son posiciones de trabajo; deben contrastarse con el rol real y no sustituirse automáticamente por la etiqueta general del proveedor.
+
+**Criterio de cierre:** un jugador solo se considera plenamente auditado cuando identidad/DOB, edad a fecha de corte, equipo actual, propietario/cesión, posición, pie dominante y estadísticas de la misma competición y temporada tienen fuentes identificables. La revisión de plantillas no valida por sí sola el resto de dimensiones.

@@ -331,3 +331,37 @@ def test_player_csv_import_accepts_small_batches_and_exports_importable_schema(t
     exported = db.export_players_import_template().decode("utf-8-sig")
     assert exported.splitlines()[0] == "name,team,position,age,foot,competition,notes"
     assert "Player One" in exported
+
+
+def test_player_profile_edit_invalidates_audit_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    db.add_player("Audit Edit Test", "Old Club", "MC", 21, "Derecha", "League", "")
+    player = db.list_players()[0]
+    db.upsert_player_audit(player["id"], {
+        "verification_status": "verified",
+        "confidence": "high",
+        "date_of_birth": "2005-01-01",
+        "age_at_cutoff": 21,
+        "cutoff_date": "2026-12-15",
+        "playing_team": "Old Club",
+        "verified_position": "MC",
+        "preferred_foot": "Derecha",
+        "identity_source_url": "https://example.com/identity",
+        "club_source_url": "https://example.com/club",
+        "position_source_url": "https://example.com/position",
+        "foot_source_url": "https://example.com/foot",
+    })
+    db.update_player(player["id"], "Audit Edit Test", "New Club", "MCD", 21,
+                     "", "Izquierda", "League")
+    audit = db.get_player_audit(player["id"])
+    assert audit["verification_status"] == "pending"
+    assert audit["confidence"] == "low"
+    assert audit["playing_team"] == ""
+    assert audit["verified_position"] == ""
+    assert audit["preferred_foot"] == ""
+    assert audit["club_source_url"] == ""
+    assert audit["position_source_url"] == ""
+    assert audit["foot_source_url"] == ""
+    assert audit["discrepancies"]

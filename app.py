@@ -410,6 +410,10 @@ elif page == "Matriz por posición":
 elif page == "Informes de scouting":
     st.subheader("Player intelligence · informes de la plantilla")
     st.caption("Cada dossier separa datos contrastados, inferencias de escritorio y aspectos que requieren vídeo. El índice estadístico parcial solo se muestra cuando existe una muestra utilizable; no equivale a una nota global del jugador.")
+    if st.button("Actualizar dossiers con los datos más recientes"):
+        refreshed = generate_missing_desk_reports(force=True)
+        st.success(f"Dossiers actualizados: {refreshed['created']} jugadores.")
+        st.rerun()
     report_rows = []
     players_by_id = {p["id"]: p for p in players}
     for report in reports:

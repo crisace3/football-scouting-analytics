@@ -16,23 +16,23 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas creadas para que ningún jugador quede implícitamente verificado. Estado actual: 100 pending, confianza low, 0 verified. La ausencia de datos de nacimiento/pie/fuentes en esas fichas es deliberada: no se inventan.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 9 partial (confianza medium, solo club/competición contrastados), 91 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
 - `player_season_stats`: 6 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.
-- Se creó y aplicó la migración `20261215143856_add_player_audit_and_season_stats`. Las dos tablas nuevas están presentes, con RLS activado y permisos de escritura/lectura limitados a `service_role`.
-- El chequeo Supabase de severidad warning/critical no devuelve incidencias. El chequeo informativo señala RLS sin políticas en las tablas existentes; el modelo de la aplicación usa exclusivamente la clave de servidor en secretos Streamlit, no acceso público directo.
-- El esquema bootstrap `supabase/schema.sql` y la migración aplicada quedaron sincronizados en GitHub.
+- Se aplicaron las migraciones `20261215143856_add_player_audit_and_season_stats` y `20261215154249_restrict_public_table_access`. Las tablas nuevas están presentes, con RLS activado. Se revocaron todos los privilegios de tablas/secuencias a `anon` y `authenticated`; se comprobó que ambos roles no pueden leer `players` y que `service_role` sí conserva acceso.
+- Los chequeos Supabase de salud no devuelven incidencias. El asesor de seguridad mantiene un aviso informativo de RLS sin políticas; al no existir privilegios públicos, los roles `anon` y `authenticated` no tienen acceso directo a las tablas. La app opera desde servidor con `service_role`.
+- El esquema bootstrap `supabase/schema.sql` y las migraciones quedaron sincronizados en GitHub. La app incorpora acceso mediante contraseña privada, formulario de auditoría, edición completa del perfil y CSV de importación flexible (1–500 registros). Los cambios de nombre/equipo/posición/pie invalidan automáticamente las verificaciones afectadas.
 
-**Límite de cierre:** la auditoría individual de los 100 futbolistas sigue abierta. El repositorio conserva discrepancias de fuentes y datos pendientes; hasta que se contraste cada identidad, DOB, equipo, posición, pie y estadística con fuentes específicas, no deben marcarse como verificados ni asignarse valoraciones de rendimiento. La disponibilidad visual de la última versión de Streamlit no pudo confirmarse desde la herramienta de inspección externa.
+**Límite de cierre:** la auditoría individual de los 100 futbolistas sigue abierta. El despliegue actual exige añadir el secreto `[app] password = ...` en Streamlit Cloud; esa configuración no puede escribirse desde la conexión de GitHub/Supabase disponible. El repositorio conserva discrepancias de fuentes y datos pendientes; hasta que se contraste cada identidad, DOB, equipo, posición, pie y estadística con fuentes específicas, no deben marcarse como verificados ni asignarse valoraciones de rendimiento. La disponibilidad visual de la última versión de Streamlit no pudo confirmarse desde la herramienta de inspección externa.
 
 ## Resultado
 - 100/100 filas revisadas estructuralmente.
 - 10 jugadores por cada posición: POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC.
 - 8 columnas físicas: una columna técnica `index` y los 7 campos de jugador requeridos por el importador.
 - Las 100 edades declaradas en el CSV estaban dentro de 18–25; el contraste de fecha de nacimiento detectó que Souffian El Karouani tenía 26 años al corte y queda excluido del grupo elegible.
-- Dos pies dominantes sin informar: Lucca Brughmans y Mateus Mané.
+- Dos pies dominantes sin fuente: Lucca Brughmans y Mateus Mané. En el campo operativo `players.foot` constan como `Desconocida`, pero siguen sin validación en `player_audit`.
 - 23 perfiles contrastados individualmente en la primera pasada; la segunda tabla elevó ese primer bloque a 31 nombres únicos. Las pasadas posteriores añadieron más perfiles y una sustitución; el total único actualizado debe recalcularse antes de cerrar la auditoría.
 - No se han importado valoraciones a Supabase ni asignado notas técnicas sin evidencia.
 

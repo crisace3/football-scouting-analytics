@@ -552,6 +552,20 @@ def export_player_season_stats_csv():
     return _export_rows_csv(rows, fields)
 
 
+def export_player_scouting_reports_csv():
+    rows = list_player_scouting_reports()
+    fields = [
+        "id", "player_id", "report_version", "assessment_basis", "report_date",
+        "role", "current_level_score", "potential_score", "role_fit_score",
+        "confidence", "evidence_coverage", "recommendation", "strengths",
+        "development_priorities", "technical_summary", "tactical_summary",
+        "physical_summary", "decision_summary", "evidence_summary",
+        "data_limitations", "source_urls", "stats_snapshot", "criterion_scores",
+        "updated_at",
+    ]
+    return _export_rows_csv(rows, fields)
+
+
 def import_scouting_evaluations_json(file_obj):
     """Import an audited batch using only the app's existing evaluation fields and role criteria.
 

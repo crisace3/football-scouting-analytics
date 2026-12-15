@@ -117,6 +117,30 @@ def init_db():
             retrieved_at TEXT DEFAULT CURRENT_TIMESTAMP, sample_scope TEXT NOT NULL DEFAULT 'league',
             UNIQUE(player_id, season, competition, provider, sample_scope)
         );
+        CREATE TABLE IF NOT EXISTS player_scouting_reports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            player_id INTEGER NOT NULL UNIQUE REFERENCES players(id) ON DELETE CASCADE,
+            report_version TEXT NOT NULL DEFAULT 'desk-scout-v1',
+            assessment_basis TEXT NOT NULL DEFAULT 'public_data_review',
+            report_date TEXT NOT NULL DEFAULT CURRENT_DATE,
+            role TEXT NOT NULL DEFAULT '',
+            current_level_score REAL, potential_score REAL, role_fit_score REAL,
+            confidence TEXT NOT NULL DEFAULT 'low',
+            evidence_coverage INTEGER NOT NULL DEFAULT 0,
+            recommendation TEXT NOT NULL DEFAULT 'monitor',
+            strengths TEXT NOT NULL DEFAULT '[]',
+            development_priorities TEXT NOT NULL DEFAULT '[]',
+            technical_summary TEXT NOT NULL DEFAULT '',
+            tactical_summary TEXT NOT NULL DEFAULT '',
+            physical_summary TEXT NOT NULL DEFAULT '',
+            decision_summary TEXT NOT NULL DEFAULT '',
+            evidence_summary TEXT NOT NULL DEFAULT '',
+            data_limitations TEXT NOT NULL DEFAULT '[]',
+            source_urls TEXT NOT NULL DEFAULT '[]',
+            stats_snapshot TEXT NOT NULL DEFAULT '{}',
+            criterion_scores TEXT NOT NULL DEFAULT '{}',
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
         """)
 
 
@@ -860,3 +884,67 @@ def import_player_audit_stats_json(file_obj):
                 skipped.append(f"{name}: estadística omitida ({exc})")
     return {"batch_id": batch_id, "audit_records": audit_count,
             "stat_lines": stats_count, "skipped": skipped}
+
+
+def upsert_player_scouting_report(player_id, report):
+    """Persist a source-traceable, desk-based scouting report without claiming live-match observation."""
+    allowed = {
+        "report_version", "assessment_basis", "report_date", "role",
+        "current_level_score", "potential_score", "role_fit_score",
+        "confidence", "evidence_coverage", "recommendation", "strengths",
+        "development_priorities", "technical_summary", "tactical_summary",
+        "physical_summary", "decision_summary", "evidence_summary",
+        "data_limitations", "source_urls", "stats_snapshot", "criterion_scores",
+    }
+    values = {key: value for key, value in report.items() if key in allowed}
+    values["player_id"] = int(player_id)
+    if values.get("confidence", "low") not in {"low", "medium", "high"}:
+        raise ValueError("Nivel de confianza no válido.")
+    if values.get("recommendation", "monitor") not in {
+        "priority_watch", "watch", "monitor", "insufficient_evidence", "not_a_fit"
+    }:
+        raise ValueError("Recomendación no válida.")
+    coverage = int(values.get("evidence_coverage", 0))
+    if not 0 <= coverage <= 100:
+        raise ValueError("La cobertura de evidencia debe estar entre 0 y 100.")
+    for key in ("current_level_score", "potential_score", "role_fit_score"):
+        score = values.get(key)
+        if score is not None and not 1 <= float(score) <= 10:
+            raise ValueError(f"{key} debe estar entre 1 y 10.")
+    for key in ("strengths", "development_priorities", "data_limitations", "source_urls", "stats_snapshot", "criterion_scores"):
+        values.setdefault(key, [] if key in {"strengths", "development_priorities", "data_limitations", "source_urls"} else {})
+    if is_supabase_configured():
+        return (_supabase_client().table("player_scouting_reports")
+                .upsert(values, on_conflict="player_id").execute().data or [])
+    json_fields = {"strengths", "development_priorities", "data_limitations", "source_urls", "stats_snapshot", "criterion_scores"}
+    for key in json_fields:
+        values[key] = json.dumps(values[key], ensure_ascii=False)
+    columns = list(values)
+    placeholders = ",".join("?" for _ in columns)
+    updates = ",".join(f"{key}=excluded.{key}" for key in columns if key != "player_id")
+    with get_connection() as conn:
+        conn.execute(
+            f"INSERT INTO player_scouting_reports ({','.join(columns)}) VALUES ({placeholders}) "
+            f"ON CONFLICT(player_id) DO UPDATE SET {updates}, updated_at=CURRENT_TIMESTAMP",
+            [values[key] for key in columns],
+        )
+
+
+def list_player_scouting_reports():
+    if is_supabase_configured():
+        rows = (_supabase_client().table("player_scouting_reports").select("*")
+                .order("player_id").execute().data or [])
+    else:
+        with get_connection() as conn:
+            rows = _dicts(conn.execute(
+                "SELECT * FROM player_scouting_reports ORDER BY player_id"
+            ).fetchall())
+    json_fields = {"strengths", "development_priorities", "data_limitations", "source_urls", "stats_snapshot", "criterion_scores"}
+    for row in rows:
+        for key in json_fields:
+            if isinstance(row.get(key), str):
+                try:
+                    row[key] = json.loads(row[key])
+                except json.JSONDecodeError:
+                    row[key] = [] if key in {"strengths", "development_priorities", "data_limitations", "source_urls"} else {}
+    return rows

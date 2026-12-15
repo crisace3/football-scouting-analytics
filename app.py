@@ -136,12 +136,13 @@ elif page == "Jugadores":
 
     if players:
         df = pd.DataFrame(players)
-        filter_cols = st.columns([2, 1, 2, 1, 1])
+        filter_cols = st.columns([2, 1, 2, 1, 1, 1])
         search = filter_cols[0].text_input("Buscar por nombre o equipo")
         position_filter = filter_cols[1].selectbox("Posición", ["Todas"] + sorted(df["position"].dropna().unique().tolist()))
         competition_filter = filter_cols[2].selectbox("Competición", ["Todas"] + sorted(df["competition"].fillna("").replace("", "Sin competición").unique().tolist()))
         age_filter = filter_cols[3].selectbox("Edad", ["Todas", "18–20", "21–23", "24–25"])
         evaluation_filter = filter_cols[4].selectbox("Evaluación", ["Todas", "Evaluados", "Sin evaluar"])
+        scope_filter = filter_cols[5].selectbox("Ámbito", ["Todas", "Ligas objetivo", "Top 5", "Fuera de Europa"])
         if search:
             mask = df.astype(str).apply(lambda col: col.str.contains(search, case=False, na=False)).any(axis=1)
             df = df[mask]
@@ -160,6 +161,17 @@ elif page == "Jugadores":
             df = df[df["overall"].fillna(0).astype(float) > 0]
         elif evaluation_filter == "Sin evaluar":
             df = df[df["overall"].fillna(0).astype(float) <= 0]
+        top_five = {
+            "Premier League (Inglaterra)", "Bundesliga (Alemania)", "Ligue 1 (Francia)",
+            "Serie A (Italia)", "LaLiga (España)", "Primera División (España)"
+        }
+        outside_europe = {"Saudi Pro League (Arabia Saudí)"}
+        if scope_filter == "Ligas objetivo":
+            df = df[~df["competition"].isin(top_five | outside_europe)]
+        elif scope_filter == "Top 5":
+            df = df[df["competition"].isin(top_five)]
+        elif scope_filter == "Fuera de Europa":
+            df = df[df["competition"].isin(outside_europe)]
         st.caption(f"{len(df)} jugadores coinciden con los filtros.")
         st.dataframe(df[["id", "name", "team", "position", "age", "foot", "competition", "overall"]], use_container_width=True, hide_index=True)
         st.markdown("#### Editar o eliminar")

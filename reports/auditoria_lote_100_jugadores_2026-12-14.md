@@ -14,6 +14,26 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 ### Contraste adicional — perfiles de Eredivisie y Pro League
 
 
+
+### Contraste adicional — Serie B y clubes belgas
+
+- Bjorn Meijer: se corrige Club Brugge → Sampdoria y Jupiler Pro League → Serie B. Sampdoria confirma DOB 18-03-2003; Pro League confirma pie izquierdo. Las estadísticas 2026/27 presentan diferencias entre proveedores y quedan sin importar.
+- Raphael Onyedika: se corrige la competición a Bundesliga. Eintracht Frankfurt confirma DOB 19-04-2001, edad 25 y club; FBref identifica perfil CM/DM y Opta pie derecho. Los minutos de temporada discrepan entre Opta (1.149), biografía (1.075) y FBref (1.147); no se importa la línea estadística.
+- Joel Ordóñez: Pro League confirma Club Brugge, DOB 21-04-2004, edad 22 y pie derecho.
+- Matte Smets: plantilla oficial Pro League confirma KRC Genk y su inclusión en el grupo de defensores.
+- Mario Stroeykens: partido oficial Pro League del 13-12-2026 confirma su participación con RSC Anderlecht.
+- Jan Virgili y Nicolò Tresoldi: plantilla oficial Pro League 2026/27 confirma Club Brugge y su inclusión en el grupo de atacantes.
+
+Fuentes:
+- Sampdoria: https://www.sampdoria.it/player/202627-bjorn-meijer/
+- Pro League (Bjorn Meijer): https://www.proleague.be/spillere/bjorn-meijer-79266
+- Eintracht Frankfurt: https://en.eintracht.de/squad/raphael-onyedika/
+- FBref: https://fbref.com/en/players/751a0fb5/Raphael-Onyedika
+- Pro League (Joel Ordóñez): https://www.proleague.be/fr/joueurs/joel-ordonez-108887
+- Pro League (KRC Genk): https://www.proleague.be/fr/equipes/krc-genk-6/squad
+- Pro League (Anderlecht): https://www.proleague.be/wedstrijden/seizoen-2026-2027-jupiler-pro-league-14-rsc-anderlecht-vs-sporting-charleroi-713
+- Pro League (Club Brugge): https://www.proleague.be/teams/club-brugge-4/squad
+
 ### Contraste adicional — PSV y Bayern
 
 - Ryan Flamingo: Eredivisie confirma DOB 31-12-2002, edad 23, PSV y condición de defensor. Se incorpora la línea de temporada: 10 partidos, 5 titularidades, 535 minutos y 1 gol.
@@ -81,7 +101,7 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 33 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 67 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 40 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 60 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
 - `player_season_stats`: 18 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.

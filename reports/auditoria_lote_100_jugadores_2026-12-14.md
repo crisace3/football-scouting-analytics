@@ -208,3 +208,14 @@ Fuentes:
 - [FBref — registros 2026/27 de Assan Ouédraogo](https://fbref.com/en/players/75e6fc2f/matchlogs/2026-2027/Assan-Ouedraogo-Match-Logs)
 - [Opta — Brian Brobbey](https://theanalyst.com/players/6847/brian-brobbey)
 
+
+
+## Sustitución del jugador fuera de rango de edad
+
+Souffian El Karouani nació el 19-10-2000 y tenía 26 años a fecha 15-12-2026; por tanto, no cumple el filtro estricto 18–25. No debe permanecer en el lote objetivo de 100 elegibles. Candidato de sustitución para LI: **Zak Sturge (Millwall)**, nacido el 15-06-2004 (22 años), lateral izquierdo zurdo. Millwall confirma su posición y pertenencia al primer equipo; Opta registra 19 partidos, 1.546 minutos, 0 goles y 1 asistencia en Championship 2026/27 al corte consultado. Esta sustitución conserva la posición y el foco en una segunda división europea.
+
+Fuentes:
+- [Millwall — plantilla oficial, Zak Sturge como lateral izquierdo](https://www.millwallfc.co.uk/teams/)
+- [Opta Analyst — Zak Sturge: DOB, edad, pie y estadísticas 2026/27](https://theanalyst.com/players/5708/zak-sturge)
+- [Transfermarkt — Zak Sturge, perfil y fecha de nacimiento](https://www.transfermarkt.com/zak-sturge/profil/spieler/801472)
+

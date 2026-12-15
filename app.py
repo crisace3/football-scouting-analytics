@@ -1,6 +1,5 @@
 import sys
 import os
-import hmac
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -17,6 +16,7 @@ from src.db import (
     export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
+from src.auth import verify_app_password
 
 st.set_page_config(page_title="Football Scouting Analytics", page_icon="⚽", layout="wide")
 
@@ -44,7 +44,7 @@ if not st.session_state.get("scouting_authenticated", False):
         candidate = st.text_input("Contraseña de acceso", type="password")
         login = st.form_submit_button("Acceder", type="primary")
         if login:
-            if hmac.compare_digest(candidate.encode("utf-8"), expected_password.encode("utf-8")):
+            if verify_app_password(candidate, expected_password):
                 st.session_state["scouting_authenticated"] = True
                 st.rerun()
             else:

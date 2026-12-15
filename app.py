@@ -9,7 +9,7 @@ import streamlit as st
 from src.db import (
     init_db, list_players, add_player, update_player, delete_player,
     list_matches, add_match, add_evaluation, get_evaluations,
-    add_role_evaluation, get_role_evaluations,
+    add_role_evaluation, get_role_evaluations,\n    get_player_audit, get_player_season_stats,
     import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
@@ -31,7 +31,7 @@ st.caption("Plataforma de trabajo para scouting, evaluación y análisis futbol�
 players = list_players()
 page = st.sidebar.radio(
     "Navegación",
-    ["Dashboard", "Jugadores", "Evaluación técnica", "Matriz por posición", "Comparador", "Partidos y observaciones", "Importar / exportar"]
+    ["Dashboard", "Jugadores", "Evaluación técnica", "Matriz por posición", "Comparador", "Auditoría y estadísticas", "Partidos y observaciones", "Importar / exportar"]
 )
 
 if page == "Dashboard":
@@ -244,6 +244,102 @@ elif page == "Comparador":
                 st.plotly_chart(px.line_polar(long, r="Valor", theta="Dimensión", color="Jugador", line_close=True, range_r=[0, 10]), use_container_width=True)
             else:
                 st.info("Guarda al menos una evaluación por jugador para ver el gráfico comparativo.")
+
+elif page == "Auditoría y estadísticas":
+    st.subheader("Control de calidad, trazabilidad y rendimiento")
+    st.caption("La ficha solo se considera verificada cuando identidad, fecha de nacimiento, equipo, posición y pie tienen fuentes registradas. Las estadísticas se mantienen separadas por temporada y competición.")
+
+    audit_rows = []
+    stats_rows = []
+    for player in players:
+        audit = get_player_audit(player["id"])
+        stat_lines = get_player_season_stats(player["id"])
+        audit_rows.append({
+            "Jugador": player["name"],
+            "Equipo": player.get("team", ""),
+            "Posición": player.get("position", ""),
+            "Estado": (audit or {}).get("verification_status", "pending"),
+            "Confianza": (audit or {}).get("confidence", "low"),
+            "Fecha nacimiento": (audit or {}).get("date_of_birth", ""),
+            "Edad corte": (audit or {}).get("age_at_cutoff", ""),
+            "Pie verificado": (audit or {}).get("preferred_foot", ""),
+            "Estadísticas": len(stat_lines),
+            "Discrepancias": len((audit or {}).get("discrepancies") or []),
+        })
+        for line in stat_lines:
+            stats_rows.append({
+                "Jugador": player["name"],
+                "Temporada": line.get("season", ""),
+                "Competición": line.get("competition", ""),
+                "Equipo": line.get("team", ""),
+                "PJ": line.get("appearances"),
+                "Titularidades": line.get("starts"),
+                "Minutos": line.get("minutes"),
+                "Goles": line.get("goals"),
+                "Asistencias": line.get("assists"),
+                "Proveedor": line.get("provider", ""),
+                "Fuente": line.get("source_url", ""),
+                "Ámbito": line.get("sample_scope", ""),
+            })
+
+    audit_df = pd.DataFrame(audit_rows)
+    if not audit_df.empty:
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Jugadores", len(audit_df))
+        c2.metric("Verificados", int((audit_df["Estado"] == "verified").sum()))
+        c3.metric("Parciales / conflicto", int(audit_df["Estado"].isin(["partial", "conflict"]).sum()))
+        c4.metric("Pendientes", int((audit_df["Estado"] == "pending").sum()))
+        status_filter = st.multiselect(
+            "Filtrar estado de auditoría",
+            ["verified", "partial", "conflict", "pending"],
+            default=["verified", "partial", "conflict", "pending"],
+        )
+        st.dataframe(
+            audit_df[audit_df["Estado"].isin(status_filter)],
+            use_container_width=True, hide_index=True
+        )
+        st.download_button(
+            "Exportar estado de auditoría (CSV)",
+            data=audit_df.to_csv(index=False).encode("utf-8-sig"),
+            file_name="auditoria_jugadores.csv", mime="text/csv"
+        )
+    else:
+        st.info("Todavía no hay jugadores registrados.")
+
+    st.markdown("#### Estadísticas contrastadas por temporada y competición")
+    if stats_rows:
+        stats_df = pd.DataFrame(stats_rows)
+        st.dataframe(
+            stats_df.drop(columns=["Fuente"]),
+            use_container_width=True, hide_index=True
+        )
+        for row in stats_rows:
+            st.markdown(
+                f'- **{row["Jugador"]} · {row["Competición"]} {row["Temporada"]}:** '
+                f'[Fuente]({row["Fuente"]}) · {row["Proveedor"]}'
+            )
+        st.download_button(
+            "Exportar estadísticas (CSV)",
+            data=stats_df.to_csv(index=False).encode("utf-8-sig"),
+            file_name="estadisticas_por_competicion.csv", mime="text/csv"
+        )
+    else:
+        st.info("No hay líneas estadísticas importadas todavía. No se muestran valores estimados ni datos sin fuente.")
+
+    st.markdown("#### Ficha de auditoría individual")
+    if players:
+        chosen_audit_player = st.selectbox(
+            "Jugador", players, key="audit_player_selector",
+            format_func=lambda p: f'{p["name"]} · {p.get("team") or "Sin equipo"}'
+        )
+        audit = get_player_audit(chosen_audit_player["id"])
+        if audit:
+            st.json(audit)
+        else:
+            st.warning("Este jugador aún no tiene ficha de auditoría.")
+        selected_stats = get_player_season_stats(chosen_audit_player["id"])
+        if selected_stats:
+            st.dataframe(pd.DataFrame(selected_stats), use_container_width=True, hide_index=True)
 
 elif page == "Partidos y observaciones":
     st.subheader("Seguimiento de partidos")

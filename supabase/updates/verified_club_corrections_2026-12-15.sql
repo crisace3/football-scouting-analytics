@@ -8,6 +8,7 @@ UPDATE public.players
 SET age = CASE name
     WHEN 'Souffian El Karouani' THEN 26
     WHEN 'Zak Sturge' THEN 22
+    WHEN 'Elias Jelert' THEN 23
     ELSE age
 END,
 team = CASE name
@@ -42,6 +43,7 @@ team = CASE name
     WHEN 'Aaron Bouwman' THEN 'Ajax'
     WHEN 'Assan Ouédraogo' THEN 'RB Leipzig'
     WHEN 'Zak Sturge' THEN 'Millwall'
+    WHEN 'Elias Jelert' THEN 'Le Havre (cedido por Galatasaray)'
     WHEN 'Jobe Bellingham' THEN 'Borussia Dortmund'
     WHEN 'Gianluca Prestianni' THEN 'Benfica'
     WHEN 'Oskar Pietuszewski' THEN 'FC Porto'
@@ -55,7 +57,7 @@ WHERE name IN (
     'Noah Sadiki','Konstantinos Karetsas','Ernest Poku','Orri Óskarsson',
     'Brian Brobbey','Jorthy Mokio','Bilal El Khannouss','Jobe Bellingham',
     'Gianluca Prestianni','Oskar Pietuszewski','Francesco Pio Esposito','Yeremay Hernández',
-    'Sivert Mannsverk','Aaron Bouwman','Assan Ouédraogo','Zak Sturge',
+    'Sivert Mannsverk','Aaron Bouwman','Assan Ouédraogo','Zak Sturge','Elias Jelert',
     'Lucca Brughmans','Tommaso Martinelli','Devyne Rensch','Johan Bakayoko','Antonio Nusa',
     'Christos Tzolis','Hugo Larsson','Mateus Fernandes','Shea Charles','Amario Cozier-Duberry',
     'Antoni Milambo','Givairo Read'

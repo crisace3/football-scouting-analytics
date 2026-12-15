@@ -10,7 +10,7 @@ from src.db import (
     init_db, list_players, add_player, update_player, delete_player,
     list_matches, add_match, add_evaluation, get_evaluations,
     add_role_evaluation, get_role_evaluations,
-    get_player_audit, get_player_season_stats, list_player_audits, list_all_player_season_stats,
+    get_player_audit, get_player_season_stats, list_player_audits, list_all_player_season_stats, upsert_player_audit,
     import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv,
     export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, is_supabase_configured, get_storage_backend
 )
@@ -38,19 +38,36 @@ page = st.sidebar.radio(
 
 if page == "Dashboard":
     st.subheader("Resumen de scouting")
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Jugadores registrados", len(players))
-    c2.metric("Partidos registrados", len(list_matches()))
-    avg = round(sum(p["overall"] for p in players) / len(players), 1) if players else 0
-    c3.metric("Media de valoración", avg if players else "—")
+    audit_snapshot = list_player_audits()
+    stat_snapshot = list_all_player_season_stats()
+    evaluated = [p for p in players if float(p.get("overall") or 0) > 0]
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Jugadores", len(players))
+    c2.metric("Evaluados", len(evaluated))
+    c3.metric("Partidos", len(list_matches()))
+    c4.metric("Fichas verificadas", sum(1 for a in audit_snapshot if a.get("verification_status") == "verified"))
+    st.caption(
+        f"Auditoría: {sum(1 for a in audit_snapshot if a.get('verification_status') == 'pending')} pendientes · "
+        f"{sum(1 for a in audit_snapshot if a.get('verification_status') == 'partial')} parciales · "
+        f"{sum(1 for a in audit_snapshot if a.get('verification_status') == 'conflict')} en conflicto. "
+        f"Estadísticas con fuente: {len(stat_snapshot)} líneas."
+    )
+    if evaluated:
+        avg = round(sum(float(p["overall"]) for p in evaluated) / len(evaluated), 1)
+        st.metric("Media de valoración (solo jugadores evaluados)", f"{avg:.1f}/10")
+    else:
+        st.info("Aún no hay evaluaciones deportivas. La media no se calcula hasta disponer de observaciones.")
     if players:
         df = pd.DataFrame(players)
         st.subheader("Jugadores por posición")
         pos = df["position"].fillna("Sin posición").value_counts().rename_axis("Posición").reset_index(name="Jugadores")
         st.plotly_chart(px.bar(pos, x="Posición", y="Jugadores"), use_container_width=True)
         st.subheader("Mejores valoraciones globales")
-        top = df.sort_values("overall", ascending=False).head(10)
-        st.dataframe(top[["name", "team", "position", "age", "overall"]], use_container_width=True, hide_index=True)
+        if evaluated:
+            top = pd.DataFrame(evaluated).sort_values("overall", ascending=False).head(10)
+            st.dataframe(top[["name", "team", "position", "age", "overall"]], use_container_width=True, hide_index=True)
+        else:
+            st.caption("El ranking aparecerá cuando existan evaluaciones reales.")
     else:
         st.info("Todavía no hay jugadores. Añade el primero desde la sección Jugadores.")
 
@@ -93,11 +110,19 @@ elif page == "Jugadores":
             new_team = y.text_input("Equipo", value=selected["team"] or "")
             positions = ["POR", "DFC", "LD", "LI", "MC", "MCD", "MP", "ED", "EI", "DC", "Otro"]
             new_pos = z.selectbox("Posición", positions, index=positions.index(selected["position"]) if selected["position"] in positions else 10)
-            new_age = st.number_input("Edad", min_value=14, max_value=50, value=int(selected["age"] or 20))
+            d, e, f = st.columns(3)
+            new_age = d.number_input("Edad", min_value=14, max_value=50, value=int(selected["age"] or 20))
+            feet = ["Derecha", "Izquierda", "Ambas", "Desconocida", ""]
+            current_foot = selected.get("foot") or ""
+            new_foot = e.selectbox("Pierna dominante", feet, index=feet.index(current_foot) if current_foot in feet else 4)
+            new_competition = f.text_input("Competición", value=selected.get("competition") or "")
             new_notes = st.text_area("Notas", value=selected["notes"] or "")
             save = st.form_submit_button("Actualizar ficha")
             if save:
-                update_player(selected["id"], new_name, new_team, new_pos, int(new_age), new_notes)
+                update_player(
+                    selected["id"], new_name, new_team, new_pos, int(new_age),
+                    new_notes, new_foot, new_competition
+                )
                 st.success("Ficha actualizada.")
                 st.rerun()
         if st.button("Eliminar jugador seleccionado", type="secondary"):
@@ -236,12 +261,12 @@ elif page == "Comparador":
                         row[label] = evs[0][field]
                 else:
                     for label in CATEGORY_FIELDS.values():
-                        row[label] = 0
+                        row[label] = None
                 rows.append(row)
             comp = pd.DataFrame(rows)
             st.dataframe(comp, use_container_width=True, hide_index=True)
             numeric = list(CATEGORY_FIELDS.values())
-            if any(comp[numeric].to_numpy().flatten()):
+            if comp[numeric].notna().any().any():
                 long = comp.melt(id_vars=["Jugador"], value_vars=numeric, var_name="Dimensión", value_name="Valor")
                 st.plotly_chart(px.line_polar(long, r="Valor", theta="Dimensión", color="Jugador", line_close=True, range_r=[0, 10]), use_container_width=True)
             else:
@@ -343,6 +368,67 @@ elif page == "Auditoría y estadísticas":
             st.json(audit)
         else:
             st.warning("Este jugador aún no tiene ficha de auditoría.")
+        audit = audit or {}
+        with st.form("edit_player_audit"):
+            st.caption("Registra solo datos respaldados por fuentes. Para marcar una ficha como verificada se exigen DOB, equipo, posición, pie y URL individual para cada campo.")
+            x1, x2, x3 = st.columns(3)
+            dob = x1.text_input("Fecha de nacimiento (AAAA-MM-DD)", value=str(audit.get("date_of_birth") or ""))
+            age_cutoff = x2.text_input("Edad a fecha de corte", value=str(audit.get("age_at_cutoff") or ""))
+            cutoff = x3.text_input("Fecha de corte", value=str(audit.get("cutoff_date") or "2026-12-15"))
+            x4, x5, x6 = st.columns(3)
+            playing_team = x4.text_input("Equipo actual", value=audit.get("playing_team") or chosen_audit_player.get("team") or "")
+            owning_club = x5.text_input("Club propietario", value=audit.get("owning_club") or "")
+            verified_position = x6.text_input("Posición verificada", value=audit.get("verified_position") or "")
+            x7, x8 = st.columns(2)
+            preferred_foot = x7.selectbox(
+                "Pie verificado", ["", "Derecha", "Izquierda", "Ambas", "Desconocido"],
+                index=["", "Derecha", "Izquierda", "Ambas", "Desconocido"].index(audit.get("preferred_foot") or "")
+                if (audit.get("preferred_foot") or "") in ["", "Derecha", "Izquierda", "Ambas", "Desconocido"] else 0
+            )
+            is_loan = x8.checkbox("Cesión activa", value=bool(audit.get("is_loan")))
+            st.markdown("**Fuentes por campo**")
+            s1, s2 = st.columns(2)
+            identity_url = s1.text_input("Fuente identidad / nacimiento", value=audit.get("identity_source_url") or "")
+            club_url = s2.text_input("Fuente equipo / contrato", value=audit.get("club_source_url") or "")
+            s3, s4 = st.columns(2)
+            position_url = s3.text_input("Fuente posición", value=audit.get("position_source_url") or "")
+            foot_url = s4.text_input("Fuente pie dominante", value=audit.get("foot_source_url") or "")
+            s5, s6 = st.columns(2)
+            status_options = ["pending", "partial", "verified", "conflict"]
+            confidence_options = ["low", "medium", "high"]
+            status = s5.selectbox("Estado", status_options, index=status_options.index(audit.get("verification_status") or "pending"))
+            confidence = s6.selectbox("Confianza", confidence_options, index=confidence_options.index(audit.get("confidence") or "low"))
+            discrepancies_text = st.text_area(
+                "Discrepancias (una por línea)",
+                value="\n".join(str(x) for x in (audit.get("discrepancies") or []))
+            )
+            audit_notes = st.text_area("Notas de auditoría", value=audit.get("notes") or "")
+            save_audit = st.form_submit_button("Guardar auditoría", type="primary")
+            if save_audit:
+                try:
+                    parsed_age = int(age_cutoff) if age_cutoff.strip() else None
+                    upsert_player_audit(chosen_audit_player["id"], {
+                        "date_of_birth": dob.strip() or None,
+                        "age_at_cutoff": parsed_age,
+                        "cutoff_date": cutoff.strip() or "2026-12-15",
+                        "playing_team": playing_team.strip(),
+                        "owning_club": owning_club.strip(),
+                        "verified_position": verified_position.strip(),
+                        "preferred_foot": preferred_foot,
+                        "is_loan": is_loan,
+                        "identity_source_url": identity_url.strip(),
+                        "club_source_url": club_url.strip(),
+                        "position_source_url": position_url.strip(),
+                        "foot_source_url": foot_url.strip(),
+                        "verification_status": status,
+                        "confidence": confidence,
+                        "discrepancies": [line.strip() for line in discrepancies_text.splitlines() if line.strip()],
+                        "notes": audit_notes.strip(),
+                    })
+                    st.success("Auditoría guardada.")
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"No se pudo guardar la auditoría: {exc}")
         selected_stats = stats_by_player.get(chosen_audit_player["id"], [])
         if selected_stats:
             st.dataframe(pd.DataFrame(selected_stats), use_container_width=True, hide_index=True)

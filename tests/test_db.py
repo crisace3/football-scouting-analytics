@@ -114,9 +114,9 @@ def test_csv_import_rejects_extra_index_column(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
     monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
     db.init_db()
-    header = "index,name,team,position,age,foot,competition,notes\\n"
+    header = "index,name,team,position,age,foot,competition,notes\n"
     rows = "".join(
-        f'{i},Player {i},Club,DFC,20,Derecha,Liga,\\n'
+        f'{i},Player {i},Club,DFC,20,Derecha,Liga,\n'
         for i in range(100)
     )
     with pytest.raises(ValueError, match="exactamente"):
@@ -175,9 +175,9 @@ def test_player_csv_import_adds_once_with_exact_schema(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
     monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
     db.init_db()
-    header = "name,team,position,age,foot,competition,notes\\n"
+    header = "name,team,position,age,foot,competition,notes\n"
     rows = "".join(
-        f'Player {i},Club,DFC,20,Derecha,Liga,\\n'
+        f'Player {i},Club,DFC,20,Derecha,Liga,\n'
         for i in range(100)
     )
     raw = (header + rows).encode("utf-8")

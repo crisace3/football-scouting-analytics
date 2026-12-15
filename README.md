@@ -10,7 +10,8 @@ Plataforma web para organizar scouting individual, evaluaciones, comparativas y 
 - Valoración global e historial por jugador.
 - Comparación visual de hasta cinco futbolistas.
 - Registro de partidos y observaciones tácticas.
-- Importación CSV estricta (100 registros, esquema exacto, control de duplicados e idempotencia).
+- Importación CSV flexible (1–500 registros por lote, esquema exacto, validación de edad/posición, control de duplicados e idempotencia).
+- Exportación diferenciada: copia completa de la base y plantilla CSV compatible para editar y volver a importar.
 - Registro de auditoría por jugador con fecha de corte, fuentes, nivel de confianza y discrepancias.
 - Estadísticas por temporada y competición, con proveedor, URL y ámbito de muestra.
 - Panel de calidad de datos para separar perfiles verificados, parciales, en conflicto y pendientes.
@@ -20,7 +21,7 @@ Plataforma web para organizar scouting individual, evaluaciones, comparativas y 
 ## Publicación en Streamlit Community Cloud
 
 1. Crea un proyecto en [Supabase](https://supabase.com/).
-2. En Supabase, abre **SQL Editor**, crea una consulta y ejecuta el contenido de [supabase/schema.sql](supabase/schema.sql).
+2. En Supabase, abre **SQL Editor**, crea una consulta y ejecuta el contenido de [supabase/schema.sql](supabase/schema.sql). El esquema activa RLS y revoca el acceso directo a los roles públicos; la aplicación opera desde el servidor con su clave privada.
 3. En el proyecto de Streamlit Cloud, abre **Settings → Secrets** y añade:
 
 ```toml
@@ -46,7 +47,7 @@ También se admiten las variables de entorno `SUPABASE_URL` y `SUPABASE_KEY`.
 
 La configuración de Supabase no migra automáticamente los datos que ya están en SQLite. Antes de activar Supabase:
 
-1. En **Importar / exportar**, descarga los seis archivos: jugadores, evaluaciones individuales, evaluaciones por rol, partidos/observaciones, auditorías y estadísticas de temporada.
+1. En **Importar / exportar**, descarga los seis archivos de copia de seguridad: jugadores, evaluaciones individuales, evaluaciones por rol, partidos/observaciones, auditorías y estadísticas de temporada. Para editar y volver a importar jugadores, utiliza el archivo separado **jugadores importables**, que contiene solo las siete columnas admitidas.
 2. En Supabase, importa los CSV en este orden: `players`, `evaluations`, `matches` (los IDs de jugador deben conservarse para mantener las relaciones).
 3. Importa también las tablas `role_evaluations`, `player_audit` y `player_season_stats`, conservando `player_id` y `id` cuando proceda. Ejecuta las migraciones de `supabase/updates/` antes de importar esas tres tablas.
 4. Tras importar, ejecuta en SQL Editor para sincronizar los contadores de IDs:

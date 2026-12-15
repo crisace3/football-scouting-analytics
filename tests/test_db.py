@@ -365,3 +365,18 @@ def test_player_profile_edit_invalidates_audit_fields(tmp_path, monkeypatch):
     assert audit["position_source_url"] == ""
     assert audit["foot_source_url"] == ""
     assert audit["discrepancies"]
+
+
+def test_manual_player_add_and_edit_reject_normalized_duplicates(tmp_path, monkeypatch):
+    import pytest
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    db.add_player("José Álvarez", "Club", "MC", 21)
+    with pytest.raises(ValueError, match="Ya existe"):
+        db.add_player("jose alvarez", "Otro club", "MC", 22)
+    db.add_player("Pedro Ruiz", "Club", "DFC", 20)
+    players = {p["name"]: p for p in db.list_players()}
+    with pytest.raises(ValueError, match="Ya existe"):
+        db.update_player(players["Pedro Ruiz"]["id"], "JOSE ALVAREZ", "Club",
+                         "DFC", 20, "", "", "")

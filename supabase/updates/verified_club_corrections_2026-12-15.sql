@@ -12,7 +12,7 @@ SET team = CASE name
     WHEN 'Zakaria El Ouahdi' THEN 'Hamburger SV'
     WHEN 'Jorrel Hato' THEN 'Chelsea'
     WHEN 'Maxim De Cuyper' THEN 'Brighton'
-    WHEN 'Souffian El Karouani' THEN 'Al-Qadsiah'
+    WHEN 'Souffian El Karouani' THEN 'Benfica (cedido por Al-Qadsiah)'
     WHEN 'Raphael Onyedika' THEN 'Eintracht Frankfurt'
     WHEN 'Noah Sadiki' THEN 'Sunderland'
     WHEN 'Konstantinos Karetsas' THEN 'Borussia Dortmund'

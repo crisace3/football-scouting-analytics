@@ -155,14 +155,23 @@ def add_player(name, team="", position="Otro", age=None, foot="", competition=""
                      (name, team, position, age, foot, competition, notes))
 
 
-def update_player(player_id, name, team, position, age, notes):
-    values = dict(name=name, team=team, position=position, age=age, notes=notes)
+def update_player(player_id, name, team, position, age, notes, foot="", competition=""):
+    """Update the complete editable player profile in either backend."""
+    values = dict(
+        name=name.strip(), team=team.strip(), position=position, age=age,
+        foot=foot, competition=competition, notes=notes,
+    )
+    if not values["name"]:
+        raise ValueError("El nombre del jugador es obligatorio.")
     if is_supabase_configured():
         _supabase_client().table("players").update(values).eq("id", player_id).execute()
         return
     with get_connection() as conn:
-        conn.execute("UPDATE players SET name=?,team=?,position=?,age=?,notes=? WHERE id=?",
-                     (name, team, position, age, notes, player_id))
+        conn.execute(
+            "UPDATE players SET name=?,team=?,position=?,age=?,foot=?,competition=?,notes=? WHERE id=?",
+            (values["name"], values["team"], values["position"], values["age"],
+             values["foot"], values["competition"], values["notes"], player_id)
+        )
 
 
 def delete_player(player_id):

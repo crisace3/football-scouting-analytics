@@ -157,7 +157,7 @@ def test_verified_audit_requires_sources_and_consistent_age(tmp_path, monkeypatc
     db.init_db()
     db.add_player("Verified Test", "Club", "MC", 21)
     player = db.list_players()[0]
-    with pytest.raises(ValueError, match="no se puede marcar"):
+    with pytest.raises(ValueError, match="No se puede marcar"):
         db.upsert_player_audit(player["id"], {
             "verification_status": "verified",
             "confidence": "high",

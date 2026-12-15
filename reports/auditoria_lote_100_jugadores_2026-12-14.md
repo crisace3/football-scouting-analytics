@@ -69,3 +69,36 @@ Las estadísticas de temporada permiten describir participación y producción, 
 - [FotMob — Lucca Brughmans](https://www.fotmob.com/players/1679949/lucca-brughmans)
 
 **Conclusión:** auditoría estructural completa del archivo, contraste individual parcial (23/100) y evaluación técnica pendiente de observación/evidencia. No cargar el CSV original sin depurarlo.
+
+
+## Ampliación de auditoría — actualización 15-12-2026
+Se han añadido comprobaciones individuales adicionales con datos de temporada 2026/27. El total de jugadores con contraste individual documentado pasa de 23 a 30; quedan 70 pendientes de contraste individual. No se debe interpretar el dato como auditoría final de los 100.
+
+| Jugador | Club contrastado | Datos 2026/27 observados | Fuente |
+|---|---|---|---|
+| Jorthy Mokio | Ajax | 13 partidos, 928 minutos, 4 goles y 1 asistencia en Eredivisie | Opta Analyst |
+| Bilal El Khannouss | Stuttgart | 12 partidos, 610 minutos, 2 goles y 1 asistencia en Bundesliga | Opta Analyst |
+| Jobe Bellingham | Borussia Dortmund | 13 partidos, 933 minutos y 2 asistencias en Bundesliga | Opta Analyst |
+| Konstantinos Karetsas | Borussia Dortmund | 9 partidos, 392 minutos y 3 asistencias en Bundesliga | Opta Analyst |
+| Gianluca Prestianni | Benfica | 13 partidos, 1.090 minutos, 8 goles y 4 asistencias en Primeira Liga; además 5 partidos europeos | FBref |
+| Oskar Pietuszewski | FC Porto | 147 minutos, 1 gol y 0 asistencias en Liga Portugal | FotMob |
+| Francesco Pio Esposito | Inter | 20 apariciones, 1.127 minutos, 9 goles y 1 asistencia en todas las competiciones | Tifolab |
+| Yeremay Hernández | Deportivo La Coruña | 15 apariciones, 704 minutos, 1 gol y 1 asistencia en todas las competiciones | Tifolab |
+| Noah Sadiki | Sunderland | 14 partidos y 1.199 minutos en Premier League | Opta Analyst |
+
+### Notas de calidad
+- Las cifras de diferentes fuentes pueden tener cortes temporales y ámbitos competitivos distintos. No comparar totales de liga con totales de todas las competiciones.
+- En Prestianni, FBref informa 13 partidos, 1.090 minutos, 8 goles y 4 asistencias en liga; una fuente secundaria reporta 14 apariciones y 5 asistencias. Se conserva FBref como referencia principal y se registra la discrepancia.
+- En Pio Esposito, el dato de 20 apariciones incluye todas las competiciones; no se presenta como cifra exclusiva de Serie A.
+- Estas estadísticas no justifican notas técnicas o tácticas. Para evaluar criterios de rol se necesita vídeo codificado, datos de eventos/ tracking comparables o una observación documentada.
+
+### Fuentes adicionales
+- [Opta Analyst — Jorthy Mokio](https://theanalyst.com/players/9625/jorthy-mokio)
+- [Opta Analyst — Noah Sadiki](https://theanalyst.com/players/6398/noah-sadiki)
+- [Opta Analyst — Bilal El Khannouss](https://theanalyst.com/players/4070/bilal-el-khannouss)
+- [Opta Analyst — Jobe Bellingham](https://theanalyst.com/players/5193/jobe-bellingham)
+- [Opta Analyst — Konstantinos Karetsas](https://theanalyst.com/players/15021/konstantinos-karetsas)
+- [FBref — Gianluca Prestianni](https://fbref.com/en/players/d203fb17/)
+- [FotMob — Oskar Pietuszewski](https://www.fotmob.com/players/1647807/oskar-pietuszewski)
+- [Tifolab — Francesco Pio Esposito](https://www.tifolab.com/players/345808?season=2026%2F27)
+- [Tifolab — Yeremay Hernández](https://www.tifolab.com/players/295880?season=2026%2F27)

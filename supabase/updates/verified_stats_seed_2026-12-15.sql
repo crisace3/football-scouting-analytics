@@ -59,3 +59,61 @@ from public.player_season_stats s
 join public.players p on p.id=s.player_id
 where p.name in ('Lucca Brughmans','Konstantinos Karetsas')
 order by p.name, s.competition;
+
+
+-- Additional sourced lines from the second audit pass (15-12-2026).
+-- Competition scopes remain separate and inserts are idempotent.
+insert into public.player_season_stats
+(player_id, season, competition, team, appearances, starts, minutes, goals, assists,
+ metric_set, provider, source_url, retrieved_at, sample_scope)
+select p.id, '2026/27', 'Premier League', 'Sunderland',
+       8, null, 623, 3, 0,
+       '{"source_scope":"league","retrieved_cutoff":"2026-12-15"}'::jsonb,
+       'Opta Analyst',
+       'https://theanalyst.com/players/6847/brian-brobbey',
+       '2026-12-15T00:00:00Z', 'league'
+from public.players p where p.name = 'Brian Brobbey'
+on conflict (player_id, season, competition, provider, sample_scope)
+do update set team=excluded.team, appearances=excluded.appearances,
+ minutes=excluded.minutes, goals=excluded.goals, assists=excluded.assists,
+ metric_set=excluded.metric_set, source_url=excluded.source_url,
+ retrieved_at=excluded.retrieved_at;
+
+insert into public.player_season_stats
+(player_id, season, competition, team, appearances, starts, minutes, goals, assists,
+ metric_set, provider, source_url, retrieved_at, sample_scope)
+select p.id, '2026/27', 'Bundesliga', 'RB Leipzig',
+       1, 1, 34, 0, 0,
+       '{"data_source":"FBref match logs","minutes_scope":"competition"}'::jsonb,
+       'FBref',
+       'https://fbref.com/en/players/75e6fc2f/matchlogs/2026-2027/Assan-Ouedraogo-Match-Logs',
+       '2026-12-15T00:00:00Z', 'league'
+from public.players p where p.name = 'Assan Ouédraogo'
+on conflict (player_id, season, competition, provider, sample_scope)
+do update set team=excluded.team, appearances=excluded.appearances,
+ starts=excluded.starts, minutes=excluded.minutes, goals=excluded.goals,
+ assists=excluded.assists, metric_set=excluded.metric_set,
+ source_url=excluded.source_url, retrieved_at=excluded.retrieved_at;
+
+insert into public.player_season_stats
+(player_id, season, competition, team, appearances, starts, minutes, goals, assists,
+ metric_set, provider, source_url, retrieved_at, sample_scope)
+select p.id, '2026/27', 'UEFA Champions League', 'RB Leipzig',
+       1, 0, 31, 0, 0,
+       '{"data_source":"FBref match logs","minutes_scope":"competition"}'::jsonb,
+       'FBref',
+       'https://fbref.com/en/players/75e6fc2f/matchlogs/2026-2027/Assan-Ouedraogo-Match-Logs',
+       '2026-12-15T00:00:00Z', 'international'
+from public.players p where p.name = 'Assan Ouédraogo'
+on conflict (player_id, season, competition, provider, sample_scope)
+do update set team=excluded.team, appearances=excluded.appearances,
+ starts=excluded.starts, minutes=excluded.minutes, goals=excluded.goals,
+ assists=excluded.assists, metric_set=excluded.metric_set,
+ source_url=excluded.source_url, retrieved_at=excluded.retrieved_at;
+
+select p.name, s.season, s.competition, s.appearances, s.starts, s.minutes,
+       s.goals, s.assists, s.provider, s.source_url
+from public.player_season_stats s
+join public.players p on p.id=s.player_id
+where p.name in ('Brian Brobbey','Assan Ouédraogo')
+order by p.name, s.competition;

@@ -132,3 +132,12 @@ grant select, insert, update, delete on public.player_audit to service_role;
 grant select, insert, update, delete on public.player_season_stats to service_role;
 grant usage, select on sequence public.player_audit_id_seq to service_role;
 grant usage, select on sequence public.player_season_stats_id_seq to service_role;
+
+
+-- Private server-side access only. The Streamlit app uses the service_role
+-- key from private hosting secrets after its own password gate.
+REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;

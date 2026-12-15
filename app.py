@@ -261,7 +261,7 @@ elif page == "Evaluación técnica":
               <div class="scout-section">Informe de escritorio · {desk.get("confidence","low")} confidence</div>
               <div class="scout-card-title">{chosen["name"]} · {desk.get("role","Rol pendiente")}</div>
               <div class="scout-score">{score_label}</div>
-              <div class="scout-muted">Índice estadístico relativo a la muestra de esta posición. No es una nota técnica observacional ni una predicción de rendimiento futuro.</div>
+              <div class="scout-muted">Índice parcial de producción ofensiva (jugadores de campo) o rendimiento de portería, comparado con la muestra disponible de la misma posición. No mide la calidad global ni sustituye el vídeo.</div>
               <p>{desk.get("technical_summary","")}</p>
               <p class="scout-muted">{desk.get("evidence_summary","")}</p>
             </div>
@@ -388,7 +388,7 @@ elif page == "Matriz por posición":
 
 elif page == "Informes de scouting":
     st.subheader("Player intelligence · informes de la plantilla")
-    st.caption("Cada dossier separa datos contrastados, inferencias de escritorio y aspectos que requieren vídeo. El índice estadístico solo se muestra cuando existe una muestra utilizable.")
+    st.caption("Cada dossier separa datos contrastados, inferencias de escritorio y aspectos que requieren vídeo. El índice estadístico parcial solo se muestra cuando existe una muestra utilizable; no equivale a una nota global del jugador.")
     report_rows = []
     players_by_id = {p["id"]: p for p in players}
     for report in reports:
@@ -449,6 +449,17 @@ elif page == "Informes de scouting":
         st.write(selected_report.get("physical_summary", ""))
         st.markdown("#### Toma de decisiones")
         st.write(selected_report.get("decision_summary", ""))
+    season_lines = (selected_report.get("stats_snapshot") or {}).get("all_competitions") or []
+    if season_lines:
+        st.markdown("#### Rendimiento por competición · temporada 2026/27")
+        season_df = pd.DataFrame([{
+            "Temporada": line.get("season"), "Competición": line.get("competition"),
+            "Equipo": line.get("team"), "PJ": line.get("appearances"),
+            "Titularidades": line.get("starts"), "Minutos": line.get("minutes"),
+            "Goles": line.get("goals"), "Asistencias": line.get("assists"),
+            "Proveedor": line.get("provider"),
+        } for line in season_lines])
+        st.dataframe(season_df, use_container_width=True, hide_index=True)
     st.markdown("#### Limitaciones y alertas de auditoría")
     for item in selected_report.get("data_limitations", []): st.warning(item)
     st.markdown("#### Fuentes utilizadas")

@@ -115,10 +115,10 @@ reports = list_player_scouting_reports()
 reports_by_id = {r["player_id"]: r for r in reports}
 page = st.sidebar.radio(
     "DEPARTAMENTOS",
-    ["Dashboard", "Jugadores", "Informes de scouting", "Evaluación técnica", "Matriz por posición", "Comparador", "Auditoría y estadísticas", "Partidos y observaciones", "Importar / exportar"]
+    ["Centro de mando", "Jugadores", "Informes de scouting", "Evaluación técnica", "Matriz por posición", "Comparador", "Auditoría y estadísticas", "Partidos y observaciones", "Importar / exportar"]
 )
 
-if page == "Dashboard":
+if page == "Centro de mando":
     st.subheader("Resumen de scouting")
     audit_snapshot = list_player_audits()
     stat_snapshot = list_all_player_season_stats()

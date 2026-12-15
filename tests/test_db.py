@@ -138,6 +138,7 @@ def test_audit_and_stats_upsert_round_trip(tmp_path, monkeypatch):
     audit = db.get_player_audit(player["id"])
     assert audit["verification_status"] == "partial"
     assert audit["discrepancies"] == ["Fecha de nacimiento pendiente"]
+    assert len(db.list_player_audits()) == 1
 
     db.upsert_player_season_stats(player["id"], {
         "season": "2026/27", "competition": "Liga",
@@ -148,6 +149,7 @@ def test_audit_and_stats_upsert_round_trip(tmp_path, monkeypatch):
     stats = db.get_player_season_stats(player["id"])
     assert len(stats) == 1
     assert stats[0]["metric_set"]["xg"] == 2.4
+    assert len(db.list_all_player_season_stats()) == 1
 
 
 def test_verified_audit_requires_sources_and_consistent_age(tmp_path, monkeypatch):

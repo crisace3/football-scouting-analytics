@@ -13,6 +13,18 @@ SET team = CASE name
     WHEN 'Jorrel Hato' THEN 'Chelsea'
     WHEN 'Maxim De Cuyper' THEN 'Brighton'
     WHEN 'Souffian El Karouani' THEN 'Benfica (cedido por Al-Qadsiah)'
+    WHEN 'Lucca Brughmans' THEN 'KRC Genk'
+    WHEN 'Tommaso Martinelli' THEN 'US Avellino (cedido por Fiorentina)'
+    WHEN 'Devyne Rensch' THEN 'AS Roma'
+    WHEN 'Johan Bakayoko' THEN 'RB Leipzig'
+    WHEN 'Antonio Nusa' THEN 'RB Leipzig'
+    WHEN 'Christos Tzolis' THEN 'Arsenal'
+    WHEN 'Hugo Larsson' THEN 'Fulham'
+    WHEN 'Mateus Fernandes' THEN 'Tottenham Hotspur'
+    WHEN 'Shea Charles' THEN 'Fulham'
+    WHEN 'Amario Cozier-Duberry' THEN 'Middlesbrough (cedido)'
+    WHEN 'Antoni Milambo' THEN 'Brentford'
+    WHEN 'Givairo Read' THEN 'Feyenoord'
     WHEN 'Raphael Onyedika' THEN 'Eintracht Frankfurt'
     WHEN 'Noah Sadiki' THEN 'Sunderland'
     WHEN 'Konstantinos Karetsas' THEN 'Borussia Dortmund'
@@ -33,7 +45,10 @@ WHERE name IN (
     'Jorrel Hato','Maxim De Cuyper','Souffian El Karouani','Raphael Onyedika',
     'Noah Sadiki','Konstantinos Karetsas','Ernest Poku','Orri Óskarsson',
     'Brian Brobbey','Jorthy Mokio','Bilal El Khannouss','Jobe Bellingham',
-    'Gianluca Prestianni','Oskar Pietuszewski','Francesco Pio Esposito','Yeremay Hernández'
+    'Gianluca Prestianni','Oskar Pietuszewski','Francesco Pio Esposito','Yeremay Hernández',
+    'Lucca Brughmans','Tommaso Martinelli','Devyne Rensch','Johan Bakayoko','Antonio Nusa',
+    'Christos Tzolis','Hugo Larsson','Mateus Fernandes','Shea Charles','Amario Cozier-Duberry',
+    'Antoni Milambo','Givairo Read'
 );
 
 -- Comprueba cuántos registros coinciden antes de confirmar.

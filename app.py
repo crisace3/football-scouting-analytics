@@ -137,12 +137,29 @@ if page == "Dashboard":
         st.subheader("Jugadores por posición")
         pos = df["position"].fillna("Sin posición").value_counts().rename_axis("Posición").reset_index(name="Jugadores")
         st.plotly_chart(px.bar(pos, x="Posición", y="Jugadores", template="plotly_dark", color_discrete_sequence=["#a3e635"]), use_container_width=True)
-        st.subheader("Mejores valoraciones globales")
+        players_by_id = {p["id"]: p for p in players}
+        st.subheader("Radar de seguimiento · producción estadística")
+        st.caption("Ordenado por índice parcial de producción o rendimiento de portería dentro de la muestra disponible por posición. No es una nota global ni una recomendación automática de fichaje.")
+        watchlist = sorted(scored, key=lambda item: float(item.get("current_level_score") or 0), reverse=True)[:10]
+        if watchlist:
+            watch_df = pd.DataFrame([{
+                "Jugador": players_by_id.get(r["player_id"], {}).get("name", ""),
+                "Equipo": players_by_id.get(r["player_id"], {}).get("team", ""),
+                "Posición": players_by_id.get(r["player_id"], {}).get("position", ""),
+                "Rol de trabajo": r.get("role", ""),
+                "Índice parcial": r.get("current_level_score"),
+                "Confianza": r.get("confidence", ""),
+                "Prioridad de vídeo": r.get("recommendation", ""),
+            } for r in watchlist])
+            st.dataframe(watch_df, use_container_width=True, hide_index=True)
+        else:
+            st.info("Aún no existe una muestra estadística suficiente para construir el radar.")
+        st.subheader("Evaluaciones observacionales")
         if evaluated:
             top = pd.DataFrame(evaluated).sort_values("overall", ascending=False).head(10)
             st.dataframe(top[["name", "team", "position", "age", "overall"]], use_container_width=True, hide_index=True)
         else:
-            st.caption("El ranking aparecerá cuando existan evaluaciones reales.")
+            st.caption("Las notas técnicas ponderadas aparecerán tras registrar observaciones de partido o vídeo.")
     else:
         st.info("Todavía no hay jugadores. Añade el primero desde la sección Jugadores.")
 

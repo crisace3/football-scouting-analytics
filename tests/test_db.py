@@ -187,3 +187,11 @@ def test_player_csv_import_adds_once_with_exact_schema(tmp_path, monkeypatch):
     assert second["added"] == 0
     assert second["skipped"] == 100
     assert len(db.list_players()) == 100
+
+
+def test_all_position_role_profiles_have_weights_summing_to_100():
+    from src.role_profiles import POSITIONS, get_roles, get_role_profile
+    for position in POSITIONS:
+        for role in get_roles(position):
+            profile = get_role_profile(position, role)
+            assert sum(item["weight"] for item in profile["criteria"]) == 100

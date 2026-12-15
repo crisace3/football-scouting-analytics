@@ -180,3 +180,31 @@ Se añadieron al repositorio:
 3. Ejecutar `verified_stats_seed_2026-12-15.sql` cuando Brughmans y Karetsas estén registrados en `players`.
 
 El seed estadístico solo añade tres líneas (Brughmans liga; Karetsas liga y Champions). No representa todavía las estadísticas completas de los 100. Si un jugador no existe en `players`, el SELECT de inserción no crea la línea, y el control final mostrará que falta.
+
+
+## Tercera pasada: validación adicional y control de estadísticas — 15-12-2026
+
+Se han contrastado cuatro perfiles adicionales y se han separado los casos con discrepancia estadística para evitar importar números no reconciliados:
+
+| Jugador | Hallazgo verificado | Tratamiento |
+|---|---|---|
+| Aaron Bouwman | Ajax confirma DOB 28-08-2007, edad 19 a fecha de corte y equipo Ajax; perfil oficial registra 12 apariciones de Eredivisie y 9 de Conference League. | Corrección de club; estadísticas no importadas por discrepancia entre el resumen Opta y el relato del perfil. |
+| Sivert Mannsverk | Sparta confirma traspaso permanente desde Ajax y lo incluye en su primer equipo; DOB 08-05-2002, 24 años y pie derecho corroborados por fuentes secundarias. | Corrección de club a AC Sparta Praha. |
+| Assan Ouédraogo | Bundesliga confirma RB Leipzig, DOB 09-05-2006 y edad 20; FBref registra 1 aparición/34 minutos Bundesliga y 1 aparición/31 minutos Champions League. | Corrección de club y dos líneas estadísticas por competición. |
+| Brian Brobbey | Opta confirma Sunderland, DOB 01-02-2002, 24 años, pie derecho y 8 apariciones/623 minutos/3 goles/0 asistencias en Premier League. | Corrección de club y línea estadística Premier League. |
+
+### Discrepancias estadísticas abiertas — no importadas
+- Raphael Onyedika: la tarjeta estadística de Opta muestra 13 partidos y 1.149 minutos, mientras que el texto biográfico del mismo perfil describe 12 partidos y 1.075 minutos. No se carga la línea hasta reconciliar el recuento.
+- Zakaria El Ouahdi: Opta muestra 11 partidos y 809 minutos, mientras que la ficha de Bundesliga muestra 10 partidos y 719 minutos. Se conserva la fuente oficial de Bundesliga como referencia, pero no se carga una cifra única.
+- Aaron Bouwman: Opta muestra 12 partidos/1.001 minutos en el bloque estadístico, pero su biografía narra 11/911; Ajax confirma 12 en Eredivisie y 9 en Conference League, pero no se ha reconciliado el agregado de minutos. No se importa su estadística.
+- Lucca Brughmans: DOB sigue en conflicto entre fuentes del club y proveedor (10 días de diferencia); no fijar día exacto hasta confirmación documental.
+
+Fuentes:
+- [Ajax — ficha oficial Aaron Bouwman](https://english.ajax.nl/teams/ajax-1/aaron-bouwman)
+- [Ajax — convocatoria europea de diciembre](https://english.ajax.nl/articles/ajax-travel-to-belgium-with-22-player-squad-for-stvv-away-clash/)
+- [Sparta Praha — Mannsverk firma permanentemente](https://sparta.cz/en/novinky/44938-mannsverk-signs-permanently)
+- [Sparta Praha — plantilla del primer equipo](https://sparta.cz/en/tymy/1-first-team/hraci)
+- [Bundesliga — Assan Ouédraogo](https://www.bundesliga.com/en/player/assan-ouedraogo)
+- [FBref — registros 2026/27 de Assan Ouédraogo](https://fbref.com/en/players/75e6fc2f/matchlogs/2026-2027/Assan-Ouedraogo-Match-Logs)
+- [Opta — Brian Brobbey](https://theanalyst.com/players/6847/brian-brobbey)
+

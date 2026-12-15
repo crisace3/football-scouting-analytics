@@ -165,3 +165,18 @@ Se ha contrastado una selección adicional de nombres contra comunicados oficial
 - Las posiciones del CSV son posiciones de trabajo; deben contrastarse con el rol real y no sustituirse automáticamente por la etiqueta general del proveedor.
 
 **Criterio de cierre:** un jugador solo se considera plenamente auditado cuando identidad/DOB, edad a fecha de corte, equipo actual, propietario/cesión, posición, pie dominante y estadísticas de la misma competición y temporada tienen fuentes identificables. La revisión de plantillas no valida por sí sola el resto de dimensiones.
+
+
+## Mejoras técnicas del repositorio para trazabilidad e importación — 15-12-2026
+Se añadieron al repositorio:
+- `supabase/updates/player_audit_and_season_stats_2026-12-15.sql`: tablas `player_audit` y `player_season_stats`, con fecha de corte, equipo deportivo, club propietario, cesión, URLs de fuentes, estado/confianza, temporada, competición, proveedor, ámbito de muestra y métricas JSON.
+- `supabase/updates/verified_stats_seed_2026-12-15.sql`: inserción idempotente de líneas verificadas para Lucca Brughmans (First Division A) y Konstantinos Karetsas (Bundesliga y Champions League), siempre separadas por competición.
+- `src/db.py`: persistencia Supabase/SQLite, upserts idempotentes, validación de estadísticas no negativas y cargador JSON de auditoría/estadísticas por nombre de jugador.
+- `app.py`: nueva interfaz para importar JSON de auditoría y estadísticas con fuentes.
+
+### Orden de despliegue en Supabase
+1. Ejecutar `player_audit_and_season_stats_2026-12-15.sql`.
+2. Ejecutar `verified_club_corrections_2026-12-15.sql`.
+3. Ejecutar `verified_stats_seed_2026-12-15.sql` cuando Brughmans y Karetsas estén registrados en `players`.
+
+El seed estadístico solo añade tres líneas (Brughmans liga; Karetsas liga y Champions). No representa todavía las estadísticas completas de los 100. Si un jugador no existe en `players`, el SELECT de inserción no crea la línea, y el control final mostrará que falta.

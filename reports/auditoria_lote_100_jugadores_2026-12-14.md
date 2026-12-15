@@ -18,6 +18,24 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 
 
+
+### Correcciones — Serie B, Championship, Turquía y nuevas transferencias
+
+- Tommaso Martinelli: se documentan DOB 06-01-2006, edad 20, Avellino, portero, pie derecho y cesión desde Fiorentina. No se importan estadísticas por discrepancia Opta 17 PJ/1.530 min frente a 16 PJ/1.440 min en la biografía.
+- Kacper Tobiasz: Legia → Gaziantep FK; DOB 04-11-2002, edad 24, portero, pie izquierdo; 11 PJ/990 min en Süper Lig.
+- Caspar Jander: Nürnberg → Southampton; DOB 23-03-2003, edad 23, pie derecho; 6 PJ/318 min en Championship. El rol específico MCD/MC sigue pendiente.
+- Roony Bardghji: FC København → FC Barcelona; DOB 15-11-2005, edad 21.
+- Sindre Walle Egeli: Nordsjælland → Ipswich Town; DOB 21-06-2006, edad 20, pie izquierdo; Premier League 2 PJ/19 min y EFL Cup 2 PJ/111 min/1 gol.
+
+Fuentes:
+- Tommaso Martinelli: https://theanalyst.com/players/4432/tommaso-martinelli
+- Kacper Tobiasz: https://theanalyst.com/players/15383/kacper-tobiasz
+- Caspar Jander: https://theanalyst.com/players/6778/caspar-jander
+- Roony Bardghji: https://www.uefa.com/under21/teams/players/250165617--roony-bardghji/
+- Barcelona squad: https://es.uefa.com/nationalassociations/teams/50080--barcelona/squad/
+- Sindre Walle Egeli: https://theanalyst.com/players/6780/sindre-egeli
+- Ipswich Town: https://www.itfc.co.uk/teams/
+
 ### Contraste UEFA — Sion, Beşiktaş y discrepancia de Darío Osorio
 
 - Winsley Boteli: UEFA confirma FC Sion, DOB 05-07-2006, edad 20; 6 partidos, 443 minutos, 6 goles y 1 asistencia en Conference League.
@@ -157,8 +175,8 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 55 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 44 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
-- `player_season_stats`: 22 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 60 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 39 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_season_stats`: 26 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.

@@ -156,22 +156,74 @@ def add_player(name, team="", position="Otro", age=None, foot="", competition=""
 
 
 def update_player(player_id, name, team, position, age, notes, foot="", competition=""):
-    """Update the complete editable player profile in either backend."""
+    """Update a player and invalidate audit claims affected by profile changes."""
     values = dict(
         name=name.strip(), team=team.strip(), position=position, age=age,
         foot=foot, competition=competition, notes=notes,
     )
     if not values["name"]:
         raise ValueError("El nombre del jugador es obligatorio.")
+
     if is_supabase_configured():
-        _supabase_client().table("players").update(values).eq("id", player_id).execute()
+        client = _supabase_client()
+        current_rows = (client.table("players").select(
+            "name,team,position,age,foot"
+        ).eq("id", player_id).limit(1).execute().data or [])
+        current = current_rows[0] if current_rows else None
+        client.table("players").update(values).eq("id", player_id).execute()
+    else:
+        with get_connection() as conn:
+            row = conn.execute(
+                "SELECT name,team,position,age,foot FROM players WHERE id=?",
+                (player_id,)
+            ).fetchone()
+            current = dict(row) if row else None
+            conn.execute(
+                "UPDATE players SET name=?,team=?,position=?,age=?,foot=?,competition=?,notes=? WHERE id=?",
+                (values["name"], values["team"], values["position"], values["age"],
+                 values["foot"], values["competition"], values["notes"], player_id)
+            )
+
+    if not current:
         return
-    with get_connection() as conn:
-        conn.execute(
-            "UPDATE players SET name=?,team=?,position=?,age=?,foot=?,competition=?,notes=? WHERE id=?",
-            (values["name"], values["team"], values["position"], values["age"],
-             values["foot"], values["competition"], values["notes"], player_id)
-        )
+    changed = []
+    invalidation = {}
+    if current.get("name") != values["name"]:
+        changed.append("identidad")
+        invalidation.update({
+            "date_of_birth": None, "age_at_cutoff": None,
+            "identity_source_url": "",
+        })
+    if current.get("team") != values["team"]:
+        changed.append("equipo")
+        invalidation.update({
+            "playing_team": "", "owning_club": "", "is_loan": False,
+            "loan_end_date": None, "club_source_url": "",
+        })
+    if current.get("position") != values["position"]:
+        changed.append("posición")
+        invalidation.update({"verified_position": "", "position_source_url": ""})
+    if current.get("foot") != values["foot"]:
+        changed.append("pie dominante")
+        invalidation.update({"preferred_foot": "", "foot_source_url": ""})
+
+    if changed:
+        audit = get_player_audit(player_id)
+        if audit:
+            existing = audit.get("discrepancies") or []
+            if isinstance(existing, str):
+                try:
+                    existing = json.loads(existing)
+                except json.JSONDecodeError:
+                    existing = [existing]
+            note = "Perfil principal modificado (" + ", ".join(changed) + "); revisar de nuevo las fuentes afectadas."
+            upsert_player_audit(player_id, {
+                **invalidation,
+                "verification_status": "pending",
+                "confidence": "low",
+                "verified_at": None,
+                "discrepancies": list(existing) + [note],
+            })
 
 
 def delete_player(player_id):

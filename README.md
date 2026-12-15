@@ -5,7 +5,7 @@ Plataforma web para organizar scouting individual, evaluaciones, comparativas y 
 ## Funcionalidades
 
 - Dashboard de scouting.
-- Alta, edición, búsqueda y eliminación de jugadores.
+- Alta, edición, búsqueda, filtrado por posición/competición/edad/estado de evaluación y eliminación de jugadores. La entrada manual valida edades 18–25, posición y pie dominante.
 - Evaluaciones de técnica, táctica, físico, mental y toma de decisiones.
 - Valoración global e historial por jugador.
 - Comparación visual de hasta cinco futbolistas.

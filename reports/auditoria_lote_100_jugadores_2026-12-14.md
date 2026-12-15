@@ -20,6 +20,22 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 
 
+
+### Correcciones — Hull, Millwall, Norwich, Portsmouth y Manchester United
+
+- Brooke Norton-Cuffy: Millwall → Hull City; DOB 12-01-2004, edad 22, pie derecho. Premier League 10 PJ/350 min; Serie A 2 PJ/180 min y Coppa Italia 1 PJ/90 min/1 asistencia (Genoa).
+- Romain Esse: Millwall cedido desde Crystal Palace; DOB 13-05-2005, edad 21, pie izquierdo. Se retiran sus estadísticas porque el resumen Opta (10 PJ/333 min/1 asistencia) contradice el historial de carrera (9 PJ/267 min/0 asistencias).
+- Kellen Fisher: Norwich, DOB 05-05-2004, edad 22, pie derecho; Championship 8 PJ/484 min y League Cup 2 PJ/119 min.
+- Jayden Meghoma: Portsmouth cedido desde Brentford; DOB 28-06-2006, edad 20, pie izquierdo; Championship 11 PJ/899 min.
+- Harry Amass: Sheffield Wednesday → Manchester United; DOB 16-03-2007, edad 19, pie izquierdo; Champions League 2 PJ/29 min.
+
+Fuentes:
+- Brooke Norton-Cuffy: https://theanalyst.com/players/4701/brooke-norton-cuffy
+- Romain Esse: https://theanalyst.com/players/925/romain-esse
+- Kellen Fisher: https://theanalyst.com/players/968/kellen-fisher
+- Jayden Meghoma: https://theanalyst.com/players/3838/jayden-meghoma
+- Harry Amass: https://theanalyst.com/players/4181/harry-amass
+
 ### Correcciones — Championship, Ligue 1, Austria y Sunderland
 
 - Amario Cozier-Duberry: se confirma Middlesbrough en préstamo desde Brighton; DOB 29-05-2005, edad 21; Championship 16 PJ/1.254 min/4 goles/7 asistencias.
@@ -189,8 +205,8 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 64 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 35 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
-- `player_season_stats`: 32 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 69 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 30 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_season_stats`: 39 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.

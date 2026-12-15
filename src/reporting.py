@@ -19,45 +19,50 @@ ROLE_KEYWORDS = {
         ((), "Portero de área"),
     ],
     "DFC": [
-        (("salida", "pase", "constructor", "construcción", "limpia"), "Central constructor"),
-        (("duelos", "dominante", "físic", "aéreo"), "Central dominante"),
+        (("salida de balón", "salida limpia", "pase", "constructor", "construcción", "distribución"), "Central constructor"),
+        (("duelos", "dominante", "físic", "aéreo", "potencia física"), "Central dominante"),
         ((), "Central corrector"),
     ],
     "LD": [
-        (("profundidad", "ofensiv", "despliegue", "centro", "llegada"), "Lateral profundo"),
+        (("profundidad", "ofensiv", "despliegue", "centro", "llegada", "carrilero", "recorrido", "proyección"), "Lateral profundo"),
         ((), "Lateral equilibrador"),
     ],
     "LI": [
-        (("profundidad", "ofensiv", "despliegue", "centro", "llegada"), "Lateral profundo"),
+        (("profundidad", "ofensiv", "despliegue", "centro", "llegada", "carrilero", "recorrido", "proyección"), "Lateral profundo"),
         ((), "Lateral equilibrador"),
     ],
     "MCD": [
-        (("recuperación", "recuperador", "presión", "intensidad", "duelo"), "Pivote recuperador"),
-        (("pase", "organizador", "salida", "distribución", "vertical"), "Organizador de base"),
+        (("recuperación", "recuperador", "presión", "intensidad", "duelo", "sin balón", "rigor táctico"), "Pivote recuperador"),
+        (("pase", "organizador", "salida", "distribución", "vertical", "progresiv", "conducción progresiva", "eje"), "Organizador de base"),
         ((), "Pivote posicional"),
     ],
     "MC": [
-        (("llegada", "área", "gol", "segunda línea"), "Interior llegador"),
-        (("recorrido", "despliegue", "intensidad", "box-to-box"), "Centrocampista box-to-box"),
+        (("llegada", "área", "gol", "segunda línea", "producción ofensiva"), "Interior llegador"),
+        (("recorrido", "despliegue", "intensidad", "box-to-box", "potente", "romper líneas", "sin balón"), "Centrocampista box-to-box"),
+        (("visión", "creativo", "entre líneas", "asociativ"), "Interior organizador"),
         ((), "Interior organizador"),
     ],
     "MP": [
-        (("llegada", "gol", "finalización", "área"), "Mediapunta llegador"),
+        (("llegada", "gol", "finalización", "área", "goleadora", "capacidad goleadora"), "Mediapunta llegador"),
+        (("visión", "creativo", "último pase", "entre líneas", "asociación", "talento asociativo", "espacios reducidos", "disparo exterior"), "Mediapunta creador"),
         ((), "Mediapunta creador"),
     ],
     "ED": [
-        (("desborde", "1v1", "uno contra uno", "regate", "aceleración", "desequilibr"), "Extremo desequilibrante"),
-        (("disparo", "interior", "pierna cambiada"), "Extremo interior"),
+        (("desborde", "1v1", "uno contra uno", "regate", "aceleración", "desequilibr", "velocidad", "profundidad", "conducción", "ataque al espacio", "movilidad"), "Extremo desequilibrante"),
+        (("disparo", "interior", "pierna cambiada", "definición", "goleadora", "remate", "llegada al gol"), "Extremo interior"),
+        (("asociación", "creatividad", "último pase", "visión"), "Extremo asociativo"),
         ((), "Extremo asociativo"),
     ],
     "EI": [
-        (("desborde", "1v1", "uno contra uno", "regate", "aceleración", "desequilibr"), "Extremo desequilibrante"),
-        (("disparo", "interior", "pierna cambiada"), "Extremo interior"),
+        (("desborde", "1v1", "uno contra uno", "regate", "aceleración", "desequilibr", "velocidad", "profundidad", "conducción", "ataque al espacio", "movilidad"), "Extremo desequilibrante"),
+        (("disparo", "interior", "pierna cambiada", "definición", "goleadora", "remate", "llegada al gol"), "Extremo interior"),
+        (("asociación", "creatividad", "último pase", "visión"), "Extremo asociativo"),
         ((), "Extremo asociativo"),
     ],
     "DC": [
-        (("espaldas", "aéreo", "referencia", "potencia", "físic"), "Delantero referencia"),
-        (("presión", "presionante"), "Delantero presionante"),
+        (("espaldas", "aéreo", "referencia", "potencia física", "físic", "juego aéreo", "dominante en área"), "Delantero referencia"),
+        (("presión", "presionante", "intensidad"), "Delantero presionante"),
+        (("movilidad", "espacio", "veloz", "desmarque", "transición", "ataque al espacio"), "Delantero móvil"),
         ((), "Delantero móvil"),
     ],
 }
@@ -140,7 +145,7 @@ def generate_missing_desk_reports():
     pending_reports = []
     for player in players:
         player_id = player["id"]
-        if existing.get(player_id) == "desk-scout-v8":
+        if existing.get(player_id) == "desk-scout-v9":
             continue
         audit = audits.get(player_id, {})
         stat = selected_rows.get(player_id)
@@ -261,7 +266,7 @@ def generate_missing_desk_reports():
         decision = "Toma de decisiones pendiente de validación mediante secuencias completas: escaneo, elección de acción, ejecución bajo presión y respuesta tras pérdida."
         pending_reports.append({
             "player_id": player_id,
-            "report_version": "desk-scout-v8",
+            "report_version": "desk-scout-v9",
             "assessment_basis": "public_data_review",
             "report_date": "2026-12-15",
             "role": role,
@@ -289,4 +294,4 @@ def generate_missing_desk_reports():
         })
     upsert_player_scouting_reports_bulk(pending_reports)
     created = len(pending_reports)
-    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v8")}
+    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v9")}

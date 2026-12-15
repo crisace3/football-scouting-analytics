@@ -13,7 +13,7 @@ from src.db import (
     add_role_evaluation, get_role_evaluations,
     get_player_audit, get_player_season_stats, list_player_audits, list_all_player_season_stats, upsert_player_audit,
     import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv,
-    export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, is_supabase_configured, get_storage_backend
+    export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, export_players_import_template, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 from src.auth import verify_app_password
@@ -501,7 +501,7 @@ elif page == "Partidos y observaciones":
 elif page == "Importar / exportar":
     st.subheader("Importación y exportación")
     st.markdown("Sube un CSV con las columnas: `name, team, position, age, foot, competition, notes`.")
-    st.info("La importación valida los 100 registros y omite automáticamente jugadores cuyo nombre ya exista en la base de datos.")
+    st.info("Admite lotes de 1 a 500 jugadores con las 7 columnas indicadas. Valida edades de 18–25, posiciones y nombres; omite duplicados por nombre normalizado.")
     uploaded = st.file_uploader("Subir CSV de jugadores", type=["csv"])
     if uploaded is not None:
         try:
@@ -518,7 +518,13 @@ elif page == "Importar / exportar":
         except Exception as exc:
             st.error(f"No se pudo validar/importar el archivo: {exc}")
     if players:
-        st.download_button("Descargar jugadores (CSV)", data=export_players_csv(), file_name="football_scouting_players.csv", mime="text/csv")
+        st.download_button("Descargar jugadores (CSV)", data=export_players_csv(), file_name="football_scouting_players_backup.csv", mime="text/csv")
+        st.download_button(
+            "Descargar jugadores para editar y volver a importar (CSV)",
+            data=export_players_import_template(),
+            file_name="football_scouting_players_importable.csv",
+            mime="text/csv",
+        )
     if list_players():
         st.download_button("Descargar evaluaciones (CSV)", data=export_evaluations_csv(), file_name="football_scouting_evaluations.csv", mime="text/csv")
     if list_matches():

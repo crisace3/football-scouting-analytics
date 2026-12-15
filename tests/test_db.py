@@ -22,6 +22,22 @@ def test_sqlite_crud_and_full_csv_exports(tmp_path, monkeypatch):
 
     db.add_match("2026-12-14", "Rival", "Liga", "Club", "2-1", "Ataque", "Notas tácticas")
     assert len(db.list_matches()) == 1
+    db.add_role_evaluation(
+        player["id"], "MC", "Box-to-box",
+        {"progresion": {"score": 8, "weight": 100}},
+        "Analista", "Liga", "Prueba de exportación"
+    )
+    db.upsert_player_audit(player["id"], {
+        "verification_status": "partial",
+        "confidence": "medium",
+        "playing_team": "Club",
+        "club_source_url": "https://example.com/club",
+    })
+    db.upsert_player_season_stats(player["id"], {
+        "season": "2026/27", "competition": "Liga",
+        "provider": "Proveedor", "source_url": "https://example.com/stats",
+        "appearances": 5, "minutes": 300,
+    })
 
     for exported in (db.export_players_csv(), db.export_evaluations_csv(), db.export_matches_csv(), db.export_role_evaluations_csv(), db.export_player_audits_csv(), db.export_player_season_stats_csv()):
         rows = list(csv.DictReader(io.StringIO(exported.decode("utf-8-sig"))))

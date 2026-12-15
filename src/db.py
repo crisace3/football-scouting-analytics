@@ -146,6 +146,26 @@ def list_players():
         return _dicts(rows)
 
 
+VALID_PLAYER_POSITIONS = {"POR", "DFC", "LD", "LI", "MC", "MCD", "MP", "ED", "EI", "DC", "Otro"}
+VALID_PLAYER_FEET = {"Derecha", "Izquierda", "Ambas", "Desconocida", ""}
+
+
+def _validate_player_profile(name, position, age, foot):
+    if not str(name or "").strip():
+        raise ValueError("El nombre del jugador es obligatorio.")
+    if position not in VALID_PLAYER_POSITIONS:
+        raise ValueError("La posición no es válida.")
+    try:
+        numeric_age = int(age)
+    except (TypeError, ValueError):
+        raise ValueError("La edad debe ser un número entero entre 18 y 25.")
+    if not 18 <= numeric_age <= 25:
+        raise ValueError("La edad debe estar entre 18 y 25 años.")
+    if foot not in VALID_PLAYER_FEET:
+        raise ValueError("El pie dominante debe ser Derecha, Izquierda, Ambas o Desconocida.")
+    return numeric_age
+
+
 def _assert_unique_player_name(name, exclude_id=None):
     normalized = _normalized_player_name(name)
     if not normalized:
@@ -164,8 +184,9 @@ def _assert_unique_player_name(name, exclude_id=None):
 
 def add_player(name, team="", position="Otro", age=None, foot="", competition="", notes=""):
     name = str(name or "").strip()
+    age = _validate_player_profile(name, position, age, foot)
     _assert_unique_player_name(name)
-    values = dict(name=name, team=team, position=position, age=age, foot=foot,
+    values = dict(name=name, team=team, position=position, age=age,
                   competition=competition, notes=notes)
     if is_supabase_configured():
         _supabase_client().table("players").insert(values).execute()
@@ -181,6 +202,7 @@ def update_player(player_id, name, team, position, age, notes, foot="", competit
         name=name.strip(), team=team.strip(), position=position, age=age,
         foot=foot, competition=competition, notes=notes,
     )
+    values["age"] = _validate_player_profile(values["name"], values["position"], values["age"], values["foot"])
     _assert_unique_player_name(values["name"], exclude_id=player_id)
 
     if is_supabase_configured():

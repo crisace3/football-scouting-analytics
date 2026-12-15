@@ -118,7 +118,7 @@ elif page == "Jugadores":
             team = b.text_input("Equipo")
             position = c.selectbox("Posición", ["POR", "DFC", "LD", "LI", "MC", "MCD", "MP", "ED", "EI", "DC", "Otro"])
             d, e, f = st.columns(3)
-            age = d.number_input("Edad", min_value=14, max_value=50, value=20)
+            age = d.number_input("Edad", min_value=18, max_value=25, value=20)
             foot = e.selectbox("Pierna dominante", ["Derecha", "Izquierda", "Ambas", "Desconocida"])
             competition = f.text_input("Competición")
             notes = st.text_area("Notas")
@@ -173,7 +173,7 @@ elif page == "Jugadores":
             positions = ["POR", "DFC", "LD", "LI", "MC", "MCD", "MP", "ED", "EI", "DC", "Otro"]
             new_pos = z.selectbox("Posición", positions, index=positions.index(selected["position"]) if selected["position"] in positions else 10)
             d, e, f = st.columns(3)
-            new_age = d.number_input("Edad", min_value=14, max_value=50, value=int(selected["age"] or 20))
+            new_age = d.number_input("Edad", min_value=18, max_value=25, value=int(selected["age"] or 20))
             feet = ["Derecha", "Izquierda", "Ambas", "Desconocida", ""]
             current_foot = selected.get("foot") or ""
             new_foot = e.selectbox("Pierna dominante", feet, index=feet.index(current_foot) if current_foot in feet else 4)

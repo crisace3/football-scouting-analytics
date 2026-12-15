@@ -6,16 +6,16 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 - 100/100 filas revisadas estructuralmente.
 - 10 jugadores por cada posición: POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC.
 - 8 columnas físicas: una columna técnica `index` y los 7 campos de jugador requeridos por el importador.
-- Todas las edades declaradas están dentro del intervalo 18–25.
+- Las 100 edades declaradas en el CSV estaban dentro de 18–25; el contraste de fecha de nacimiento detectó que Souffian El Karouani tenía 26 años al corte y queda excluido del grupo elegible.
 - Dos pies dominantes sin informar: Lucca Brughmans y Mateus Mané.
-- 23 perfiles contrastados individualmente en esta pasada; 77 quedan pendientes de contraste individual.
+- 23 perfiles contrastados individualmente en la primera pasada; la segunda tabla elevó ese primer bloque a 31 nombres únicos. Las pasadas posteriores añadieron más perfiles y una sustitución; el total único actualizado debe recalcularse antes de cerrar la auditoría.
 - No se han importado valoraciones a Supabase ni asignado notas técnicas sin evidencia.
 
 ## Correcciones y comprobaciones contrastadas
 | Jugador | CSV | Resultado contrastado |
 |---|---|---|
 | Lucca Brughmans | KRC Genk | Genk; 13 partidos y 1.170 minutos (FotMob). |
-| Tommaso Martinelli | US Avellino | Avellino; 15 partidos de Serie B (FBref). |
+| Tommaso Martinelli | US Avellino | Avellino; las cifras de temporada difieren entre Opta (17 apariciones en una sección y 16 en la biografía) y otras fuentes; no se importa una línea estadística. |
 | Rome-Jayden Owusu-Oduro | AZ Alkmaar | Jong AZ en Eerste Divisie; 4 partidos, 360 minutos (FBref). |
 | Jonas Urbig | 1. FC Köln | Bayern München (Opta Analyst). |
 | Maarten Vandevoordt | KRC Genk | RB Leipzig (Bundesliga). |
@@ -23,23 +23,23 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 | Ousmane Diomande | Sporting CP | Nottingham Forest (FBref). |
 | Givairo Read | Feyenoord | Feyenoord; 15 partidos, 1.291 minutos, 5 asistencias (Opta Analyst). |
 | Zakaria El Ouahdi | KRC Genk | Hamburger SV; salida confirmada en plantilla de Genk. |
-| Elias Jelert | FC København | Le Havre; 6 partidos, 432 minutos (Opta Analyst). |
+| Elias Jelert | FC København | Le Havre (cedido por Galatasaray); Opta career history: 6 partidos, 432 minutos en Ligue 1. |
 | Joaquin Seys | Club Brugge | Club Brugge; 13 partidos, 1.160 minutos, 4 asistencias (Opta Analyst). |
 | Jorrel Hato | AFC Ajax | Chelsea (Soccerway). |
 | Maxim De Cuyper | Club Brugge | Brighton; 14 partidos y más de 1.100 minutos (Futistik/FotMob). |
 | Souffian El Karouani | FC Utrecht | Benfica (cedido por Al-Qadsiah; comunicado oficial del club). |
 | Ryan Flamingo | PSV Eindhoven | PSV; 10 partidos y 534 minutos (Opta Analyst). |
-| Raphael Onyedika | Club Brugge | Eintracht Frankfurt; 13 partidos, 1.149 minutos (Opta Analyst). |
+| Raphael Onyedika | Club Brugge | Eintracht Frankfurt; Opta muestra 13/1.149 en la tarjeta y 12/1.075 en la biografía; discrepancia abierta, sin línea importada. |
 | Noah Sadiki | Union SG | Sunderland; 14 partidos, 1.199 minutos (Opta Analyst). |
 | Konstantinos Karetsas | KRC Genk | Borussia Dortmund; 9 partidos y 3 asistencias (Opta Analyst/Bundesliga). |
 | Ernest Poku | AZ Alkmaar | Beşiktaş, cedido; 8 partidos, 287 minutos (FotMob). |
 | Orri Óskarsson | FC København | Real Sociedad; 13 partidos, 734 minutos, 4 goles (Opta Analyst). |
-| Brian Brobbey | AFC Ajax | Sunderland; 10 apariciones, 8 goles, 672 minutos (SAFC Stats). |
+| Brian Brobbey | AFC Ajax | Sunderland; Opta: 8 apariciones, 623 minutos, 3 goles y 0 asistencias en Premier League al 15-12-2026. |
 | Ruud Nijstad | FC Twente | FC Twente; 18 años, 13 apariciones de liga (Eredivisie.tv/UEFA). |
 | Zeno Debast | Sporting CP | Sporting CP (Opta Analyst). |
 
 ## Qué significa esta auditoría
-La revisión estructural cubre los 100 registros. El contraste individual de club y estadísticas solo está cerrado para los 31 nombres únicos documentados entre ambas tablas; los otros 69 no deben interpretarse como confirmados. No se ha entregado todavía un CSV de control con el estado individual de cada registro.
+La revisión estructural cubre los 100 registros. El primer bloque documentó 31 nombres únicos; las pasadas posteriores añadieron más perfiles, discrepancias y una sustitución de edad. El recuento único actualizado no debe inferirse sumando tablas, y los perfiles sin fuente individual siguen pendientes. No se ha entregado todavía un CSV definitivo con el estado individual de cada registro.
 
 Las estadísticas de temporada permiten describir participación y producción, pero no bastan para inferir concentración, comunicación, escaneo, orientación corporal, disciplina táctica o toma de decisiones contextual. Por tanto, no se han generado notas ficticias ni evaluaciones por rol. La aplicación ya admite importar un JSON de evaluaciones auditadas, pero ningún lote se ha cargado en Supabase.
 
@@ -224,3 +224,9 @@ Fuentes:
 ## Control previo de duplicados antes de cualquier limpieza
 
 Se añadió `supabase/updates/duplicate_import_preflight_2026-12-15.sql`. Es estrictamente de solo lectura y muestra el total de jugadores, duplicados por nombre, registros desde ID 101 y el rango de IDs. Debe ejecutarse antes de eliminar registros. No se ha preparado ni ejecutado un DELETE automático porque primero hay que comprobar en la base real qué registros están duplicados y qué evaluaciones/historial cuelgan de ellos.
+
+
+### Actualización de correcciones adicionales
+- Elias Jelert: club de competición actualizado a Le Havre (cedido por Galatasaray), 23 años a fecha de corte. Opta muestra 6 apariciones/432 minutos en el historial por competición, mientras la tarjeta del perfil ofrece 7/522; se conserva el historial por competición y no se añade una línea al seed hasta reconciliar el resumen.
+- [Opta Analyst — Elias Jelert](https://theanalyst.com/players/6804/elias-jelert)
+- [Opta Analyst — historial de carrera de Elias Jelert](https://theanalyst.com/players/6804/elias-jelert/career)

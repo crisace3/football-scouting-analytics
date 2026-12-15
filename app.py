@@ -102,6 +102,7 @@ hr { border-color:#263c52!important; }
 .scout-muted { color:#9db0c4; font-size:12px; }
 .scout-score { color:#a3e635; font:800 30px Manrope,sans-serif; }
 a { color:#7dd3fc!important; }
+.scout-footer { border-top:1px solid #20354a; margin-top:42px; padding:16px 2px 6px; color:#71869b; font-size:10px; letter-spacing:.16em; text-transform:uppercase; }
 </style>
 <div class="scout-brand"><span class="scout-brand-mark">S</span><span class="scout-brand-name">SCOUTING<br>INTELLIGENCE</span><div class="scout-brand-sub">Recruitment · Performance · Analysis</div></div>
 <div class="scout-hero"><div class="scout-kicker">Performance & recruitment department</div><div class="scout-hero-title">FOOTBALL SCOUTING INTELLIGENCE</div><div class="scout-hero-copy">Player intelligence · Role profiling · Evidence-led recruitment</div></div>
@@ -791,3 +792,6 @@ elif page == "Importar / exportar":
         except Exception as exc:
             st.error(f"No se pudo importar el lote: {exc}")
 
+
+
+st.markdown('<div class="scout-footer">Scouting Intelligence · Recruitment & Performance · Internal workspace · Data snapshot 15 Dec 2026</div>', unsafe_allow_html=True)

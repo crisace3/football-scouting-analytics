@@ -323,8 +323,8 @@ def test_player_csv_import_accepts_small_batches_and_exports_importable_schema(t
     monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
     db.init_db()
     raw = (
-        "name,team,position,age,foot,competition,notes\\n"
-        "Player One,Club,DFC,20,Derecha,Liga,\\n"
+        "name,team,position,age,foot,competition,notes\n"
+        "Player One,Club,DFC,20,Derecha,Liga,\n"
     ).encode("utf-8")
     result = db.import_players_csv(io.BytesIO(raw))
     assert result["added"] == 1

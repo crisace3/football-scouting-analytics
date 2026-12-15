@@ -21,6 +21,20 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 
 
+
+### Contraste adicional — Eredivisie y cantera AZ
+
+- Aske Adelgaard: Twente, DOB 10-11-2003, edad 23, pie izquierdo; Eredivisie 12 PJ/990 min/1 asistencia, Conference League 7 PJ/550 min, Europa League 2 PJ/136 min/1 gol y KNVB Beker 1 PJ/74 min.
+- Ricardo Pepi: PSV, DOB 09-01-2003, edad 23, pie derecho; Eredivisie 12 PJ/660 min/4 goles/1 asistencia y Champions 3 PJ/194 min/1 gol.
+- Anton Gaaei: Ajax, DOB 19-11-2002, edad 24, pie derecho; Eredivisie 5 PJ/388 min, Conference League 5 PJ/363 min/1 gol y KNVB Beker 1 PJ/90 min/1 gol/1 asistencia.
+- Andrea Natali: se corrige AZ primer equipo → AZ II y Eredivisie → Eerste Divisie. DOB 28-01-2008, edad 18; 10 PJ/729 min/1 gol/1 asistencia en Eerste Divisie.
+
+Fuentes:
+- Aske Adelgaard: https://theanalyst.com/players/15148/aske-adelgaard
+- Ricardo Pepi: https://theanalyst.com/players/8180/ricardo-pepi
+- Anton Gaaei: https://theanalyst.com/players/9608/anton-gaaei
+- Andrea Natali: https://theanalyst.com/players/16325/andrea-natali
+
 ### Correcciones — Hull, Millwall, Norwich, Portsmouth y Manchester United
 
 - Brooke Norton-Cuffy: Millwall → Hull City; DOB 12-01-2004, edad 22, pie derecho. Premier League 10 PJ/350 min; Serie A 2 PJ/180 min y Coppa Italia 1 PJ/90 min/1 asistencia (Genoa).
@@ -205,8 +219,8 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 69 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 30 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
-- `player_season_stats`: 39 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 73 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 26 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_season_stats`: 49 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.

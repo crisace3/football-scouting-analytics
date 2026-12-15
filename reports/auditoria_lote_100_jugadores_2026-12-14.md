@@ -4,6 +4,13 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 ## Estado de producción comprobado — 15-12-2026
 
+### Contraste oficial de clubes — Premier League 2026/27
+
+Se ha contrastado la plantilla/dorsales publicados por la Premier League el 22-09-2026 y se han actualizado competición y fuente de club de nueve perfiles: Christos Tzolis (Arsenal), Antoni Milambo (Brentford), Jorrel Hato y Geovany Quenda (Chelsea), Hugo Larsson y Shea Charles (Fulham), Brian Brobbey y Noah Sadiki (Sunderland), y Mateus Fernandes (Tottenham Hotspur). Fuente oficial: https://www.premierleague.com/en/news/4725682/all-20-premier-league-clubs-squad-numbers-for-202627-season
+
+Estos nueve perfiles pasan a estado `partial`, confianza `medium`: solo se considera contrastado el equipo/plantilla y la competición. No se han rellenado fecha de nacimiento, posición o pie sin fuentes específicas. Este contraste corrige las etiquetas de competición que estaban desactualizadas en la ficha base.
+
+
 Este bloque sustituye cualquier interpretación anterior sobre el estado de la base de datos. Se ha comprobado el proyecto Supabase real, no una copia local.
 
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.

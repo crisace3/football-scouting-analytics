@@ -10,7 +10,7 @@ from src.db import (
     init_db, list_players, add_player, update_player, delete_player,
     list_matches, add_match, add_evaluation, get_evaluations,
     add_role_evaluation, get_role_evaluations,
-    get_player_audit, get_player_season_stats,
+    get_player_audit, get_player_season_stats, list_player_audits, list_all_player_season_stats,
     import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
@@ -252,9 +252,13 @@ elif page == "Auditoría y estadísticas":
 
     audit_rows = []
     stats_rows = []
+    audit_by_player = {row["player_id"]: row for row in list_player_audits()}
+    stats_by_player = {}
+    for stat in list_all_player_season_stats():
+        stats_by_player.setdefault(stat["player_id"], []).append(stat)
     for player in players:
-        audit = get_player_audit(player["id"])
-        stat_lines = get_player_season_stats(player["id"])
+        audit = audit_by_player.get(player["id"])
+        stat_lines = stats_by_player.get(player["id"], [])
         audit_rows.append({
             "Jugador": player["name"],
             "Equipo": player.get("team", ""),
@@ -333,12 +337,12 @@ elif page == "Auditoría y estadísticas":
             "Jugador", players, key="audit_player_selector",
             format_func=lambda p: f'{p["name"]} · {p.get("team") or "Sin equipo"}'
         )
-        audit = get_player_audit(chosen_audit_player["id"])
+        audit = audit_by_player.get(chosen_audit_player["id"])
         if audit:
             st.json(audit)
         else:
             st.warning("Este jugador aún no tiene ficha de auditoría.")
-        selected_stats = get_player_season_stats(chosen_audit_player["id"])
+        selected_stats = stats_by_player.get(chosen_audit_player["id"], [])
         if selected_stats:
             st.dataframe(pd.DataFrame(selected_stats), use_container_width=True, hide_index=True)
 

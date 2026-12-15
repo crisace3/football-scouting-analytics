@@ -22,6 +22,24 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 
 
+
+### Contraste adicional — Fenerbahçe, Sparta, Sporting, AZ y Strasbourg
+
+- Archie Brown: Gent → Fenerbahçe; DOB 28-05-2002, edad 24, pie izquierdo; Süper Lig 10 PJ/791 min/1 asistencia y Champions 10 PJ/870 min/3 goles/2 asistencias.
+- Sivert Mannsverk: se corrige la competición Eredivisie → Czech First League; DOB 08-05-2002, edad 24, pie derecho; Sparta Praha 7 PJ/437 min y Europa League 4 PJ/285 min.
+- Zeno Debast: Sporting, DOB 24-10-2003, edad 23, pie derecho; Primeira Liga 5 PJ/399 min y Champions 1 PJ/6 min.
+- Rome-Jayden Owusu-Oduro: AZ, DOB 02-07-2004, edad 22, portero; no tiene partidos Eredivisie, pero registra 4 PJ/360 min con AZ II en Eerste Divisie.
+- Samu Aghehowa: se mantiene Porto; Opta confirma DOB 05-05-2004, edad 22 y pie derecho. No se cargan estadísticas por discrepancia entre overview y career history.
+- Conrad Harder: Sporting → Strasbourg, cedido desde RB Leipzig; DOB 07-04-2005, edad 21. No se cargan estadísticas por discrepancia entre overview y career history.
+
+Fuentes:
+- Archie Brown: https://theanalyst.com/players/8884/archie-brown
+- Sivert Mannsverk: https://theanalyst.com/players/5545/sivert-mannsverk
+- Zeno Debast: https://theanalyst.com/players/8666/zeno-debast
+- Rome-Jayden Owusu-Oduro: https://theanalyst.com/players/16311/rome-jayden-owusu-oduro
+- Samu Aghehowa: https://theanalyst.com/players/11378/samu-aghehowa
+- Conrad Harder: https://theanalyst.com/players/6815/conrad-harder
+
 ### Contraste adicional — Eredivisie y cantera AZ
 
 - Aske Adelgaard: Twente, DOB 10-11-2003, edad 23, pie izquierdo; Eredivisie 12 PJ/990 min/1 asistencia, Conference League 7 PJ/550 min, Europa League 2 PJ/136 min/1 gol y KNVB Beker 1 PJ/74 min.
@@ -219,8 +237,8 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 73 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 26 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
-- `player_season_stats`: 49 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 79 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 20 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_season_stats`: 56 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.

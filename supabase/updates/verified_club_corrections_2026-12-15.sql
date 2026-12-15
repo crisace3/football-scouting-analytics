@@ -37,6 +37,9 @@ team = CASE name
     WHEN 'Brian Brobbey' THEN 'Sunderland'
     WHEN 'Jorthy Mokio' THEN 'Ajax'
     WHEN 'Bilal El Khannouss' THEN 'Stuttgart'
+    WHEN 'Sivert Mannsverk' THEN 'AC Sparta Praha'
+    WHEN 'Aaron Bouwman' THEN 'Ajax'
+    WHEN 'Assan Ouédraogo' THEN 'RB Leipzig'
     WHEN 'Jobe Bellingham' THEN 'Borussia Dortmund'
     WHEN 'Gianluca Prestianni' THEN 'Benfica'
     WHEN 'Oskar Pietuszewski' THEN 'FC Porto'
@@ -50,6 +53,7 @@ WHERE name IN (
     'Noah Sadiki','Konstantinos Karetsas','Ernest Poku','Orri Óskarsson',
     'Brian Brobbey','Jorthy Mokio','Bilal El Khannouss','Jobe Bellingham',
     'Gianluca Prestianni','Oskar Pietuszewski','Francesco Pio Esposito','Yeremay Hernández',
+    'Sivert Mannsverk','Aaron Bouwman','Assan Ouédraogo',
     'Lucca Brughmans','Tommaso Martinelli','Devyne Rensch','Johan Bakayoko','Antonio Nusa',
     'Christos Tzolis','Hugo Larsson','Mateus Fernandes','Shea Charles','Amario Cozier-Duberry',
     'Antoni Milambo','Givairo Read'

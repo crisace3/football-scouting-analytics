@@ -76,3 +76,41 @@ WHERE name IN (
 ORDER BY name;
 
 COMMIT;
+
+
+-- Fully sourced replacement profile: Zak Sturge (LI, age 22 at cutoff).
+-- This upsert is safe to repeat and only runs if the player is already in players.
+insert into public.player_audit
+(player_id, date_of_birth, age_at_cutoff, cutoff_date, playing_team, owning_club,
+ is_loan, verified_position, preferred_foot, identity_source_url, club_source_url,
+ position_source_url, foot_source_url, verification_status, confidence,
+ discrepancies, notes, verified_at)
+select p.id, date '2004-06-15', 22, date '2026-12-15', 'Millwall', 'Millwall',
+       false, 'LI', 'Izquierda',
+       'https://theanalyst.com/players/5708/zak-sturge',
+       'https://www.millwallfc.co.uk/teams/',
+       'https://www.millwallfc.co.uk/teams/',
+       'https://theanalyst.com/players/5708/zak-sturge',
+       'verified', 'high', '[]'::jsonb,
+       'Candidato de sustitución para LI; 19 apariciones, 1.546 minutos y 1 asistencia en Championship 2026/27 según Opta al 15-12-2026.',
+       now()
+from public.players p where p.name = 'Zak Sturge'
+on conflict (player_id) do update set
+ date_of_birth=excluded.date_of_birth,
+ age_at_cutoff=excluded.age_at_cutoff,
+ cutoff_date=excluded.cutoff_date,
+ playing_team=excluded.playing_team,
+ owning_club=excluded.owning_club,
+ is_loan=excluded.is_loan,
+ verified_position=excluded.verified_position,
+ preferred_foot=excluded.preferred_foot,
+ identity_source_url=excluded.identity_source_url,
+ club_source_url=excluded.club_source_url,
+ position_source_url=excluded.position_source_url,
+ foot_source_url=excluded.foot_source_url,
+ verification_status=excluded.verification_status,
+ confidence=excluded.confidence,
+ discrepancies=excluded.discrepancies,
+ notes=excluded.notes,
+ verified_at=excluded.verified_at,
+ updated_at=now();

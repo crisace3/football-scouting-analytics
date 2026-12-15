@@ -19,6 +19,20 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 
 
+
+### Correcciones — Championship, Ligue 1, Austria y Sunderland
+
+- Amario Cozier-Duberry: se confirma Middlesbrough en préstamo desde Brighton; DOB 29-05-2005, edad 21; Championship 16 PJ/1.254 min/4 goles/7 asistencias.
+- Mads Bidstrup: Salzburg → Olympique Lyonnais; DOB 25-02-2001, edad 25, pie derecho; Ligue 1 10 PJ/731 min/1 gol, Europa League 4 PJ/151 min, Champions 2 PJ/8 min.
+- Chris Rigg: se corrige la competición a Premier League; DOB 18-06-2007, edad 19, pie izquierdo; Opta registra 6 PJ/283 min en Premier League y 2 PJ/134 min en Europa League.
+- Karim Konaté: se confirma Salzburg, DOB 21-03-2004, edad 22 y pie derecho. No se cargan estadísticas porque el resumen de Opta y el desglose por competición muestran cifras no conciliadas.
+
+Fuentes:
+- Amario Cozier-Duberry: https://theanalyst.com/players/430/amario-cozier-duberry
+- Mads Bidstrup: https://theanalyst.com/players/9234/mads-bidstrup
+- Chris Rigg: https://theanalyst.com/players/5179/chris-rigg
+- Karim Konaté: https://theanalyst.com/players/9213/karim-konate
+
 ### Correcciones — Serie B, Championship, Turquía y nuevas transferencias
 
 - Tommaso Martinelli: se documentan DOB 06-01-2006, edad 20, Avellino, portero, pie derecho y cesión desde Fiorentina. No se importan estadísticas por discrepancia Opta 17 PJ/1.530 min frente a 16 PJ/1.440 min en la biografía.
@@ -175,8 +189,8 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 60 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 39 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
-- `player_season_stats`: 26 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 64 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 35 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_season_stats`: 32 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.

@@ -39,9 +39,10 @@ También se admiten las variables de entorno `SUPABASE_URL` y `SUPABASE_KEY`.
 
 La configuración de Supabase no migra automáticamente los datos que ya están en SQLite. Antes de activar Supabase:
 
-1. En **Importar / exportar**, descarga los tres archivos: jugadores, evaluaciones y partidos/observaciones.
+1. En **Importar / exportar**, descarga los seis archivos: jugadores, evaluaciones individuales, evaluaciones por rol, partidos/observaciones, auditorías y estadísticas de temporada.
 2. En Supabase, importa los CSV en este orden: `players`, `evaluations`, `matches` (los IDs de jugador deben conservarse para mantener las relaciones).
-3. Tras importar, ejecuta en SQL Editor para sincronizar los contadores de IDs:
+3. Importa también las tablas `role_evaluations`, `player_audit` y `player_season_stats`, conservando `player_id` y `id` cuando proceda. Ejecuta las migraciones de `supabase/updates/` antes de importar esas tres tablas.
+4. Tras importar, ejecuta en SQL Editor para sincronizar los contadores de IDs:
 
 ```sql
 select setval(pg_get_serial_sequence('public.players','id'), coalesce(max(id), 1), max(id) is not null) from public.players;
@@ -49,8 +50,8 @@ select setval(pg_get_serial_sequence('public.evaluations','id'), coalesce(max(id
 select setval(pg_get_serial_sequence('public.matches','id'), coalesce(max(id), 1), max(id) is not null) from public.matches;
 ```
 
-4. Añade los secretos de Supabase en Streamlit Cloud y reinicia la app.
-5. Comprueba que jugadores, evaluaciones y partidos aparecen correctamente y crea un registro de prueba.
+5. Añade los secretos de Supabase en Streamlit Cloud y reinicia la app.
+6. Comprueba que jugadores, evaluaciones individuales y por rol, auditorías, estadísticas y partidos aparecen correctamente y crea un registro de prueba.
 
 No borres la instancia anterior ni los CSV hasta verificar la migración.
 

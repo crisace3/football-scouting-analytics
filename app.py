@@ -20,6 +20,15 @@ from src.reporting import generate_missing_desk_reports
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 from src.auth import verify_app_password
 
+CONFIDENCE_LABELS = {"low": "Baja", "medium": "Media", "high": "Alta"}
+PRIORITY_LABELS = {
+    "priority_watch": "Prioridad alta",
+    "watch": "Seguimiento",
+    "monitor": "Monitorizar",
+    "insufficient_evidence": "Evidencia insuficiente",
+    "not_a_fit": "No encaja",
+}
+
 st.set_page_config(page_title="Scouting Intelligence | Recruitment & Performance", page_icon="⚽", layout="wide")
 
 def _app_password():
@@ -149,8 +158,8 @@ if page == "Dashboard":
                 "Posición": players_by_id.get(r["player_id"], {}).get("position", ""),
                 "Rol de trabajo": r.get("role", ""),
                 "Índice parcial": r.get("current_level_score"),
-                "Confianza": r.get("confidence", ""),
-                "Prioridad de vídeo": r.get("recommendation", ""),
+                "Confianza": CONFIDENCE_LABELS.get(r.get("confidence", "low"), "Baja"),
+                "Prioridad de vídeo": PRIORITY_LABELS.get(r.get("recommendation", "monitor"), "Monitorizar"),
             } for r in watchlist])
             st.dataframe(watch_df, use_container_width=True, hide_index=True)
         else:
@@ -229,7 +238,7 @@ elif page == "Jugadores":
             df = df[df["competition"].isin(outside_europe)]
         df["Rol de scouting"] = df["id"].map(lambda pid: reports_by_id.get(pid, {}).get("role", "Pendiente"))
         df["Índice de producción"] = df["id"].map(lambda pid: reports_by_id.get(pid, {}).get("current_level_score"))
-        df["Seguimiento"] = df["id"].map(lambda pid: reports_by_id.get(pid, {}).get("recommendation", "Pendiente"))
+        df["Seguimiento"] = df["id"].map(lambda pid: PRIORITY_LABELS.get(reports_by_id.get(pid, {}).get("recommendation", "insufficient_evidence"), "Evidencia insuficiente"))
         st.caption(f"{len(df)} jugadores coinciden con los filtros.")
         st.dataframe(df[["id", "name", "team", "position", "age", "foot", "competition", "Rol de scouting", "Índice de producción", "Seguimiento", "overall"]], use_container_width=True, hide_index=True)
         st.markdown("#### Editar o eliminar")
@@ -279,7 +288,7 @@ elif page == "Evaluación técnica":
             score_label = f'{desk["current_level_score"]:.2f}/10' if desk.get("current_level_score") is not None else "N/D"
             st.markdown(f"""
             <div class="scout-card">
-              <div class="scout-section">Informe de escritorio · {desk.get("confidence","low")} confidence</div>
+              <div class="scout-section">Informe de escritorio · {CONFIDENCE_LABELS.get(desk.get("confidence","low"), "Baja")} confianza</div>
               <div class="scout-card-title">{chosen["name"]} · {desk.get("role","Rol pendiente")}</div>
               <div class="scout-score">{score_label}</div>
               <div class="scout-muted">Índice parcial de producción ofensiva (jugadores de campo) o rendimiento de portería, comparado con la muestra disponible de la misma posición. No mide la calidad global ni sustituye el vídeo.</div>
@@ -357,7 +366,7 @@ elif page == "Matriz por posición":
             desk = reports_by_id.get(chosen_player["id"])
             if desk:
                 desk_score = f'{desk["current_level_score"]:.2f}/10' if desk.get("current_level_score") is not None else "N/D"
-                st.info(f"Rol de trabajo del dossier: {desk.get('role')} · Índice estadístico: {desk_score} · Confianza: {desk.get('confidence')}. La matriz siguiente es una guía de observación; los indicadores no puntuados requieren vídeo.")
+                st.info(f"Rol de trabajo del dossier: {desk.get('role')} · Índice estadístico: {desk_score} · Confianza: {CONFIDENCE_LABELS.get(desk.get('confidence','low'), 'Baja')}. La matriz siguiente es una guía de observación; los indicadores no puntuados requieren vídeo.")
                 snap = desk.get("stats_snapshot") or {}
                 if snap:
                     stat_line = f'{snap.get("appearances") or 0} PJ · {snap.get("minutes") or 0} min · {snap.get("goals") or 0} G · {snap.get("assists") or 0} A'
@@ -436,9 +445,9 @@ elif page == "Informes de scouting":
             "Índice estadístico": report.get("current_level_score"),
             "PJ": snap.get("appearances"),
             "Minutos": snap.get("minutes"),
-            "Confianza": report.get("confidence", "low"),
+            "Confianza": CONFIDENCE_LABELS.get(report.get("confidence", "low"), "Baja"),
             "Cobertura": f'{report.get("evidence_coverage", 0)}%',
-            "Prioridad de vídeo": report.get("recommendation", "insufficient_evidence"),
+            "Prioridad de vídeo": PRIORITY_LABELS.get(report.get("recommendation", "insufficient_evidence"), "Evidencia insuficiente"),
         })
     report_df = pd.DataFrame(report_rows)
     f1, f2, f3 = st.columns(3)
@@ -466,9 +475,9 @@ elif page == "Informes de scouting":
     selected_player = players_by_id[selected_report["player_id"]]
     a, b, c, d, e = st.columns(5)
     a.metric("Índice estadístico", f'{selected_report["current_level_score"]:.2f}/10' if selected_report.get("current_level_score") is not None else "N/D")
-    b.metric("Confianza", selected_report.get("confidence", "low").upper())
+    b.metric("Confianza", CONFIDENCE_LABELS.get(selected_report.get("confidence", "low"), "Baja"))
     c.metric("Cobertura de fuentes", f'{selected_report.get("evidence_coverage", 0)}%')
-    d.metric("Prioridad de vídeo", selected_report.get("recommendation", "monitor").replace("_", " ").upper())
+    d.metric("Prioridad de vídeo", PRIORITY_LABELS.get(selected_report.get("recommendation", "monitor"), "Monitorizar"))
     e.metric("Minutos analizados", (selected_report.get("stats_snapshot") or {}).get("minutes") or "N/D")
     st.markdown(f'<div class="scout-card"><div class="scout-section">Dossier · {selected_player.get("team","")}</div><div class="scout-card-title">{selected_player["name"]} · {selected_report.get("role","")}</div><p>{selected_report.get("evidence_summary","")}</p><p class="scout-muted">{selected_report.get("tactical_summary","")}</p></div>', unsafe_allow_html=True)
     left, right = st.columns(2)
@@ -547,7 +556,7 @@ elif page == "Auditoría y estadísticas":
             "Equipo": player.get("team", ""),
             "Posición": player.get("position", ""),
             "Estado": (audit or {}).get("verification_status", "pending"),
-            "Confianza": (audit or {}).get("confidence", "low"),
+            "Confianza": CONFIDENCE_LABELS.get((audit or {}).get("confidence", "low"), "Baja"),
             "Fecha nacimiento": (audit or {}).get("date_of_birth", ""),
             "Edad corte": (audit or {}).get("age_at_cutoff", ""),
             "Pie verificado": (audit or {}).get("preferred_foot", ""),
@@ -654,7 +663,7 @@ elif page == "Auditoría y estadísticas":
             status_options = ["pending", "partial", "verified", "conflict"]
             confidence_options = ["low", "medium", "high"]
             status = s5.selectbox("Estado", status_options, index=status_options.index(audit.get("verification_status") or "pending"))
-            confidence = s6.selectbox("Confianza", confidence_options, index=confidence_options.index(audit.get("confidence") or "low"))
+            confidence = s6.selectbox("Confianza", confidence_options, index=confidence_options.index(audit.get("confidence") or "low"), format_func=lambda value: CONFIDENCE_LABELS.get(value, value))
             discrepancies_text = st.text_area(
                 "Discrepancias (una por línea)",
                 value="\n".join(str(x) for x in (audit.get("discrepancies") or []))

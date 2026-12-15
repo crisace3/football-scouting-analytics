@@ -17,6 +17,20 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 
 
+
+### Contraste UEFA — Sion, Beşiktaş y discrepancia de Darío Osorio
+
+- Winsley Boteli: UEFA confirma FC Sion, DOB 05-07-2006, edad 20; 6 partidos, 443 minutos, 6 goles y 1 asistencia en Conference League.
+- Semih Kılıçsoy: UEFA confirma DOB 15-08-2005, edad 21 y Beşiktaş; su plantilla UEFA de la Süper Lig confirma la pertenencia al equipo.
+- Darío Osorio: se marca en conflicto y no se cambia el club. La ficha individual de UEFA Conference League indica Crystal Palace, mientras la plantilla UEFA Europa League de Midtjylland lo incluye en ese club. Requiere aclaración antes de corregir.
+
+Fuentes:
+- Winsley Boteli: https://www.uefa.com/uefaconferenceleague/clubs/players/250179741--winsley-boteli/
+- Semih Kılıçsoy: https://www.uefa.com/under21/teams/players/250163518--semih-kilicsoy/
+- Beşiktaş (Süper Lig): https://www.uefa.com/nationalassociations/teams/50157/squad/
+- Darío Osorio individual: https://es.uefa.com/uefaconferenceleague/clubs/players/250181490--dario-osorio/
+- Midtjylland UEFA squad: https://www.uefa.com/uefaeuropaleague/clubs/75795/squad/
+
 ### Correcciones adicionales — DFB Data Center
 
 El registro oficial de la DFB permitió corregir cuatro movimientos que no estaban reflejados en la base:
@@ -143,8 +157,8 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 53 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 47 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
-- `player_season_stats`: 21 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 55 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 44 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_season_stats`: 22 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.

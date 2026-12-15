@@ -49,7 +49,7 @@ La configuración de Supabase no migra automáticamente los datos que ya están 
 
 1. En **Importar / exportar**, descarga los seis archivos de copia de seguridad: jugadores, evaluaciones individuales, evaluaciones por rol, partidos/observaciones, auditorías y estadísticas de temporada. Para editar y volver a importar jugadores, utiliza el archivo separado **jugadores importables**, que contiene solo las siete columnas admitidas.
 2. En Supabase, importa los CSV en este orden: `players`, `evaluations`, `matches` (los IDs de jugador deben conservarse para mantener las relaciones).
-3. Importa también las tablas `role_evaluations`, `player_audit` y `player_season_stats`, conservando `player_id` y `id` cuando proceda. Ejecuta las migraciones de `supabase/updates/` antes de importar esas tres tablas.
+3. Para un proyecto existente, aplica primero las migraciones versionadas de `supabase/migrations/` en orden cronológico. Importa también las tablas `role_evaluations`, `player_audit` y `player_season_stats`, conservando `player_id` y `id` cuando proceda. No ejecutes todos los scripts de `supabase/updates/` indiscriminadamente: los scripts de corrección/seed son operaciones de datos específicas y deben revisarse contra el estado actual.
 4. Tras importar, ejecuta en SQL Editor para sincronizar los contadores de IDs:
 
 ```sql
@@ -89,7 +89,7 @@ Sin credenciales Supabase, el desarrollo local usa `data/scouting.db`.
 
 La sección **Auditoría y estadísticas** muestra el estado de verificación de cada jugador y las líneas estadísticas por temporada/competición. Una ficha solo puede marcarse como `verified` si incluye fecha de nacimiento, equipo, posición, pie dominante y una fuente HTTP(S) para cada dimensión. La edad se recalcula contra la fecha de corte y se rechazan discrepancias. No se deben cargar notas de rendimiento como si fueran estadísticas oficiales.
 
-Para ampliar el esquema de Supabase, ejecuta en SQL Editor, en este orden, los scripts de `supabase/updates/` indicados en el informe de auditoría. Los scripts de corrección y seed son idempotentes, pero deben revisarse antes de ejecutarlos sobre datos de producción.
+Para un proyecto nuevo, utiliza `supabase/schema.sql` como bootstrap completo. Para proyectos ya existentes, utiliza las migraciones versionadas de `supabase/migrations/` en orden cronológico. Los scripts de `supabase/updates/` son operaciones de datos específicas; no los ejecutes en bloque ni sobre producción sin revisar previamente sus condiciones y efectos.
 
 ## Tests
 

@@ -5,7 +5,11 @@
 BEGIN;
 
 UPDATE public.players
-SET team = CASE name
+SET age = CASE name
+    WHEN 'Souffian El Karouani' THEN 26
+    ELSE age
+END,
+team = CASE name
     WHEN 'Maarten Vandevoordt' THEN 'RB Leipzig'
     WHEN 'Sander Tangvik' THEN 'Hamburger SV'
     WHEN 'Ousmane Diomande' THEN 'Nottingham Forest'

@@ -92,6 +92,28 @@ def init_db():
             overall REAL NOT NULL, evaluator TEXT DEFAULT '', context TEXT DEFAULT '',
             comments TEXT DEFAULT '', created_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS player_audit (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            player_id INTEGER NOT NULL UNIQUE REFERENCES players(id) ON DELETE CASCADE,
+            date_of_birth TEXT, age_at_cutoff INTEGER, cutoff_date TEXT NOT NULL DEFAULT '2026-12-15',
+            playing_team TEXT DEFAULT '', owning_club TEXT DEFAULT '', is_loan INTEGER NOT NULL DEFAULT 0,
+            loan_end_date TEXT, verified_position TEXT DEFAULT '', preferred_foot TEXT DEFAULT '',
+            identity_source_url TEXT DEFAULT '', club_source_url TEXT DEFAULT '',
+            position_source_url TEXT DEFAULT '', foot_source_url TEXT DEFAULT '',
+            verification_status TEXT NOT NULL DEFAULT 'pending', confidence TEXT NOT NULL DEFAULT 'low',
+            discrepancies TEXT NOT NULL DEFAULT '[]', notes TEXT DEFAULT '', verified_at TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS player_season_stats (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+            season TEXT NOT NULL, competition TEXT NOT NULL, team TEXT DEFAULT '',
+            appearances INTEGER, starts INTEGER, minutes INTEGER, goals INTEGER, assists INTEGER,
+            saves INTEGER, clean_sheets INTEGER, metric_set TEXT NOT NULL DEFAULT '{}',
+            provider TEXT NOT NULL, source_url TEXT NOT NULL,
+            retrieved_at TEXT DEFAULT CURRENT_TIMESTAMP, sample_scope TEXT NOT NULL DEFAULT 'league',
+            UNIQUE(player_id, season, competition, provider, sample_scope)
+        );
         """)
 
 
@@ -427,3 +449,108 @@ def import_scouting_evaluations_json(file_obj):
         "skipped": skipped,
         "batch_id": batch_id,
     }
+
+
+def upsert_player_audit(player_id, audit):
+    """Persist player identity/club/position/foot provenance and its verification state."""
+    allowed = {
+        "date_of_birth", "age_at_cutoff", "cutoff_date", "playing_team", "owning_club",
+        "is_loan", "loan_end_date", "verified_position", "preferred_foot",
+        "identity_source_url", "club_source_url", "position_source_url", "foot_source_url",
+        "verification_status", "confidence", "discrepancies", "notes", "verified_at",
+    }
+    values = {key: value for key, value in audit.items() if key in allowed}
+    values["player_id"] = int(player_id)
+    if "discrepancies" in values and not isinstance(values["discrepancies"], str):
+        values["discrepancies"] = json.dumps(values["discrepancies"], ensure_ascii=False)
+    if is_supabase_configured():
+        return (_supabase_client().table("player_audit")
+                .upsert(values, on_conflict="player_id").execute().data or [])
+    columns = list(values)
+    placeholders = ",".join("?" for _ in columns)
+    updates = ",".join(f"{key}=excluded.{key}" for key in columns if key != "player_id")
+    with get_connection() as conn:
+        conn.execute(
+            f"INSERT INTO player_audit ({','.join(columns)}) VALUES ({placeholders}) "
+            f"ON CONFLICT(player_id) DO UPDATE SET {updates}, updated_at=CURRENT_TIMESTAMP",
+            [values[key] for key in columns],
+        )
+
+
+def get_player_audit(player_id):
+    if is_supabase_configured():
+        rows = (_supabase_client().table("player_audit").select("*")
+                .eq("player_id", player_id).limit(1).execute().data or [])
+    else:
+        with get_connection() as conn:
+            rows = _dicts(conn.execute(
+                "SELECT * FROM player_audit WHERE player_id=?", (player_id,)
+            ).fetchall())
+    for row in rows:
+        if isinstance(row.get("discrepancies"), str):
+            try:
+                row["discrepancies"] = json.loads(row["discrepancies"])
+            except json.JSONDecodeError:
+                pass
+    return rows[0] if rows else None
+
+
+def upsert_player_season_stats(player_id, stats):
+    """Upsert one provider/competition/season stat line without mixing scopes."""
+    required = ("season", "competition", "provider", "source_url")
+    missing = [key for key in required if not stats.get(key)]
+    if missing:
+        raise ValueError("Faltan campos obligatorios de estadísticas: " + ", ".join(missing))
+    allowed = {
+        "season", "competition", "team", "appearances", "starts", "minutes",
+        "goals", "assists", "saves", "clean_sheets", "metric_set",
+        "provider", "source_url", "retrieved_at", "sample_scope",
+    }
+    values = {key: value for key, value in stats.items() if key in allowed}
+    values["player_id"] = int(player_id)
+    if "metric_set" in values and not isinstance(values["metric_set"], str):
+        values["metric_set"] = json.dumps(values["metric_set"], ensure_ascii=False)
+    conflict = "player_id,season,competition,provider,sample_scope"
+    if is_supabase_configured():
+        return (_supabase_client().table("player_season_stats")
+                .upsert(values, on_conflict=conflict).execute().data or [])
+    columns = list(values)
+    placeholders = ",".join("?" for _ in columns)
+    updates = ",".join(f"{key}=excluded.{key}" for key in columns
+                       if key not in {"player_id", "season", "competition", "provider", "sample_scope"})
+    with get_connection() as conn:
+        conn.execute(
+            f"INSERT INTO player_season_stats ({','.join(columns)}) VALUES ({placeholders}) "
+            f"ON CONFLICT(player_id,season,competition,provider,sample_scope) "
+            f"DO UPDATE SET {updates}",
+            [values[key] for key in columns],
+        )
+
+
+def get_player_season_stats(player_id, season=None):
+    if is_supabase_configured():
+        query = (_supabase_client().table("player_season_stats").select("*")
+                 .eq("player_id", player_id))
+        if season:
+            query = query.eq("season", season)
+        rows = query.order("season", desc=True).execute().data or []
+    else:
+        with get_connection() as conn:
+            if season:
+                raw = conn.execute(
+                    "SELECT * FROM player_season_stats WHERE player_id=? AND season=? ORDER BY season DESC, id DESC",
+                    (player_id, season),
+                ).fetchall()
+            else:
+                raw = conn.execute(
+                    "SELECT * FROM player_season_stats WHERE player_id=? ORDER BY season DESC, id DESC",
+                    (player_id,),
+                ).fetchall()
+            rows = _dicts(raw)
+    for row in rows:
+        if isinstance(row.get("metric_set"), str):
+            try:
+                row["metric_set"] = json.loads(row["metric_set"])
+            except json.JSONDecodeError:
+                pass
+    return rows

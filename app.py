@@ -13,7 +13,7 @@ from src.db import (
     add_role_evaluation, get_role_evaluations,
     get_player_audit, get_player_season_stats, list_player_audits, list_all_player_season_stats, upsert_player_audit,
     import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv,
-    export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, export_players_import_template, is_supabase_configured, get_storage_backend,
+    export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, export_player_scouting_reports_csv, export_players_import_template, is_supabase_configured, get_storage_backend,
     list_player_scouting_reports
 )
 from src.reporting import generate_missing_desk_reports
@@ -716,7 +716,8 @@ elif page == "Importar / exportar":
     st.download_button("Descargar evaluaciones por rol (CSV)", data=export_role_evaluations_csv(), file_name="football_scouting_role_evaluations.csv", mime="text/csv")
     st.download_button("Descargar auditorías de jugadores (CSV)", data=export_player_audits_csv(), file_name="football_scouting_player_audits.csv", mime="text/csv")
     st.download_button("Descargar estadísticas por temporada (CSV)", data=export_player_season_stats_csv(), file_name="football_scouting_season_stats.csv", mime="text/csv")
-    st.caption(f"Almacenamiento activo: {get_storage_backend()}. Para una copia completa, descarga los seis CSV antes de migrar.")
+    st.download_button("Descargar informes de scouting (CSV)", data=export_player_scouting_reports_csv(), file_name="football_scouting_reports.csv", mime="text/csv")
+    st.caption(f"Almacenamiento activo: {get_storage_backend()}. Para una copia completa, descarga todos los CSV antes de migrar.")
 
     st.divider()
     st.markdown("#### Importar auditoría y estadísticas con fuentes")

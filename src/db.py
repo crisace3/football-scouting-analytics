@@ -944,6 +944,24 @@ def upsert_player_scouting_report(player_id, report):
         )
 
 
+def upsert_player_scouting_reports_bulk(reports):
+    """Bulk-upsert reports by player id to keep startup time bounded."""
+    rows = []
+    for report in reports:
+        row = dict(report)
+        row["player_id"] = int(row["player_id"])
+        rows.append(row)
+    if not rows:
+        return []
+    if is_supabase_configured():
+        return (_supabase_client().table("player_scouting_reports")
+                .upsert(rows, on_conflict="player_id").execute().data or [])
+    for row in rows:
+        player_id = row.pop("player_id")
+        upsert_player_scouting_report(player_id, row)
+    return rows
+
+
 def list_player_scouting_reports():
     if is_supabase_configured():
         rows = (_supabase_client().table("player_scouting_reports").select("*")

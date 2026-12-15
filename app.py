@@ -11,7 +11,7 @@ from src.db import (
     list_matches, add_match, add_evaluation, get_evaluations,
     add_role_evaluation, get_role_evaluations,
     get_player_audit, get_player_season_stats, list_player_audits, list_all_player_season_stats,
-    import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv, is_supabase_configured, get_storage_backend
+    import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv,\n    export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, is_supabase_configured, get_storage_backend
 )
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 
@@ -398,7 +398,10 @@ elif page == "Importar / exportar":
         st.download_button("Descargar evaluaciones (CSV)", data=export_evaluations_csv(), file_name="football_scouting_evaluations.csv", mime="text/csv")
     if list_matches():
         st.download_button("Descargar partidos y observaciones (CSV)", data=export_matches_csv(), file_name="football_scouting_matches.csv", mime="text/csv")
-    st.caption(f"Almacenamiento activo: {get_storage_backend()}. Para una copia completa, descarga los tres CSV antes de migrar.")
+    st.download_button("Descargar evaluaciones por rol (CSV)", data=export_role_evaluations_csv(), file_name="football_scouting_role_evaluations.csv", mime="text/csv")
+    st.download_button("Descargar auditorías de jugadores (CSV)", data=export_player_audits_csv(), file_name="football_scouting_player_audits.csv", mime="text/csv")
+    st.download_button("Descargar estadísticas por temporada (CSV)", data=export_player_season_stats_csv(), file_name="football_scouting_season_stats.csv", mime="text/csv")
+    st.caption(f"Almacenamiento activo: {get_storage_backend()}. Para una copia completa, descarga los seis CSV antes de migrar.")
 
     st.divider()
     st.markdown("#### Importar auditoría y estadísticas con fuentes")

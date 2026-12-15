@@ -72,6 +72,8 @@ def init_db():
             foot TEXT DEFAULT '', competition TEXT DEFAULT '', notes TEXT DEFAULT '',
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_players_name_lower_unique
+            ON players(lower(trim(name)));
         CREATE TABLE IF NOT EXISTS evaluations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
@@ -144,7 +146,25 @@ def list_players():
         return _dicts(rows)
 
 
+def _assert_unique_player_name(name, exclude_id=None):
+    normalized = _normalized_player_name(name)
+    if not normalized:
+        raise ValueError("El nombre del jugador es obligatorio.")
+    if is_supabase_configured():
+        rows = _supabase_client().table("players").select("id,name").execute().data or []
+    else:
+        with get_connection() as conn:
+            rows = _dicts(conn.execute("SELECT id,name FROM players").fetchall())
+    for row in rows:
+        if exclude_id is not None and int(row["id"]) == int(exclude_id):
+            continue
+        if _normalized_player_name(row.get("name")) == normalized:
+            raise ValueError(f"Ya existe un jugador con el nombre «{name.strip()}».")
+
+
 def add_player(name, team="", position="Otro", age=None, foot="", competition="", notes=""):
+    name = str(name or "").strip()
+    _assert_unique_player_name(name)
     values = dict(name=name, team=team, position=position, age=age, foot=foot,
                   competition=competition, notes=notes)
     if is_supabase_configured():
@@ -161,8 +181,7 @@ def update_player(player_id, name, team, position, age, notes, foot="", competit
         name=name.strip(), team=team.strip(), position=position, age=age,
         foot=foot, competition=competition, notes=notes,
     )
-    if not values["name"]:
-        raise ValueError("El nombre del jugador es obligatorio.")
+    _assert_unique_player_name(values["name"], exclude_id=player_id)
 
     if is_supabase_configured():
         client = _supabase_client()

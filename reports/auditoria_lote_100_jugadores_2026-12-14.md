@@ -509,6 +509,9 @@ Se añadió `supabase/updates/duplicate_import_preflight_2026-12-15.sql`. Es est
 
 ### Mejoras finales de la aplicación
 
+- Filtro de ámbito de mercado para separar 51 jugadores en ligas objetivo (segundas divisiones de grandes países y primeras divisiones menores), 48 que ya compiten en las cinco grandes primeras divisiones y 1 fuera de Europa (Saudi Pro League). Los perfiles que han ascendido a ligas mayores se conservan como seguimiento, no se borran.
+
+
 - Filtros en la base de jugadores por búsqueda, posición, competición, tramo de edad y estado de evaluación.
 - Altas y ediciones manuales limitadas a edades 18–25, posiciones permitidas y etiquetas de pie normalizadas; errores de validación se muestran sin romper la interfaz.
 - Prevención de duplicados por nombre normalizado tanto en altas como en ediciones, respaldada por índice único en PostgreSQL.

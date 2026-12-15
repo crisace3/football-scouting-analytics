@@ -554,3 +554,40 @@ def get_player_season_stats(player_id, season=None):
             except json.JSONDecodeError:
                 pass
     return rows
+
+
+def import_player_audit_stats_json(file_obj):
+    """Import source-linked audit records and season stat lines by player name."""
+    raw = file_obj.read()
+    if isinstance(raw, bytes):
+        raw = raw.decode("utf-8-sig")
+    payload = json.loads(raw)
+    batch_id = str(payload.get("batch_id", "")).strip()
+    records = payload.get("players", [])
+    if not batch_id or not records:
+        raise ValueError("El JSON debe incluir batch_id y una lista players no vacía.")
+    players_by_name = {
+        _normalized_player_name(player["name"]): player
+        for player in list_players()
+    }
+    audit_count = 0
+    stats_count = 0
+    skipped = []
+    for record in records:
+        name = str(record.get("player_name", "")).strip()
+        player = players_by_name.get(_normalized_player_name(name))
+        if not player:
+            skipped.append(f"{name or 'Sin nombre'}: jugador no encontrado")
+            continue
+        audit = record.get("audit") or {}
+        if audit:
+            upsert_player_audit(player["id"], audit)
+            audit_count += 1
+        for stat in record.get("stats") or []:
+            try:
+                upsert_player_season_stats(player["id"], stat)
+                stats_count += 1
+            except (ValueError, TypeError) as exc:
+                skipped.append(f"{name}: estadística omitida ({exc})")
+    return {"batch_id": batch_id, "audit_records": audit_count,
+            "stat_lines": stats_count, "skipped": skipped}

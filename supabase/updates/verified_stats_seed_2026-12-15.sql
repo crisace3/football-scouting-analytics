@@ -117,3 +117,21 @@ from public.player_season_stats s
 join public.players p on p.id=s.player_id
 where p.name in ('Brian Brobbey','Assan Ouédraogo')
 order by p.name, s.competition;
+
+
+-- Verified replacement candidate for the ineligible left-back profile.
+insert into public.player_season_stats
+(player_id, season, competition, team, appearances, starts, minutes, goals, assists,
+ metric_set, provider, source_url, retrieved_at, sample_scope)
+select p.id, '2026/27', 'EFL Championship', 'Millwall',
+       19, null, 1546, 0, 1,
+       '{"preferred_position":"Left-back","preferred_foot":"Left","dob":"2004-06-15"}'::jsonb,
+       'Opta Analyst',
+       'https://theanalyst.com/players/5708/zak-sturge',
+       '2026-12-15T00:00:00Z', 'league'
+from public.players p where p.name = 'Zak Sturge'
+on conflict (player_id, season, competition, provider, sample_scope)
+do update set team=excluded.team, appearances=excluded.appearances,
+ minutes=excluded.minutes, goals=excluded.goals, assists=excluded.assists,
+ metric_set=excluded.metric_set, source_url=excluded.source_url,
+ retrieved_at=excluded.retrieved_at;

@@ -15,6 +15,33 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 
 
+
+### Actualización de transferencias — nueve perfiles
+
+Se corrigieron nueve equipos/competiciones que habían quedado obsoletos:
+- Mika Godts: Ajax → Paris Saint-Germain (Ligue 1). PSG confirma DOB 07-06-2005, edad 21, extremo y pie derecho. UEFA: 3 PJ, 256 min, 1 gol, 2 asistencias en Conference League.
+- Kenneth Taylor: Ajax → SS Lazio (Serie A). Opta confirma DOB 16-05-2002, edad 24, pie izquierdo y 12 PJ/967 min/2 goles/2 asistencias.
+- Malik Tillman: PSV → Bayer 04 Leverkusen (Bundesliga). Bayer confirma DOB 28-05-2002 y edad 24. Hay discrepancia de partidos (Bundesliga.com 12; Opta 11), por lo que no se importó estadística.
+- David Møller Wolfe: AZ → Hamburger SV, cedido (Bundesliga). Premier League confirma la cesión y Opta confirma DOB 23-04-2002 y edad 24. Club propietario pendiente.
+- Ruben van Bommel: AZ → PSV (Eredivisie). PSV confirma DOB 03-08-2004, edad 22 y rol de extremo izquierdo. Se corrigieron sus datos estadísticos a 10 PJ, 668 min, 2 goles y 3 asistencias según la ficha oficial PSV; se descartó una cifra agregada no equivalente.
+- Paul Wanner: SV Elversberg → PSV (Eredivisie), según plantilla oficial.
+- Oscar Gloukh: RB Salzburg → Ajax (Eredivisie), según plantilla oficial.
+- Matteo Dams: PSV → Club Brugge (Jupiler Pro League), según plantilla oficial.
+- Amar Dedić: RB Salzburg → Newcastle United (Premier League), según anuncio oficial del club.
+
+Fuentes:
+- PSG: https://www.psg.fr/en/content/mika-godts-joins-paris-saint-germain-psg-club-news-2026-2027
+- UEFA: https://www.uefa.com/uefaconferenceleague/clubs/players/250154132--mika-godts/
+- Opta (Taylor): https://theanalyst.com/players/7044/kenneth-taylor
+- Bayer 04 (Tillman): https://www.bayer04.de/en-us/player/werkself/bayer-04-leverkusen/malik-tillman
+- Premier League (Wolfe): https://www.premierleague.com/en/news/4705530/wolfe-heads-to-the-bundesliga
+- Opta (Wolfe): https://theanalyst.com/players/6617/david-moller-wolfe
+- PSV (Ruben van Bommel): https://www.psv.nl/en/teams/speler/ruben-van-bommel-5?season=2026-2027
+- Eredivisie (PSV): https://eredivisie.nl/competitie/clubs/psv/
+- Eredivisie (Ajax): https://eredivisie.nl/competitie/clubs/ajax/
+- Pro League (Club Brugge): https://www.proleague.be/teams/club-brugge-4/squad
+- Newcastle United: https://www.newcastleunited.com/en/news/newcastle-united-complete-amar-dedic-signing
+
 ### Contraste adicional — Serie B y clubes belgas
 
 - Bjorn Meijer: se corrige Club Brugge → Sampdoria y Jupiler Pro League → Serie B. Sampdoria confirma DOB 18-03-2003; Pro League confirma pie izquierdo. Las estadísticas 2026/27 presentan diferencias entre proveedores y quedan sin importar.
@@ -101,8 +128,8 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 40 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 60 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
-- `player_season_stats`: 18 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 49 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 51 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_season_stats`: 21 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.

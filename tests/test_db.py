@@ -107,3 +107,44 @@ def test_bulk_scouting_import_rejects_mismatched_position(tmp_path, monkeypatch)
     result = db.import_scouting_evaluations_json(io.BytesIO(json.dumps(payload).encode()))
     assert result["individual_added"] == 0
     assert result["skipped"]
+
+
+def test_csv_import_rejects_extra_index_column(tmp_path, monkeypatch):
+    import pytest
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    header = "index,name,team,position,age,foot,competition,notes\\n"
+    rows = "".join(
+        f'{i},Player {i},Club,DFC,20,Derecha,Liga,\\n'
+        for i in range(100)
+    )
+    with pytest.raises(ValueError, match="exactamente"):
+        db.import_players_csv(io.BytesIO((header + rows).encode("utf-8")))
+
+
+def test_audit_and_stats_upsert_round_trip(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    db.add_player("Audit Test", "Club", "MC", 21)
+    player = db.list_players()[0]
+    db.upsert_player_audit(player["id"], {
+        "verification_status": "partial",
+        "confidence": "medium",
+        "preferred_foot": "Derecha",
+        "discrepancies": ["Fecha de nacimiento pendiente"],
+    })
+    audit = db.get_player_audit(player["id"])
+    assert audit["verification_status"] == "partial"
+    assert audit["discrepancies"] == ["Fecha de nacimiento pendiente"]
+
+    db.upsert_player_season_stats(player["id"], {
+        "season": "2026/27", "competition": "Liga",
+        "provider": "Proveedor", "source_url": "https://example.com/player",
+        "appearances": 10, "starts": 8, "minutes": 720,
+        "metric_set": {"xg": 2.4},
+    })
+    stats = db.get_player_season_stats(player["id"])
+    assert len(stats) == 1
+    assert stats[0]["metric_set"]["xg"] == 2.4

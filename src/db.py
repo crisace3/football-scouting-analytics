@@ -289,8 +289,10 @@ def import_players_csv(file_obj):
     rows = list(reader)
     if any(None in row for row in rows):
         raise ValueError("Hay filas con columnas adicionales o separadores incorrectos.")
-    if len(rows) != 100:
-        raise ValueError(f"Se esperaban exactamente 100 jugadores; el archivo contiene {len(rows)}.")
+    if not rows:
+        raise ValueError("El CSV no contiene jugadores.")
+    if len(rows) > 500:
+        raise ValueError(f"El límite por importación es 500 jugadores; el archivo contiene {len(rows)}.")
 
     allowed_positions = {"POR", "DFC", "LD", "LI", "MCD", "MC", "MP", "ED", "EI", "DC"}
     seen_names = set()
@@ -331,6 +333,18 @@ def import_players_csv(file_obj):
         existing_names.add(normalized)
         added += 1
     return {"added": added, "skipped": len(skipped_names), "skipped_names": skipped_names}
+
+
+
+def export_players_import_template():
+    """Export a CSV compatible with the player importer (no database IDs)."""
+    fields = ["name", "team", "position", "age", "foot", "competition", "notes"]
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=fields)
+    writer.writeheader()
+    for player in list_players():
+        writer.writerow({key: player.get(key, "") for key in fields})
+    return output.getvalue().encode("utf-8-sig")
 
 
 def export_players_csv():

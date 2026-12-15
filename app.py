@@ -20,7 +20,7 @@ from src.reporting import generate_missing_desk_reports
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 from src.auth import verify_app_password
 
-st.set_page_config(page_title="Football Scouting Analytics", page_icon="⚽", layout="wide")
+st.set_page_config(page_title="Scouting Intelligence | Recruitment & Performance", page_icon="⚽", layout="wide")
 
 def _app_password():
     configured = os.getenv("SCOUTING_APP_PASSWORD", "")
@@ -41,7 +41,8 @@ if not expected_password:
     st.stop()
 
 if not st.session_state.get("scouting_authenticated", False):
-    st.title("⚽ Football Scouting Analytics")
+    st.title("SCOUTING INTELLIGENCE")
+    st.caption("RECRUITMENT · PERFORMANCE · ANALYSIS")
     with st.form("scouting_login"):
         candidate = st.text_input("Contraseña de acceso", type="password")
         login = st.form_submit_button("Acceder", type="primary")

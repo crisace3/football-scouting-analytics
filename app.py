@@ -109,9 +109,12 @@ a { color:#7dd3fc!important; }
 """, unsafe_allow_html=True)
 
 init_db()
-report_generation = generate_missing_desk_reports()
 players = list_players()
 reports = list_player_scouting_reports()
+report_generation = {"created": 0}
+if len(reports) < len(players) or any(r.get("report_version") != "desk-scout-v12" for r in reports):
+    report_generation = generate_missing_desk_reports()
+    reports = list_player_scouting_reports()
 reports_by_id = {r["player_id"]: r for r in reports}
 page = st.sidebar.radio(
     "DEPARTAMENTOS",

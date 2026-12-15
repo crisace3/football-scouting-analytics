@@ -55,3 +55,18 @@ def test_no_metric_means_no_fabricated_rating():
     }]
     metric, _ = _metric_value(player, rows)
     assert metric is None
+
+
+
+def test_low_minute_player_keeps_a_partial_metric_for_shrinkage():
+    player = {"position": "ED"}
+    rows = [{
+        "sample_scope": "league",
+        "minutes": 90,
+        "appearances": 2,
+        "goals": 0,
+        "assists": 1,
+        "metric_set": {},
+    }]
+    metric, _ = _metric_value(player, rows)
+    assert metric == 1.0

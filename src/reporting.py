@@ -211,8 +211,7 @@ def generate_missing_desk_reports():
             url = row.get("source_url")
             if url and url not in sources:
                 sources.append(url)
-        if not sources:
-            sources = ["https://www.fifatrainingcentre.com/en/environment/guide/high-performance/find/talent-identification-guide-module-3.php"]
+        # Empty source lists are preferable to substituting a generic methodology link.
 
         stat_summary = {}
         if stat:
@@ -265,10 +264,11 @@ def generate_missing_desk_reports():
             "potential_score": None,
             "role_fit_score": None,
             "confidence": confidence,
-            "evidence_coverage": min(100, (25 if audit.get("identity_source_url") else 0)
-                                     + (25 if audit.get("club_source_url") else 0)
-                                     + (25 if audit.get("position_source_url") else 0)
-                                     + (25 if stat else 0)),
+            "evidence_coverage": min(100, (20 if audit.get("identity_source_url") else 0)
+                                     + (20 if audit.get("club_source_url") else 0)
+                                     + (15 if audit.get("position_source_url") else 0)
+                                     + (15 if audit.get("foot_source_url") else 0)
+                                     + (30 if stat else 0)),
             "recommendation": recommendation,
             "strengths": strengths,
             "development_priorities": priorities,

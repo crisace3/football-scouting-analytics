@@ -10,7 +10,7 @@ Plataforma web para organizar scouting individual, evaluaciones, comparativas y 
 - Valoración global e historial por jugador.
 - Comparación visual de hasta cinco futbolistas.
 - Registro de partidos y observaciones tácticas.
-- Importación CSV flexible (1–500 registros por lote, esquema exacto, validación de edad/posición, control de duplicados e idempotencia).
+- Importación CSV flexible (1–500 registros por lote, esquema exacto, validación de edad/posición, control de duplicados e idempotencia). Alta y edición manual protegidas contra duplicados por nombre normalizado, con índice único en base de datos.
 - Exportación diferenciada: copia completa de la base y plantilla CSV compatible para editar y volver a importar.
 - Registro de auditoría por jugador con fecha de corte, fuentes, nivel de confianza y discrepancias.
 - Estadísticas por temporada y competición, con proveedor, URL y ámbito de muestra.

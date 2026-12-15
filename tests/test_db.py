@@ -148,3 +148,42 @@ def test_audit_and_stats_upsert_round_trip(tmp_path, monkeypatch):
     stats = db.get_player_season_stats(player["id"])
     assert len(stats) == 1
     assert stats[0]["metric_set"]["xg"] == 2.4
+
+
+def test_verified_audit_requires_sources_and_consistent_age(tmp_path, monkeypatch):
+    import pytest
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    db.add_player("Verified Test", "Club", "MC", 21)
+    player = db.list_players()[0]
+    with pytest.raises(ValueError, match="no se puede marcar"):
+        db.upsert_player_audit(player["id"], {
+            "verification_status": "verified",
+            "confidence": "high",
+        })
+    with pytest.raises(ValueError, match="Edad incoherente"):
+        db.upsert_player_audit(player["id"], {
+            "date_of_birth": "2005-12-20",
+            "age_at_cutoff": 21,
+            "cutoff_date": "2026-12-15",
+            "verification_status": "partial",
+        })
+
+
+def test_player_csv_import_adds_once_with_exact_schema(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    header = "name,team,position,age,foot,competition,notes\\n"
+    rows = "".join(
+        f'Player {i},Club,DFC,20,Derecha,Liga,\\n'
+        for i in range(100)
+    )
+    raw = (header + rows).encode("utf-8")
+    first = db.import_players_csv(io.BytesIO(raw))
+    second = db.import_players_csv(io.BytesIO(raw))
+    assert first["added"] == 100
+    assert second["added"] == 0
+    assert second["skipped"] == 100
+    assert len(db.list_players()) == 100

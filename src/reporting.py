@@ -114,7 +114,7 @@ def _metric_value(player, rows):
     return 90.0 * (goals + assists) / minutes, row
 
 
-def generate_missing_desk_reports():
+def generate_missing_desk_reports(force=False):
     """Create one source-traceable desk report for each current player; preserve existing reports."""
     players = list_players()
     existing = {r["player_id"]: r.get("report_version") for r in list_player_scouting_reports()}
@@ -145,7 +145,7 @@ def generate_missing_desk_reports():
     pending_reports = []
     for player in players:
         player_id = player["id"]
-        if existing.get(player_id) == "desk-scout-v11":
+        if not force and existing.get(player_id) == "desk-scout-v11":
             continue
         audit = audits.get(player_id, {})
         stat = selected_rows.get(player_id)

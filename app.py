@@ -336,38 +336,35 @@ elif page == "Matriz por posición":
 
     st.subheader("Matriz de scouting por posición y rol")
     st.caption(
-        "Biblioteca de criterios para orientar la observación. Los pesos indican la importancia "
-        "relativa de cada indicador dentro del rol, no una nota automática del futbolista."
+        "Selecciona un jugador para cargar su rol de trabajo recomendado. Los pesos muestran la importancia "
+        "relativa de cada indicador; las notas solo deben asignarse tras observar vídeo o partidos."
     )
-    left, right = st.columns(2)
-    position = left.selectbox("Posición", list(POSITIONS), format_func=lambda p: POSITIONS[p]["label"])
-    role_names = get_roles(position)
-    role = right.selectbox("Rol específico", role_names)
-    profile = get_role_profile(position, role)
-
-    st.markdown(f"### {profile['name']}")
-    st.write(profile["description"])
-    matrix = pd.DataFrame(profile["criteria"])
-    matrix["Peso"] = matrix["weight"].map(lambda value: f"{value}%")
-    matrix = matrix.rename(columns={"criterion": "Indicador", "description": "Qué observar"})
-    st.dataframe(matrix[["Indicador", "Qué observar", "Peso"]], use_container_width=True, hide_index=True)
-    st.divider()
-    st.subheader("Evaluar jugador con esta matriz")
     if not players:
         st.info("Primero registra un jugador en la sección Jugadores.")
     else:
+        left, middle, right = st.columns(3)
+        position = left.selectbox("Posición", list(POSITIONS), format_func=lambda p: POSITIONS[p]["label"])
         eligible = [p for p in players if p.get("position") == position]
         if not eligible:
             st.warning("No hay jugadores registrados con esta posición. Añade o actualiza un jugador para continuar.")
         else:
-            chosen_player = st.selectbox(
-                "Jugador a evaluar", eligible,
+            chosen_player = middle.selectbox(
+                "Jugador", eligible,
                 format_func=lambda p: f'{p["name"]} · {p.get("team") or "Sin equipo"}'
             )
             desk = reports_by_id.get(chosen_player["id"])
+            role_names = get_roles(position)
+            recommended_role = desk.get("role") if desk and desk.get("role") in role_names else role_names[0]
+            role = right.selectbox("Rol específico", role_names, index=role_names.index(recommended_role))
+            profile = get_role_profile(position, role)
+
             if desk:
                 desk_score = f'{desk["current_level_score"]:.2f}/10' if desk.get("current_level_score") is not None else "N/D"
-                st.info(f"Rol de trabajo del dossier: {desk.get('role')} · Índice estadístico: {desk_score} · Confianza: {CONFIDENCE_LABELS.get(desk.get('confidence','low'), 'Baja')}. La matriz siguiente es una guía de observación; los indicadores no puntuados requieren vídeo.")
+                st.info(
+                    f'Rol de trabajo recomendado: {desk.get("role")} · Índice estadístico parcial: {desk_score} · '
+                    f'Confianza: {CONFIDENCE_LABELS.get(desk.get("confidence","low"), "Baja")}. '
+                    "El índice no sustituye la valoración observacional."
+                )
                 snap = desk.get("stats_snapshot") or {}
                 if snap:
                     stat_line = f'{snap.get("appearances") or 0} PJ · {snap.get("minutes") or 0} min · {snap.get("goals") or 0} G · {snap.get("assists") or 0} A'
@@ -379,7 +376,16 @@ elif page == "Matriz por posición":
                         st.markdown(f"- [{url}]({url})")
                     for limitation in desk.get("data_limitations", []):
                         st.write("• " + limitation)
-            st.caption("Valora cada indicador de 1 a 10 solo a partir de acciones observadas. La nota ponderada se calcula con los pesos del rol.")
+
+            st.markdown(f"### {profile['name']}")
+            st.write(profile["description"])
+            matrix = pd.DataFrame(profile["criteria"])
+            matrix["Peso"] = matrix["weight"].map(lambda value: f"{value}%")
+            matrix = matrix.rename(columns={"criterion": "Indicador", "description": "Qué observar"})
+            st.dataframe(matrix[["Indicador", "Qué observar", "Peso"]], use_container_width=True, hide_index=True)
+            st.divider()
+            st.subheader("Evaluación observacional del jugador")
+            st.caption("Puntúa cada indicador de 1 a 10 a partir de acciones observadas. No utilices el índice estadístico como nota técnica.")
             with st.form("role_evaluation_form"):
                 role_scores = {}
                 for idx, criterion in enumerate(profile["criteria"]):

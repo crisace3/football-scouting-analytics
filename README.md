@@ -31,7 +31,14 @@ key = "TU_CLAVE_DE_SERVIDOR"
 
 Usa la clave de servidor (service role/secret key) solo en los secretos privados de Streamlit. Nunca la guardes en el repositorio, en archivos compartidos ni en el navegador. No uses la clave pública/anon para esta configuración de servidor sin diseñar antes políticas RLS específicas.
 
-4. Guarda los secretos y reinicia/redeploy la aplicación. La app seleccionará Supabase automáticamente cuando encuentre ambas variables. Si no existen, seguirá usando SQLite local y mostrará un aviso.
+4. Añade también una contraseña privada de acceso a la app. Es obligatoria porque la aplicación utiliza una clave de servidor para operar con Supabase y no debe quedar abierta al público:
+
+[app]
+password = "UNA_CONTRASEÑA_LARGA_Y_UNICA"
+
+No reutilices la clave de Supabase como contraseña ni guardes ninguna de las dos en GitHub. La app bloquea el acceso si falta esta contraseña y ofrece cierre de sesión.
+
+5. Guarda los secretos y reinicia/redeploy la aplicación. La app seleccionará Supabase automáticamente cuando encuentre ambas variables. Si no existen, seguirá usando SQLite local y mostrará un aviso.
 
 También se admiten las variables de entorno `SUPABASE_URL` y `SUPABASE_KEY`.
 

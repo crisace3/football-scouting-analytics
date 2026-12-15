@@ -48,6 +48,9 @@ La configuración de Supabase no migra automáticamente los datos que ya están 
 select setval(pg_get_serial_sequence('public.players','id'), coalesce(max(id), 1), max(id) is not null) from public.players;
 select setval(pg_get_serial_sequence('public.evaluations','id'), coalesce(max(id), 1), max(id) is not null) from public.evaluations;
 select setval(pg_get_serial_sequence('public.matches','id'), coalesce(max(id), 1), max(id) is not null) from public.matches;
+select setval(pg_get_serial_sequence('public.role_evaluations','id'), coalesce(max(id), 1), max(id) is not null) from public.role_evaluations;
+select setval(pg_get_serial_sequence('public.player_audit','id'), coalesce(max(id), 1), max(id) is not null) from public.player_audit;
+select setval(pg_get_serial_sequence('public.player_season_stats','id'), coalesce(max(id), 1), max(id) is not null) from public.player_season_stats;
 ```
 
 5. Añade los secretos de Supabase en Streamlit Cloud y reinicia la app.

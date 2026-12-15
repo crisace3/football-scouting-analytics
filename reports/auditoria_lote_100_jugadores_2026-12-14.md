@@ -219,3 +219,8 @@ Fuentes:
 - [Opta Analyst — Zak Sturge: DOB, edad, pie y estadísticas 2026/27](https://theanalyst.com/players/5708/zak-sturge)
 - [Transfermarkt — Zak Sturge, perfil y fecha de nacimiento](https://www.transfermarkt.com/zak-sturge/profil/spieler/801472)
 
+
+
+## Control previo de duplicados antes de cualquier limpieza
+
+Se añadió `supabase/updates/duplicate_import_preflight_2026-12-15.sql`. Es estrictamente de solo lectura y muestra el total de jugadores, duplicados por nombre, registros desde ID 101 y el rango de IDs. Debe ejecutarse antes de eliminar registros. No se ha preparado ni ejecutado un DELETE automático porque primero hay que comprobar en la base real qué registros están duplicados y qué evaluaciones/historial cuelgan de ellos.

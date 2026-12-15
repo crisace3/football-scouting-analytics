@@ -14,6 +14,8 @@ Plataforma web para organizar scouting individual, evaluaciones, comparativas y 
 - Exportación diferenciada: copia completa de la base y plantilla CSV compatible para editar y volver a importar.
 - Registro de auditoría por jugador con fecha de corte, fuentes, nivel de confianza y discrepancias.
 - Estadísticas por temporada y competición, con proveedor, URL y ámbito de muestra.
+- Dossiers de scouting para la plantilla completa, con rol propuesto, fortalezas, prioridades de vídeo, fuentes y nivel de evidencia.
+- Índice estadístico parcial por posición, separado de las valoraciones técnicas observacionales.
 - Panel de calidad de datos para separar perfiles verificados, parciales, en conflicto y pendientes.
 - Persistencia con Supabase PostgreSQL cuando se configura; SQLite local como alternativa de desarrollo.
 - Pruebas automáticas con pytest y GitHub Actions.
@@ -65,6 +67,14 @@ select setval(pg_get_serial_sequence('public.player_season_stats','id'), coalesc
 6. Comprueba que jugadores, evaluaciones individuales y por rol, auditorías, estadísticas y partidos aparecen correctamente y crea un registro de prueba.
 
 No borres la instancia anterior ni los CSV hasta verificar la migración.
+
+## Estado actual de la plantilla (15-12-2026)
+
+- 100 jugadores, 100 dossiers de scouting y 162 líneas estadísticas con proveedor y fuente.
+- 93 jugadores disponen de índice estadístico parcial; 7 no tienen minutos de liga de primer equipo suficientes para calcularlo.
+- 16 dossiers están marcados como `insufficient_evidence` por muestra muy pequeña o ausencia de minutos comparables.
+- La auditoría mantiene 100 fichas en estado `partial`; ninguna se presenta como completamente verificada.
+- Las notas técnicas de vídeo, los atributos físicos/mentales y las evaluaciones de matriz por jugador siguen pendientes de observación real. No se generan puntuaciones ficticias.
 
 ## Desarrollo local
 

@@ -10,7 +10,10 @@ Plataforma web para organizar scouting individual, evaluaciones, comparativas y 
 - Valoración global e historial por jugador.
 - Comparación visual de hasta cinco futbolistas.
 - Registro de partidos y observaciones tácticas.
-- Importación y exportación CSV.
+- Importación CSV estricta (100 registros, esquema exacto, control de duplicados e idempotencia).
+- Registro de auditoría por jugador con fecha de corte, fuentes, nivel de confianza y discrepancias.
+- Estadísticas por temporada y competición, con proveedor, URL y ámbito de muestra.
+- Panel de calidad de datos para separar perfiles verificados, parciales, en conflicto y pendientes.
 - Persistencia con Supabase PostgreSQL cuando se configura; SQLite local como alternativa de desarrollo.
 - Pruebas automáticas con pytest y GitHub Actions.
 
@@ -70,9 +73,16 @@ streamlit run app.py
 
 Sin credenciales Supabase, el desarrollo local usa `data/scouting.db`.
 
+## Auditoría y estadísticas
+
+La sección **Auditoría y estadísticas** muestra el estado de verificación de cada jugador y las líneas estadísticas por temporada/competición. Una ficha solo puede marcarse como `verified` si incluye fecha de nacimiento, equipo, posición, pie dominante y una fuente HTTP(S) para cada dimensión. La edad se recalcula contra la fecha de corte y se rechazan discrepancias. No se deben cargar notas de rendimiento como si fueran estadísticas oficiales.
+
+Para ampliar el esquema de Supabase, ejecuta en SQL Editor, en este orden, los scripts de `supabase/updates/` indicados en el informe de auditoría. Los scripts de corrección y seed son idempotentes, pero deben revisarse antes de ejecutarlos sobre datos de producción.
+
 ## Tests
 
 ```bash
+python -m compileall -q app.py src tests
 pytest -q
 ```
 

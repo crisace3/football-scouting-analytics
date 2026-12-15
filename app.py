@@ -358,8 +358,17 @@ elif page == "Matriz por posición":
             if desk:
                 desk_score = f'{desk["current_level_score"]:.2f}/10' if desk.get("current_level_score") is not None else "N/D"
                 st.info(f"Rol de trabajo del dossier: {desk.get('role')} · Índice estadístico: {desk_score} · Confianza: {desk.get('confidence')}. La matriz siguiente es una guía de observación; los indicadores no puntuados requieren vídeo.")
+                snap = desk.get("stats_snapshot") or {}
+                if snap:
+                    stat_line = f'{snap.get("appearances") or 0} PJ · {snap.get("minutes") or 0} min · {snap.get("goals") or 0} G · {snap.get("assists") or 0} A'
+                    st.caption(f'Muestra de referencia: {snap.get("competition", "competición no especificada")} · {stat_line} · {snap.get("provider", "fuente pendiente")}.')
                 for item in desk.get("development_priorities", []):
                     st.caption(item)
+                with st.expander("Fuentes y límites de la valoración"):
+                    for url in desk.get("source_urls", []):
+                        st.markdown(f"- [{url}]({url})")
+                    for limitation in desk.get("data_limitations", []):
+                        st.write("• " + limitation)
             st.caption("Valora cada indicador de 1 a 10 solo a partir de acciones observadas. La nota ponderada se calcula con los pesos del rol.")
             with st.form("role_evaluation_form"):
                 role_scores = {}

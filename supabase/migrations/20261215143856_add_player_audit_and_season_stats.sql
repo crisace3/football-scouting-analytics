@@ -61,6 +61,8 @@ create index if not exists player_season_stats_competition_idx
 
 alter table public.player_audit enable row level security;
 alter table public.player_season_stats enable row level security;
+revoke all privileges on public.player_audit from anon, authenticated;
+revoke all privileges on public.player_season_stats from anon, authenticated;
 grant usage on schema public to service_role;
 grant select, insert, update, delete on public.player_audit to service_role;
 grant select, insert, update, delete on public.player_season_stats to service_role;

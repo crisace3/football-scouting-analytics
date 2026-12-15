@@ -108,7 +108,7 @@ def _metric_value(player, rows):
 def generate_missing_desk_reports():
     """Create one source-traceable desk report for each current player; preserve existing reports."""
     players = list_players()
-    existing = {r["player_id"] for r in list_player_scouting_reports()}
+    existing = {r["player_id"]: r.get("report_version") for r in list_player_scouting_reports()}
     audits = {r["player_id"]: r for r in list_player_audits()}
     stats = defaultdict(list)
     for row in list_all_player_season_stats():
@@ -136,7 +136,7 @@ def generate_missing_desk_reports():
     created = 0
     for player in players:
         player_id = player["id"]
-        if player_id in existing:
+        if existing.get(player_id) == "desk-scout-v2":
             continue
         audit = audits.get(player_id, {})
         stat = selected_rows.get(player_id)
@@ -272,4 +272,4 @@ def generate_missing_desk_reports():
             "criterion_scores": {item["criterion"]: None for item in profile["criteria"]},
         })
         created += 1
-    return {"created": created, "total_players": len(players), "existing_reports": len(existing)}
+    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v2")}

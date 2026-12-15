@@ -350,12 +350,13 @@ elif page == "Matriz por posición":
         else:
             chosen_player = middle.selectbox(
                 "Jugador", eligible,
-                format_func=lambda p: f'{p["name"]} · {p.get("team") or "Sin equipo"}'
+                format_func=lambda p: f'{p["name"]} · {p.get("team") or "Sin equipo"}',
+                key=f"matrix_player_{position}"
             )
             desk = reports_by_id.get(chosen_player["id"])
             role_names = get_roles(position)
             recommended_role = desk.get("role") if desk and desk.get("role") in role_names else role_names[0]
-            role = right.selectbox("Rol específico", role_names, index=role_names.index(recommended_role))
+            role = right.selectbox("Rol específico", role_names, index=role_names.index(recommended_role), key=f"matrix_role_{chosen_player['id']}")
             profile = get_role_profile(position, role)
 
             if desk:

@@ -265,8 +265,8 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 87 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 12 pending (confianza low), 1 conflict (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
-- `player_season_stats`: 65 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 100 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 0 pending, 0 conflict, 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_season_stats`: 87 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.
@@ -504,3 +504,48 @@ Se añadió `supabase/updates/duplicate_import_preflight_2026-12-15.sql`. Es est
 - Elias Jelert: club de competición actualizado a Le Havre (cedido por Galatasaray), 23 años a fecha de corte. Opta muestra 6 apariciones/432 minutos en el historial por competición, mientras la tarjeta del perfil ofrece 7/522; se conserva el historial por competición y no se añade una línea al seed hasta reconciliar el resumen.
 - [Opta Analyst — Elias Jelert](https://theanalyst.com/players/6804/elias-jelert)
 - [Opta Analyst — historial de carrera de Elias Jelert](https://theanalyst.com/players/6804/elias-jelert/career)
+
+
+## Cobertura final del lote — comprobación en Supabase (15-12-2026)
+
+La auditoría se ha completado para los 100 registros a nivel de cobertura de fuente: las 100 fichas tienen al menos una fuente de club/equipo y estado `partial`. No se marca ninguna como `verified` porque la verificación completa requiere identidad, DOB, posición específica, pie dominante y club respaldados individualmente.
+
+- 100 jugadores; IDs 1–100; 100 nombres únicos; 0 duplicados.
+- 10 jugadores por cada posición (POR, DFC, LD, LI, MCD, MC, MP, ED, EI, DC).
+- 100/100 fichas con fuente de club/equipo.
+- 67/100 con DOB y edad a fecha de corte respaldadas.
+- 49/100 con pie dominante y fuente.
+- 10/100 con posición específica respaldada por fuente.
+- 87 líneas estadísticas 2026/27 con proveedor y URL.
+- 0 evaluaciones individuales, 0 evaluaciones por rol y 0 partidos. No se fabrican valoraciones técnicas sin observación/partido.
+- 100 edades operativas entre 18 y 25; las edades de auditoría con DOB son coherentes con el corte 15-12-2026.
+- Pie dominante normalizado en la base a `Derecha`, `Izquierda`, `Ambas`; 0 discrepancias entre `players.foot` y `player_audit.preferred_foot` cuando este último tiene fuente.
+- 0 líneas estadísticas sin proveedor/URL, 0 minutos negativos y 0 casos de titularidades superiores a apariciones.
+
+### Últimas correcciones de club e identidad
+
+- Ben Doak: Bournemouth; DOB 11-11-2005, edad 21, pie derecho. No se importan estadísticas por diferencias de alcance entre fuentes.
+- Ruud Nijstad: FC Twente; DOB 17-01-2008, edad 18, pie izquierdo; Eredivisie 13 PJ/1.125 min/1 gol y Conference League 4 PJ/360 min/1 gol.
+- Georgiy Sudakov: Shakhtar → Benfica; DOB 01-09-2002, edad 24, pie ambidiestro.
+- Darío Osorio: resuelto el conflicto anterior; Crystal Palace cedido por Midtjylland, DOB 24-01-2004, edad 22, pie izquierdo.
+- André Gomes: Benfica → FC Alverca; DOB 20-10-2004, edad 22, portero; Liga Portugal 5 PJ/389 min.
+- Yeremay Hernández: Deportivo, competición corregida a Primera División; DOB 10-12-2002. Se mantienen pendientes sus estadísticas por discrepancia de snapshots y se documenta la edad 23 que muestra Opta frente a 24 calculada por DOB al corte.
+- Victor Froholdt, João Simões, Nicolás Raskin, Francesco Pio Esposito, Devyne Rensch y Antoñito Cordero: DOB, edad, equipo, pie dominante y estadísticas por competición cargadas con fuente Opta.
+- Martin Baturina: Como, DOB 16-02-2003, edad 23, pie derecho; no se importan estadísticas por discrepancia de 13/702 frente a 14/748 en Serie A.
+
+Fuentes de los últimos perfiles:
+- Ben Doak: https://www.besoccer.com/player/ben-doak-902951
+- Ruud Nijstad: https://fctwente.nl/nieuws/ruud-nijstad-verlengt-contract-bij-fc-twente
+- Ruud Nijstad (UEFA): https://www.uefa.com/uefaconferenceleague/clubs/players/250197955--ruud-nijstad/
+- Georgiy Sudakov (UEFA): https://www.uefa.com/uefaeuropaleague/clubs/players/250119181--georgiy-sudakov/
+- Darío Osorio: https://www.cpfc.co.uk/teams/first-team/midfielder/dar-o-osorio/
+- André Gomes: https://www.ligaportugal.pt/backoffice/assets/FC_Alverca_Casa_Pia_AC_Jornada_11_636e643705.pdf#page=9
+- Yeremay Hernández: https://theanalyst.com/players/19209/yeremay-hernandez
+- Victor Froholdt: https://theanalyst.com/players/10862/victor-froholdt
+- João Simões: https://theanalyst.com/players/8652/joao-simoes
+- Nicolás Raskin: https://theanalyst.com/players/9543/nicolas-raskin
+- Francesco Pio Esposito: https://theanalyst.com/players/5847/francesco-pio-esposito
+- Devyne Rensch: https://theanalyst.com/players/5526/devyne-rensch
+- Antoñito Cordero: https://theanalyst.com/players/6185/antonito-cordero
+- Martin Baturina: https://theanalyst.com/players/5854/martin-baturina
+

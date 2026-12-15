@@ -523,6 +523,42 @@ def upsert_player_audit(player_id, audit):
         )
 
 
+def list_player_audits():
+    """Fetch all audit records in one round trip for dashboard views."""
+    if is_supabase_configured():
+        rows = (_supabase_client().table("player_audit").select("*")
+                .order("player_id").execute().data or [])
+    else:
+        with get_connection() as conn:
+            rows = _dicts(conn.execute("SELECT * FROM player_audit ORDER BY player_id").fetchall())
+    for row in rows:
+        if isinstance(row.get("discrepancies"), str):
+            try:
+                row["discrepancies"] = json.loads(row["discrepancies"])
+            except json.JSONDecodeError:
+                pass
+    return rows
+
+
+def list_all_player_season_stats():
+    """Fetch all season-stat rows in one round trip for dashboard views."""
+    if is_supabase_configured():
+        rows = (_supabase_client().table("player_season_stats").select("*")
+                .order("player_id").order("season", desc=True).execute().data or [])
+    else:
+        with get_connection() as conn:
+            rows = _dicts(conn.execute(
+                "SELECT * FROM player_season_stats ORDER BY player_id, season DESC, id DESC"
+            ).fetchall())
+    for row in rows:
+        if isinstance(row.get("metric_set"), str):
+            try:
+                row["metric_set"] = json.loads(row["metric_set"])
+            except json.JSONDecodeError:
+                pass
+    return rows
+
+
 def get_player_audit(player_id):
     if is_supabase_configured():
         rows = (_supabase_client().table("player_audit").select("*")

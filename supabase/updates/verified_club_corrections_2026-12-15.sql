@@ -1,6 +1,6 @@
 -- Correcciones de club contrastadas en fuentes públicas (corte 15-12-2026).
 -- Ejecutar en Supabase SQL Editor después de revisar los nombres en public.players.
--- Este script actualiza únicamente team; no modifica edades, posiciones ni evaluaciones.
+-- Actualiza team y, cuando procede, age a fecha de corte 15-12-2026. No modifica posiciones ni evaluaciones.
 
 BEGIN;
 
@@ -56,13 +56,16 @@ WHERE name IN (
 );
 
 -- Comprueba cuántos registros coinciden antes de confirmar.
-SELECT name, team FROM public.players
+SELECT name, age, team FROM public.players
 WHERE name IN (
     'Maarten Vandevoordt','Sander Tangvik','Ousmane Diomande','Zakaria El Ouahdi',
     'Jorrel Hato','Maxim De Cuyper','Souffian El Karouani','Raphael Onyedika',
     'Noah Sadiki','Konstantinos Karetsas','Ernest Poku','Orri Óskarsson',
     'Brian Brobbey','Jorthy Mokio','Bilal El Khannouss','Jobe Bellingham',
-    'Gianluca Prestianni','Oskar Pietuszewski','Francesco Pio Esposito','Yeremay Hernández'
+    'Gianluca Prestianni','Oskar Pietuszewski','Francesco Pio Esposito','Yeremay Hernández',
+    'Lucca Brughmans','Tommaso Martinelli','Devyne Rensch','Johan Bakayoko','Antonio Nusa',
+    'Christos Tzolis','Hugo Larsson','Mateus Fernandes','Shea Charles','Amario Cozier-Duberry',
+    'Antoni Milambo','Givairo Read'
 )
 ORDER BY name;
 

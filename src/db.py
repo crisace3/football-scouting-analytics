@@ -367,6 +367,37 @@ def export_matches_csv():
     return _export_rows_csv(rows, fields)
 
 
+def export_role_evaluations_csv():
+    if is_supabase_configured():
+        rows = (_supabase_client().table("role_evaluations").select("*")
+                .order("id").execute().data or [])
+    else:
+        with get_connection() as conn:
+            rows = _dicts(conn.execute("SELECT * FROM role_evaluations ORDER BY id").fetchall())
+    fields = ["id", "player_id", "position", "role", "scores", "overall",
+              "evaluator", "context", "comments", "created_at"]
+    return _export_rows_csv(rows, fields)
+
+
+def export_player_audits_csv():
+    rows = list_player_audits()
+    fields = ["id", "player_id", "date_of_birth", "age_at_cutoff", "cutoff_date",
+              "playing_team", "owning_club", "is_loan", "loan_end_date",
+              "verified_position", "preferred_foot", "identity_source_url",
+              "club_source_url", "position_source_url", "foot_source_url",
+              "verification_status", "confidence", "discrepancies", "notes",
+              "verified_at", "created_at", "updated_at"]
+    return _export_rows_csv(rows, fields)
+
+
+def export_player_season_stats_csv():
+    rows = list_all_player_season_stats()
+    fields = ["id", "player_id", "season", "competition", "team", "appearances",
+              "starts", "minutes", "goals", "assists", "saves", "clean_sheets",
+              "metric_set", "provider", "source_url", "retrieved_at", "sample_scope"]
+    return _export_rows_csv(rows, fields)
+
+
 def import_scouting_evaluations_json(file_obj):
     """Import an audited batch using only the app's existing evaluation fields and role criteria.
 

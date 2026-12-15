@@ -13,6 +13,17 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
 ### Contraste adicional — perfiles de Eredivisie y Pro League
 
+
+### Contraste adicional — PSV y Bayern
+
+- Ryan Flamingo: Eredivisie confirma DOB 31-12-2002, edad 23, PSV y condición de defensor. Se incorpora la línea de temporada: 10 partidos, 5 titularidades, 535 minutos y 1 gol.
+- Ismael Saibari: Bayern confirma el traspaso desde PSV, DOB 28-01-2001, edad 25 y pie derecho. Se actualiza a FC Bayern/Bundesliga y se importan estadísticas Opta: Bundesliga 8 PJ/362 min/2 goles/2 asistencias; Champions 3 PJ/130 min.
+
+Fuentes:
+- Eredivisie: https://eredivisie.nl/clubs/psv/spelers/ryan-flamingo/
+- Bayern: https://app.fcbayern.com/en/teams/first-team/ismael-saibari
+- Opta Analyst: https://theanalyst.com/players/7549/ismael-saibari
+
 ### Contraste adicional — Club Brugge y Brighton
 
 - Kyriani Sabbe: Pro League confirma Club Brugge, edad 21 y pie derecho. No se cargan estadísticas por discrepancia entre la ficha indexada y la página abierta (12/933/1 frente a 13/1.023/2 en PJ/minutos/asistencias); se deja la discrepancia registrada.
@@ -70,8 +81,8 @@ Este bloque sustituye cualquier interpretación anterior sobre el estado de la b
 - `public.players`: 100 filas, IDs 1–100, sin huecos en ese rango, sin nombres duplicados normalizados y sin registros con ID >=101. No se ha borrado ningún jugador.
 - Distribución actual: 10 registros por cada una de las 10 posiciones (POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC).
 - Edades almacenadas: todas dentro de 18–25; esto es una validación de rango, no una certificación de las fechas de nacimiento.
-- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 31 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 69 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
-- `player_season_stats`: 15 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
+- `player_audit`: 100 fichas. Estado actual tras contraste de plantilla oficial: 33 partial (confianza medium, con evidencia de club/competición y algunos campos adicionales), 67 pending (confianza low), 0 verified. La ausencia de DOB, posición, pie y fuentes individuales es deliberada: no se inventan.
+- `player_season_stats`: 18 líneas con proveedor y URL de fuente, separadas por competición y ámbito, para Lucca Brughmans, Konstantinos Karetsas (Bundesliga y Champions), Brian Brobbey y Assan Ouédraogo (Bundesliga y Champions). No equivalen a una auditoría estadística completa de los 100.
 - `evaluations`, `role_evaluations` y `matches`: 0 filas en la comprobación. No se han creado notas técnicas, tácticas o físicas ficticias ni partidos de relleno.
 - Se corrigieron los equipos de los perfiles de la lista de cambios únicamente cuando el nombre exacto existía en la base de datos. Ejemplos comprobados: Aaron Bouwman → Ajax; Elias Jelert → Le Havre (cedido por Galatasaray); Sivert Mannsverk → AC Sparta Praha; Assan Ouédraogo → RB Leipzig; Konstantinos Karetsas → Borussia Dortmund; Brian Brobbey → Sunderland.
 - Souffian El Karouani y Zak Sturge no aparecen en los 100 registros activos; no se ha sustituido ningún jugador ni se ha añadido uno nuevo por inferencia.

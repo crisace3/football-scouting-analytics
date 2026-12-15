@@ -266,10 +266,19 @@ def import_players_csv(file_obj):
         content = content.decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(content))
     required = ["name", "team", "position", "age", "foot", "competition", "notes"]
-    if not reader.fieldnames or any(column not in reader.fieldnames for column in required):
-        raise ValueError("El CSV debe incluir estas columnas: " + ", ".join(required))
+    headers = [str(column or "").strip() for column in (reader.fieldnames or [])]
+    if headers != required:
+        raise ValueError(
+            "El CSV debe contener exactamente estas 7 columnas y en este orden: "
+            + ", ".join(required)
+            + ". Elimina columnas auxiliares como 'index'."
+        )
+    if len(set(headers)) != len(headers):
+        raise ValueError("El CSV contiene nombres de columna duplicados.")
 
     rows = list(reader)
+    if any(None in row for row in rows):
+        raise ValueError("Hay filas con columnas adicionales o separadores incorrectos.")
     if len(rows) != 100:
         raise ValueError(f"Se esperaban exactamente 100 jugadores; el archivo contiene {len(rows)}.")
 
@@ -460,6 +469,15 @@ def upsert_player_audit(player_id, audit):
         "verification_status", "confidence", "discrepancies", "notes", "verified_at",
     }
     values = {key: value for key, value in audit.items() if key in allowed}
+    status = values.get("verification_status", "pending")
+    confidence = values.get("confidence", "low")
+    if status not in {"pending", "partial", "verified", "conflict"}:
+        raise ValueError("verification_status debe ser pending, partial, verified o conflict.")
+    if confidence not in {"low", "medium", "high"}:
+        raise ValueError("confidence debe ser low, medium o high.")
+    age = values.get("age_at_cutoff")
+    if age is not None and not 0 <= int(age) <= 60:
+        raise ValueError("age_at_cutoff no es una edad válida.")
     values["player_id"] = int(player_id)
     if "discrepancies" in values and not isinstance(values["discrepancies"], str):
         values["discrepancies"] = json.dumps(values["discrepancies"], ensure_ascii=False)
@@ -508,6 +526,11 @@ def upsert_player_season_stats(player_id, stats):
         "provider", "source_url", "retrieved_at", "sample_scope",
     }
     values = {key: value for key, value in stats.items() if key in allowed}
+    scope = values.get("sample_scope", "league")
+    if scope not in {"league", "all_competitions", "cup", "international", "unknown"}:
+        raise ValueError("sample_scope no válido.")
+    if not str(values.get("source_url", "")).startswith(("https://", "http://")):
+        raise ValueError("source_url debe ser una URL http(s) verificable.")
     values["player_id"] = int(player_id)
     if "metric_set" in values and not isinstance(values["metric_set"], str):
         values["metric_set"] = json.dumps(values["metric_set"], ensure_ascii=False)

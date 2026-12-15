@@ -291,3 +291,19 @@ def test_supabase_jsonb_upserts_keep_native_json_values(monkeypatch):
     })
     assert isinstance(captured["player_season_stats"]["metric_set"], dict)
     assert captured["player_season_stats"]["metric_set"]["xg"] == 1.25
+
+
+def test_update_player_edits_foot_and_competition(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    db.add_player("Perfil Test", "Club", "MC", 21, "Derecha", "Liga antigua", "Notas")
+    player = db.list_players()[0]
+    db.update_player(player["id"], "Perfil Test", "Nuevo club", "MCD", 22,
+                     "Actualizado", "Ambas", "Liga nueva")
+    updated = db.list_players()[0]
+    assert updated["team"] == "Nuevo club"
+    assert updated["position"] == "MCD"
+    assert updated["age"] == 22
+    assert updated["foot"] == "Ambas"
+    assert updated["competition"] == "Liga nueva"

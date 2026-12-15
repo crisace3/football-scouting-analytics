@@ -543,11 +543,13 @@ def upsert_player_audit(player_id, audit):
             if not str(values[key]).startswith(("https://", "http://")):
                 raise ValueError(f"{key} debe ser una URL http(s).")
     values["player_id"] = int(player_id)
-    if "discrepancies" in values and not isinstance(values["discrepancies"], str):
-        values["discrepancies"] = json.dumps(values["discrepancies"], ensure_ascii=False)
     if is_supabase_configured():
+        # PostgREST expects native JSON values for jsonb columns; serializing
+        # first would store a JSON string instead of an array/object.
         return (_supabase_client().table("player_audit")
                 .upsert(values, on_conflict="player_id").execute().data or [])
+    if "discrepancies" in values and not isinstance(values["discrepancies"], str):
+        values["discrepancies"] = json.dumps(values["discrepancies"], ensure_ascii=False)
     columns = list(values)
     placeholders = ",".join("?" for _ in columns)
     updates = ",".join(f"{key}=excluded.{key}" for key in columns if key != "player_id")
@@ -632,8 +634,6 @@ def upsert_player_season_stats(player_id, stats):
     if not str(values.get("source_url", "")).startswith(("https://", "http://")):
         raise ValueError("source_url debe ser una URL http(s) verificable.")
     values["player_id"] = int(player_id)
-    if "metric_set" in values and not isinstance(values["metric_set"], str):
-        values["metric_set"] = json.dumps(values["metric_set"], ensure_ascii=False)
     for field in ("appearances", "starts", "minutes", "goals", "assists", "saves", "clean_sheets"):
         value = values.get(field)
         if value is not None:
@@ -648,8 +648,12 @@ def upsert_player_season_stats(player_id, stats):
             raise ValueError("Las titularidades no pueden superar las apariciones.")
     conflict = "player_id,season,competition,provider,sample_scope"
     if is_supabase_configured():
+        # Keep metric_set as a dict/list so the jsonb column stores JSON, not
+        # a JSON-encoded text scalar.
         return (_supabase_client().table("player_season_stats")
                 .upsert(values, on_conflict=conflict).execute().data or [])
+    if "metric_set" in values and not isinstance(values["metric_set"], str):
+        values["metric_set"] = json.dumps(values["metric_set"], ensure_ascii=False)
     columns = list(values)
     placeholders = ",".join("?" for _ in columns)
     updates = ",".join(f"{key}=excluded.{key}" for key in columns

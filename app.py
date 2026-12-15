@@ -13,8 +13,10 @@ from src.db import (
     add_role_evaluation, get_role_evaluations,
     get_player_audit, get_player_season_stats, list_player_audits, list_all_player_season_stats, upsert_player_audit,
     import_players_csv, import_scouting_evaluations_json, import_player_audit_stats_json, export_players_csv, export_evaluations_csv, export_matches_csv,
-    export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, export_players_import_template, is_supabase_configured, get_storage_backend
+    export_role_evaluations_csv, export_player_audits_csv, export_player_season_stats_csv, export_players_import_template, is_supabase_configured, get_storage_backend,
+    list_player_scouting_reports
 )
+from src.reporting import generate_missing_desk_reports
 from src.scoring import calculate_overall, CATEGORY_FIELDS
 from src.auth import verify_app_password
 
@@ -56,22 +58,53 @@ with st.sidebar:
         st.session_state["scouting_authenticated"] = False
         st.rerun()
 
-init_db()
-st.title("⚽ Football Scouting & Performance Analytics")
-if is_supabase_configured():
-    st.success("Almacenamiento conectado: Supabase PostgreSQL.")
-else:
-    st.warning(
-        "Almacenamiento actual: SQLite local. Para persistencia fiable en Streamlit Cloud, "
-        "configura Supabase siguiendo los pasos de README.md. No uses esta instancia como "
-        "única copia de datos profesionales."
-    )
-st.caption("Plataforma de trabajo para scouting, evaluación y análisis futbolístico.")
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root { --scout-bg:#07111f; --scout-panel:#101e30; --scout-line:#22364d; --scout-accent:#a3e635; --scout-cyan:#38bdf8; --scout-muted:#91a4ba; }
+.stApp { background:radial-gradient(ellipse at 82% -10%,rgba(56,189,248,.12),transparent 34%),linear-gradient(180deg,#07111f 0%,#091727 55%,#07111f 100%); color:#e8f0f8; font-family:'DM Sans',sans-serif; }
+[data-testid="stHeader"] { background:rgba(7,17,31,.72); }
+[data-testid="stSidebar"] { background:linear-gradient(180deg,#081321 0%,#0d1b2b 100%); border-right:1px solid #20344a; }
+[data-testid="stSidebar"] * { color:#dce7f3; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label { padding:8px 10px; border-radius:9px; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background:#172a40; }
+h1,h2,h3,h4 { font-family:'Manrope',sans-serif!important; letter-spacing:-.035em; color:#f3f7fb!important; }
+[data-testid="stMetric"] { background:linear-gradient(145deg,rgba(20,39,59,.96),rgba(12,27,43,.96)); border:1px solid #29415b; border-radius:14px; padding:16px 18px; box-shadow:0 12px 30px rgba(0,0,0,.14); }
+[data-testid="stMetricLabel"] { color:#9fb2c7!important; font-size:.78rem!important; text-transform:uppercase; letter-spacing:.08em; }
+[data-testid="stMetricValue"] { color:#f4f8fc!important; font-family:'Manrope',sans-serif; }
+.stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button { border:1px solid #a3e635!important; background:#a3e635!important; color:#0a1724!important; font-weight:800!important; border-radius:9px!important; }
+.stButton>button:hover,.stDownloadButton>button:hover { background:#c5f56c!important; border-color:#c5f56c!important; }
+[data-testid="stTextInput"] input,[data-testid="stTextArea"] textarea,[data-testid="stSelectbox"] div[data-baseweb="select"],[data-testid="stNumberInput"] input { background:#0d1c2d!important; border-color:#29415b!important; color:#edf5fc!important; }
+[data-testid="stDataFrame"],[data-testid="stTable"] { border:1px solid #243b53; border-radius:12px; overflow:hidden; }
+hr { border-color:#263c52!important; }
+[data-testid="stExpander"] { border:1px solid #263d55!important; border-radius:12px!important; background:rgba(16,30,48,.55); }
+.scout-brand { padding:14px 10px 22px; border-bottom:1px solid #20354a; margin-bottom:18px; }
+.scout-brand-mark { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,#a3e635,#38bdf8); color:#081321; font-size:21px; font-weight:900; margin-right:10px; vertical-align:middle; }
+.scout-brand-name { display:inline-block; vertical-align:middle; font:800 14px Manrope,sans-serif; letter-spacing:.06em; color:#f2f7fc; }
+.scout-brand-sub { margin:9px 0 0 49px; color:#8da4ba; font-size:10px; letter-spacing:.19em; text-transform:uppercase; }
+.scout-hero { padding:22px 26px; border:1px solid #2a435d; border-radius:17px; background:linear-gradient(110deg,rgba(17,37,57,.98),rgba(10,27,44,.88)); box-shadow:0 18px 48px rgba(0,0,0,.18); margin:4px 0 22px; }
+.scout-kicker { color:#a3e635; text-transform:uppercase; font-size:10px; letter-spacing:.22em; font-weight:800; }
+.scout-hero-title { font:800 clamp(23px,3vw,34px) Manrope,sans-serif; color:#f5f8fc; margin:5px 0 3px; letter-spacing:-.04em; }
+.scout-hero-copy { color:#a6b8ca; font-size:13px; }
+.scout-section { color:#a3e635; font-size:10px; letter-spacing:.18em; font-weight:800; text-transform:uppercase; margin:16px 0 7px; }
+.scout-card { background:linear-gradient(145deg,#13263b,#0d1b2b); border:1px solid #2a4158; border-radius:14px; padding:17px 18px; margin:7px 0; }
+.scout-card-title { color:#f2f7fc; font:700 15px Manrope,sans-serif; }
+.scout-muted { color:#9db0c4; font-size:12px; }
+.scout-score { color:#a3e635; font:800 30px Manrope,sans-serif; }
+a { color:#7dd3fc!important; }
+</style>
+<div class="scout-brand"><span class="scout-brand-mark">S</span><span class="scout-brand-name">SCOUTING<br>INTELLIGENCE</span><div class="scout-brand-sub">Recruitment · Performance · Analysis</div></div>
+<div class="scout-hero"><div class="scout-kicker">Performance & recruitment department</div><div class="scout-hero-title">FOOTBALL SCOUTING INTELLIGENCE</div><div class="scout-hero-copy">Player intelligence · Role profiling · Evidence-led recruitment</div></div>
+""", unsafe_allow_html=True)
 
+init_db()
+report_generation = generate_missing_desk_reports()
 players = list_players()
+reports = list_player_scouting_reports()
+reports_by_id = {r["player_id"]: r for r in reports}
 page = st.sidebar.radio(
-    "Navegación",
-    ["Dashboard", "Jugadores", "Evaluación técnica", "Matriz por posición", "Comparador", "Auditoría y estadísticas", "Partidos y observaciones", "Importar / exportar"]
+    "DEPARTAMENTOS",
+    ["Dashboard", "Jugadores", "Informes de scouting", "Evaluación técnica", "Matriz por posición", "Comparador", "Auditoría y estadísticas", "Partidos y observaciones", "Importar / exportar"]
 )
 
 if page == "Dashboard":
@@ -90,11 +123,15 @@ if page == "Dashboard":
         f"{sum(1 for a in audit_snapshot if a.get('verification_status') == 'conflict')} en conflicto. "
         f"Estadísticas con fuente: {len(stat_snapshot)} líneas."
     )
+    r1, r2 = st.columns(2)
+    r1.metric("Dossiers de scouting", len(reports))
+    scored = [r for r in reports if r.get("current_level_score") is not None]
+    r2.metric("Índices estadísticos disponibles", len(scored))
     if evaluated:
         avg = round(sum(float(p["overall"]) for p in evaluated) / len(evaluated), 1)
-        st.metric("Media de valoración (solo jugadores evaluados)", f"{avg:.1f}/10")
+        st.metric("Media de evaluación observacional", f"{avg:.1f}/10")
     else:
-        st.info("Aún no hay evaluaciones deportivas. La media no se calcula hasta disponer de observaciones.")
+        st.info("La evaluación observacional se mantiene separada del análisis de escritorio: no se inventan notas de vídeo.")
     if players:
         df = pd.DataFrame(players)
         st.subheader("Jugadores por posición")
@@ -210,12 +247,35 @@ elif page == "Jugadores":
         st.info("No hay jugadores registrados todavía.")
 
 elif page == "Evaluación técnica":
-    st.subheader("Evaluación individual")
+    st.subheader("Evaluación técnica · ficha individual")
+    st.caption("El informe de escritorio resume fuentes y rendimiento público. La evaluación observacional se registra aparte y solo debe completarse tras revisar partidos.")
     if not players:
         st.info("Primero registra un jugador.")
     else:
         chosen = st.selectbox("Jugador", players, format_func=lambda p: f'{p["name"]} — {p["team"] or "Sin equipo"}')
-        st.caption("Puntúa cada dimensión de 1 a 10. Utiliza el mismo criterio de observación para mantener consistencia.")
+        desk = reports_by_id.get(chosen["id"])
+        if desk:
+            score_label = f'{desk["current_level_score"]:.2f}/10' if desk.get("current_level_score") is not None else "N/D"
+            st.markdown(f"""
+            <div class="scout-card">
+              <div class="scout-section">Informe de escritorio · {desk.get("confidence","low")} confidence</div>
+              <div class="scout-card-title">{chosen["name"]} · {desk.get("role","Rol pendiente")}</div>
+              <div class="scout-score">{score_label}</div>
+              <div class="scout-muted">Índice estadístico relativo a la muestra de esta posición. No es una nota técnica observacional ni una predicción de rendimiento futuro.</div>
+              <p>{desk.get("technical_summary","")}</p>
+              <p class="scout-muted">{desk.get("evidence_summary","")}</p>
+            </div>
+            """, unsafe_allow_html=True)
+            with st.expander("Fortalezas, prioridades y limitaciones del informe"):
+                st.markdown("**Fortalezas documentadas**")
+                for item in desk.get("strengths", []): st.write("• " + item)
+                st.markdown("**A validar en vídeo**")
+                for item in desk.get("development_priorities", []): st.write("• " + item)
+                st.markdown("**Limitaciones**")
+                for item in desk.get("data_limitations", []): st.write("• " + item)
+                st.markdown("**Fuentes**")
+                for url in desk.get("source_urls", []): st.markdown(f"- [{url}]({url})")
+        st.caption("La siguiente evaluación es observacional. Puntúa solo tras revisar vídeo o partidos en directo.")
         with st.form("evaluation"):
             scores = {}
             cols = st.columns(2)
@@ -273,7 +333,13 @@ elif page == "Matriz por posición":
                 "Jugador a evaluar", eligible,
                 format_func=lambda p: f'{p["name"]} · {p.get("team") or "Sin equipo"}'
             )
-            st.caption("Valora cada indicador de 1 a 10. La nota final se calcula automáticamente según los pesos de la matriz.")
+            desk = reports_by_id.get(chosen_player["id"])
+            if desk:
+                desk_score = f'{desk["current_level_score"]:.2f}/10' if desk.get("current_level_score") is not None else "N/D"
+                st.info(f"Rol de trabajo del dossier: {desk.get('role')} · Índice estadístico: {desk_score} · Confianza: {desk.get('confidence')}. La matriz siguiente es una guía de observación; los indicadores no puntuados requieren vídeo.")
+                for item in desk.get("development_priorities", []):
+                    st.caption(item)
+            st.caption("Valora cada indicador de 1 a 10 solo a partir de acciones observadas. La nota ponderada se calcula con los pesos del rol.")
             with st.form("role_evaluation_form"):
                 role_scores = {}
                 for idx, criterion in enumerate(profile["criteria"]):
@@ -319,6 +385,74 @@ elif page == "Matriz por posición":
                     for name, values in latest["scores"].items()
                 ])
                 st.dataframe(breakdown, use_container_width=True, hide_index=True)
+
+elif page == "Informes de scouting":
+    st.subheader("Player intelligence · informes de la plantilla")
+    st.caption("Cada dossier separa datos contrastados, inferencias de escritorio y aspectos que requieren vídeo. El índice estadístico solo se muestra cuando existe una muestra utilizable.")
+    report_rows = []
+    players_by_id = {p["id"]: p for p in players}
+    for report in reports:
+        player = players_by_id.get(report["player_id"], {})
+        snap = report.get("stats_snapshot") or {}
+        report_rows.append({
+            "Jugador": player.get("name", ""),
+            "Equipo": player.get("team", ""),
+            "Posición": player.get("position", ""),
+            "Rol de trabajo": report.get("role", ""),
+            "Índice estadístico": report.get("current_level_score"),
+            "PJ": snap.get("appearances"),
+            "Minutos": snap.get("minutes"),
+            "Confianza": report.get("confidence", "low"),
+            "Cobertura": f'{report.get("evidence_coverage", 0)}%',
+            "Recomendación": report.get("recommendation", "insufficient_evidence"),
+        })
+    report_df = pd.DataFrame(report_rows)
+    f1, f2, f3 = st.columns(3)
+    q = f1.text_input("Buscar jugador / club", key="report_search")
+    pos_options = ["Todas"] + sorted(report_df["Posición"].dropna().unique().tolist())
+    pos_choice = f2.selectbox("Posición", pos_options, key="report_position")
+    rec_options = ["Todas"] + sorted(report_df["Recomendación"].dropna().unique().tolist())
+    rec_choice = f3.selectbox("Seguimiento", rec_options, key="report_recommendation")
+    filtered = report_df.copy()
+    if q:
+        filtered = filtered[filtered.astype(str).apply(lambda col: col.str.contains(q, case=False, na=False)).any(axis=1)]
+    if pos_choice != "Todas":
+        filtered = filtered[filtered["Posición"] == pos_choice]
+    if rec_choice != "Todas":
+        filtered = filtered[filtered["Recomendación"] == rec_choice]
+    st.dataframe(filtered, use_container_width=True, hide_index=True)
+    st.download_button("Exportar informes (CSV)", data=filtered.to_csv(index=False).encode("utf-8-sig"), file_name="scouting_reports.csv", mime="text/csv")
+    st.divider()
+    report_labels = {
+        f'{players_by_id[r["player_id"]]["name"]} · {players_by_id[r["player_id"]]["position"]}': r
+        for r in reports if r["player_id"] in players_by_id
+    }
+    selected_report_label = st.selectbox("Abrir dossier completo", list(report_labels), key="open_report")
+    selected_report = report_labels[selected_report_label]
+    selected_player = players_by_id[selected_report["player_id"]]
+    a, b, c, d = st.columns(4)
+    a.metric("Índice estadístico", f'{selected_report["current_level_score"]:.2f}/10' if selected_report.get("current_level_score") is not None else "N/D")
+    b.metric("Confianza", selected_report.get("confidence", "low").upper())
+    c.metric("Cobertura de fuentes", f'{selected_report.get("evidence_coverage", 0)}%')
+    d.metric("Minutos analizados", (selected_report.get("stats_snapshot") or {}).get("minutes") or "N/D")
+    st.markdown(f'<div class="scout-card"><div class="scout-section">Dossier · {selected_player.get("team","")}</div><div class="scout-card-title">{selected_player["name"]} · {selected_report.get("role","")}</div><p>{selected_report.get("evidence_summary","")}</p><p class="scout-muted">{selected_report.get("tactical_summary","")}</p></div>', unsafe_allow_html=True)
+    left, right = st.columns(2)
+    with left:
+        st.markdown("#### Fortalezas documentadas")
+        for item in selected_report.get("strengths", []): st.write("• " + item)
+        st.markdown("#### Prioridades de desarrollo / vídeo")
+        for item in selected_report.get("development_priorities", []): st.write("• " + item)
+    with right:
+        st.markdown("#### Informe técnico")
+        st.write(selected_report.get("technical_summary", ""))
+        st.markdown("#### Perfil físico")
+        st.write(selected_report.get("physical_summary", ""))
+        st.markdown("#### Toma de decisiones")
+        st.write(selected_report.get("decision_summary", ""))
+    st.markdown("#### Limitaciones y alertas de auditoría")
+    for item in selected_report.get("data_limitations", []): st.warning(item)
+    st.markdown("#### Fuentes utilizadas")
+    for url in selected_report.get("source_urls", []): st.markdown(f"- [{url}]({url})")
 
 elif page == "Comparador":
     st.subheader("Comparación de futbolistas")

@@ -197,3 +197,41 @@ def test_all_position_role_profiles_have_weights_summing_to_100():
         for role in get_roles(position):
             profile = get_role_profile(position, role)
             assert sum(item["weight"] for item in profile["criteria"]) == 100
+
+
+def test_audit_stats_json_import_is_idempotent(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    db.add_player("Batch Player", "Club", "DFC", 20)
+    payload = {
+        "batch_id": "audit-batch-01",
+        "players": [{
+            "player_name": "Batch Player",
+            "audit": {
+                "verification_status": "partial",
+                "confidence": "medium",
+                "playing_team": "Club",
+                "club_source_url": "https://example.com/club",
+            },
+            "stats": [{
+                "season": "2026/27",
+                "competition": "League",
+                "provider": "Provider",
+                "source_url": "https://example.com/stats",
+                "appearances": 5,
+                "minutes": 300,
+            }],
+        }],
+    }
+    raw = json.dumps(payload).encode("utf-8")
+    first = db.import_player_audit_stats_json(io.BytesIO(raw))
+    second = db.import_player_audit_stats_json(io.BytesIO(raw))
+    player = db.list_players()[0]
+    assert first["audit_records"] == 1
+    assert first["stat_lines"] == 1
+    assert second["audit_records"] == 1
+    assert second["stat_lines"] == 1
+    assert len(db.list_player_audits()) == 1
+    assert len(db.list_all_player_season_stats()) == 1

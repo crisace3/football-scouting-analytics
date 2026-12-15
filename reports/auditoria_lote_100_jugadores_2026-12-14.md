@@ -2,6 +2,8 @@
 Fecha de corte: 14-12-2026  
 Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 
+**Nota de vigencia:** este documento conserva el historial de comprobaciones. Si una sección histórica indica que una estadística no se importó, prevalece el apartado final **Estado final de producción — 15-12-2026**, que recoge las reconciliaciones posteriores y el estado real de Supabase.
+
 ## Estado de producción comprobado — 15-12-2026
 
 
@@ -561,3 +563,58 @@ Fuentes de los últimos perfiles:
 - Antoñito Cordero: https://theanalyst.com/players/6185/antonito-cordero
 - Martin Baturina: https://theanalyst.com/players/5854/martin-baturina
 
+
+
+## Estado final de producción — 15-12-2026
+
+Este apartado es la referencia definitiva para el estado actual y prevalece sobre notas históricas anteriores que hayan quedado superadas.
+
+### Cobertura de plantilla y auditoría
+- **100 jugadores** en Supabase, 100 nombres únicos, edades operativas entre 18 y 25 años y equipo/competición asignados.
+- **100/100 fichas de auditoría** con fuente de club/equipo. Estado: 100 `partial`, 0 `verified`, 0 `pending`, 0 `conflict`. Ninguna ficha debe presentarse como completamente verificada.
+- Cobertura individual: fecha de nacimiento 67/100; pie dominante con fuente 49/100; posición específica con fuente 10/100; fuente de club/equipo 100/100.
+- 15 jugadores conservan discrepancias estadísticas documentadas entre snapshots/proveedores; en varios casos se seleccionó una fuente primaria más actual o un desglose por competición, conservando la diferencia como alerta. Además, 80 fichas mantienen al menos un campo pendiente, normalmente pie dominante, subposición o dato biográfico secundario.
+
+### Estadísticas de temporada importadas
+- **162 líneas estadísticas**, con proveedor y URL en todas ellas, correspondientes a los 100 jugadores.
+- Desglose: 101 líneas de liga, 27 de copa, 26 de competiciones internacionales y 8 de alcance combinado.
+- Validación: 0 fuentes/proveedores ausentes, 0 valores negativos y 0 titularidades superiores a partidos disputados.
+- Las competiciones distintas se conservan separadas; no se suman para fabricar un total de liga.
+
+### Dossiers y valoración inicial
+- **100/100 informes de scouting** en `player_scouting_reports`, cada uno con rol propuesto, fortalezas documentadas, prioridades para revisar en vídeo, resúmenes técnico/táctico, limitaciones, estadísticas por competición y fuentes enlazadas.
+- **93/100 jugadores** tienen un índice estadístico parcial calculado con la muestra disponible. **7/100** no tienen índice por ausencia de minutos de liga de primer equipo suficientes o por disponer solo de muestras de copa/reserva no comparables.
+- **16 jugadores** están marcados como `insufficient_evidence`: incluye los 7 sin índice y 9 con muestras inferiores a 180 minutos. Esta etiqueta significa que hace falta más evidencia, no una valoración negativa.
+- En jugadores de campo, el índice utiliza contribuciones de gol por 90 minutos comparadas con la muestra disponible de la misma posición; en porteros utiliza porcentaje de paradas o, si no está disponible, porterías a cero por partido. El resultado se reduce hacia 5 cuando la muestra es pequeña.
+- El índice no está ajustado por fuerza de liga, posesión, rol exacto, calidad del rival ni contexto táctico. No equivale a una nota global, valoración de potencial o recomendación automática de fichaje. Los roles propuestos son hipótesis iniciales basadas en posición y notas de perfil.
+
+### Valoraciones que permanecen pendientes de observación
+La base de datos mantiene **0 evaluaciones técnicas observacionales, 0 evaluaciones de matriz por jugador y 0 partidos/observaciones registrados**. No se han inventado puntuaciones de técnica, táctica, físico, toma de decisiones o potencial donde no hay vídeo, tracking o informe presencial que las respalde. La matriz por posición está configurada por rol y cada jugador dispone de un rol de trabajo propuesto, pero las puntuaciones de los criterios observacionales deben completarse al analizar partidos.
+
+### Correcciones y criterios de temporada aplicados
+- **André Gomes:** equipo actualizado a Casa Pia AC; la línea 2026/27 corresponde a Primeira Liga, no a FC Alverca. Registro: 5 PJ, 389 min, 11 paradas, 1 portería a cero y 50% de paradas según Liga Portugal.
+- **Max Weiß:** competición actualizada a EFL Championship 2026/27, no Premier League. Registro: 12 PJ, 1.080 min y 48,4% de paradas según Opta.
+- **Rome-Jayden Owusu-Oduro:** se distingue AZ Alkmaar (club matriz) de Jong AZ (equipo de competición). Sus 4 PJ/360 min y 66,7% de paradas corresponden a Eerste Divisie con Jong AZ, no a Eredivisie con el primer equipo.
+- **Tommaso Martinelli:** se adopta el snapshot corroborado por Opta overview, FBref y FotMob: Serie B, 17 PJ, 1.530 min, 51 paradas, 72,9% de paradas y 4 porterías a cero. Las fichas anteriores de 16/1.440 y 11/990 se conservan como snapshots desactualizados.
+- **Raphael Onyedika:** se adopta 13 PJ/1.149 min/1 G en Bundesliga, corroborado por Opta stats y career history; la biografía anterior de 12/1.075 se considera desactualizada.
+- **Nicolò Tresoldi:** se adopta el desglose Opta de 13 PJ/1.025 min/10 G/2 A en First Division A; se conserva una diferencia de minutos con xgEdge como alerta.
+- **Mika Godts:** se adopta Opta overview/career history de 13 PJ/648 min/2 G/3 A; el stats breakdown anterior de 12/558 queda anotado.
+- **Samu Aghehowa:** se adopta Opta overview/stats de 7 PJ/321 min/1 G/1 A en Primeira Liga; career history presenta un snapshot distinto y queda anotado.
+- **Mateus Mané:** se adopta el desglose detallado Opta de 21 PJ/1.377 min/2 G/3 A en Championship; el overview anterior de 20/1.287 queda anotado.
+- **Borja Sainz:** se adopta Opta overview/career history de 14 PJ/470 min/7 G/2 A en Primeira Liga; el breakdown anterior de 13/454/7/1 queda anotado.
+- **Malik Tillman:** se adopta Opta overview/career history de 11 PJ/457 min/0 G/2 A en Bundesliga; el breakdown anterior de 12/463/1/2 queda anotado.
+- **Georgiy Sudakov:** se adopta Opta career history y Liga Portugal oficial de 9 PJ/479 min/1 G/0 A en Primeira Liga; otros snapshots de 11/626 y 12/640 quedan documentados.
+- **Martim Fernandes:** se adopta el desglose detallado Opta de 8 PJ/374 min/1 G en Primeira Liga; el overview de 9/454 queda anotado.
+- **Jan Virgili:** se adopta Opta career history de 10 PJ/484 min/2 G/1 A en First Division A; el overview de 11/513 queda anotado.
+- **Elias Jelert:** se adopta el registro actualizado de 7 PJ/520–522 min corroborado por Opta overview, FBref y TacticalInsights; el career history anterior de 6/432 queda anotado.
+- **Finn Jeltsch, Zakaria El Ouahdi, David Møller Wolfe y Martin Baturina:** se adoptan los desgloses Opta actuales corroborados por overview/stats; los snapshots anteriores quedan anotados.
+- **Romain Esse:** se adopta Opta overview/stats de 10 PJ/333 min/1 A en Championship; career history previo 9/267/0 queda anotado.
+- **Winsley Boteli:** se incorpora Swiss Super League 16 PJ/893 min/7 G/4 A, además de su línea de Conference League.
+- **Ben Doak:** se conserva el desglose Opta por competición (Premier League 10/103, Europa League 4/253 y League Cup 2/141); no se suman competiciones para generar una nota de liga.
+- **Jugadores sin minutos suficientes:** Joel Ordóñez, Roony Bardghji y Roger Fernandes figuran con 0 apariciones de liga; Matteo Dams registra 1 aparición/0 minutos; Antoni Milambo no tiene minutos de Premier League; Harry Amass solo registra una muestra europea de 2/29; Sander Tangvik dispone de 2/180 en DFB Pokal, sin muestra de liga. Sus dossiers existen, pero no se les asigna un índice de rendimiento de liga.
+
+### Seguridad y despliegue
+- `player_scouting_reports` tiene RLS activado. `anon` y `authenticated` no tienen permiso de lectura; `service_role` conserva el acceso privado necesario.
+- Las migraciones de Supabase están aplicadas.
+- La última ejecución de GitHub Actions en `main` terminó correctamente; pruebas y compilación pasaron.
+- La app genera dossiers faltantes al iniciar y permite recalcularlos desde **Informes de scouting** después de importar datos nuevos.

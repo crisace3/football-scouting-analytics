@@ -8,6 +8,7 @@ key = "YOUR-SERVER-SIDE-KEY"
 import csv
 import io
 import json
+from datetime import date
 import os
 import sqlite3
 import unicodedata
@@ -478,6 +479,32 @@ def upsert_player_audit(player_id, audit):
     age = values.get("age_at_cutoff")
     if age is not None and not 0 <= int(age) <= 60:
         raise ValueError("age_at_cutoff no es una edad válida.")
+    dob = values.get("date_of_birth")
+    cutoff = values.get("cutoff_date", "2026-12-15")
+    if dob and age is not None:
+        dob_date = date.fromisoformat(str(dob))
+        cutoff_date = date.fromisoformat(str(cutoff))
+        calculated_age = cutoff_date.year - dob_date.year - (
+            (cutoff_date.month, cutoff_date.day) < (dob_date.month, dob_date.day)
+        )
+        if int(age) != calculated_age:
+            raise ValueError(
+                f"Edad incoherente: la fecha de nacimiento implica {calculated_age} años "
+                f"a {cutoff_date.isoformat()}, no {age}."
+            )
+    if status == "verified":
+        required_verified = (
+            "date_of_birth", "playing_team", "verified_position", "preferred_foot",
+            "identity_source_url", "club_source_url", "position_source_url", "foot_source_url",
+        )
+        missing_verified = [key for key in required_verified if not values.get(key)]
+        if missing_verified:
+            raise ValueError(
+                "No se puede marcar como verified: faltan " + ", ".join(missing_verified)
+            )
+        for key in ("identity_source_url", "club_source_url", "position_source_url", "foot_source_url"):
+            if not str(values[key]).startswith(("https://", "http://")):
+                raise ValueError(f"{key} debe ser una URL http(s).")
     values["player_id"] = int(player_id)
     if "discrepancies" in values and not isinstance(values["discrepancies"], str):
         values["discrepancies"] = json.dumps(values["discrepancies"], ensure_ascii=False)
@@ -536,8 +563,13 @@ def upsert_player_season_stats(player_id, stats):
         values["metric_set"] = json.dumps(values["metric_set"], ensure_ascii=False)
     for field in ("appearances", "starts", "minutes", "goals", "assists", "saves", "clean_sheets"):
         value = values.get(field)
-        if value is not None and int(value) < 0:
-            raise ValueError(f"{field} no puede ser negativo.")
+        if value is not None:
+            numeric = int(value)
+            if float(value) != numeric:
+                raise ValueError(f"{field} debe ser un número entero.")
+            if numeric < 0:
+                raise ValueError(f"{field} no puede ser negativo.")
+            values[field] = numeric
     if values.get("starts") is not None and values.get("appearances") is not None:
         if int(values["starts"]) > int(values["appearances"]):
             raise ValueError("Las titularidades no pueden superar las apariciones.")
@@ -596,8 +628,12 @@ def import_player_audit_stats_json(file_obj):
     payload = json.loads(raw)
     batch_id = str(payload.get("batch_id", "")).strip()
     records = payload.get("players", [])
-    if not batch_id or not records:
+    if not batch_id or not isinstance(records, list) or not records:
         raise ValueError("El JSON debe incluir batch_id y una lista players no vacía.")
+    if len(batch_id) > 80:
+        raise ValueError("batch_id demasiado largo.")
+    if len(records) > 500:
+        raise ValueError("El lote supera el máximo de 500 jugadores.")
     players_by_name = {
         _normalized_player_name(player["name"]): player
         for player in list_players()

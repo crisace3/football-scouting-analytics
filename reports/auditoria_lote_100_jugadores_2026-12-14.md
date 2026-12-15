@@ -5,7 +5,7 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 ## Resultado
 - 100/100 filas revisadas estructuralmente.
 - 10 jugadores por cada posición: POR, DFC, LD, LI, MCD, MC, MP, ED, EI y DC.
-- 7 columnas esperadas presentes.
+- 8 columnas físicas: una columna técnica `index` y los 7 campos de jugador requeridos por el importador.
 - Todas las edades declaradas están dentro del intervalo 18–25.
 - Dos pies dominantes sin informar: Lucca Brughmans y Mateus Mané.
 - 23 perfiles contrastados individualmente en esta pasada; 77 quedan pendientes de contraste individual.
@@ -27,7 +27,7 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 | Joaquin Seys | Club Brugge | Club Brugge; 13 partidos, 1.160 minutos, 4 asistencias (Opta Analyst). |
 | Jorrel Hato | AFC Ajax | Chelsea (Soccerway). |
 | Maxim De Cuyper | Club Brugge | Brighton; 14 partidos y más de 1.100 minutos (Futistik/FotMob). |
-| Souffian El Karouani | FC Utrecht | Benfica (FBref; muestra de temporada limitada). |
+| Souffian El Karouani | FC Utrecht | Al-Qadsiah (salida de Utrecht en 2026; Footbase). |
 | Ryan Flamingo | PSV Eindhoven | PSV; 10 partidos y 534 minutos (Opta Analyst). |
 | Raphael Onyedika | Club Brugge | Eintracht Frankfurt; 13 partidos, 1.149 minutos (Opta Analyst). |
 | Noah Sadiki | Union SG | Sunderland; 14 partidos, 1.199 minutos (Opta Analyst). |
@@ -39,7 +39,7 @@ Archivo revisado: `100_jugadores_scouting_europa_18-25(1).csv`
 | Zeno Debast | Sporting CP | Sporting CP (Opta Analyst). |
 
 ## Qué significa esta auditoría
-La revisión estructural cubre los 100 registros. El contraste individual de club y estadísticas solo está cerrado para los 23 nombres anteriores; los otros 77 no deben interpretarse como confirmados. Se entrega un CSV de control con el estado individual de cada registro.
+La revisión estructural cubre los 100 registros. El contraste individual de club y estadísticas solo está cerrado para los 31 nombres únicos documentados entre ambas tablas; los otros 69 no deben interpretarse como confirmados. No se ha entregado todavía un CSV de control con el estado individual de cada registro.
 
 Las estadísticas de temporada permiten describir participación y producción, pero no bastan para inferir concentración, comunicación, escaneo, orientación corporal, disciplina táctica o toma de decisiones contextual. Por tanto, no se han generado notas ficticias ni evaluaciones por rol. La aplicación ya admite importar un JSON de evaluaciones auditadas, pero ningún lote se ha cargado en Supabase.
 

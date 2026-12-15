@@ -99,7 +99,7 @@ El índice de producción es deliberadamente parcial:
 - Jugadores de campo: contribuciones de gol por 90 minutos, comparadas únicamente con la muestra disponible de la misma posición.
 - Porteros: porcentaje de paradas cuando la fuente lo aporta; si no, porcentaje de porterías a cero.
 - El resultado se ajusta por tamaño de muestra y **no** es una nota global, una valoración técnica observacional ni una predicción de potencial.
-- Una ficha sin índice significa muestra insuficiente o métricas no comparables; no significa que el jugador sea malo.
+- Las muestras inferiores a 180 minutos generan un índice muy reducido hacia 5, con prioridad `insufficient_evidence`; una ficha sin índice significa ausencia de minutos o métricas no comparables, no que el jugador sea malo.
 - Los atributos técnicos, tácticos, físicos y de toma de decisiones que exigen vídeo o tracking permanecen pendientes de validación humana.
 
 En **Informes de scouting** se puede actualizar toda la plantilla después de importar datos nuevos y exportar los dossiers. La matriz por posición propone un rol de trabajo y conserva la evaluación observacional separada del índice estadístico.

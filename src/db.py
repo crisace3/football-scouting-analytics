@@ -161,9 +161,17 @@ def _validate_player_profile(name, position, age, foot):
         raise ValueError("La edad debe ser un número entero entre 18 y 25.")
     if not 18 <= numeric_age <= 25:
         raise ValueError("La edad debe estar entre 18 y 25 años.")
-    if foot not in VALID_PLAYER_FEET:
+    foot_key = str(foot or "").strip().casefold()
+    foot_aliases = {
+        "derecho": "Derecha", "derecha": "Derecha", "right": "Derecha",
+        "izquierdo": "Izquierda", "izquierda": "Izquierda", "left": "Izquierda",
+        "ambidiestro": "Ambas", "ambidextro": "Ambas", "ambas": "Ambas", "both": "Ambas",
+        "desconocido": "Desconocida", "desconocida": "Desconocida", "": "Desconocida",
+    }
+    normalized_foot = foot_aliases.get(foot_key)
+    if normalized_foot is None:
         raise ValueError("El pie dominante debe ser Derecha, Izquierda, Ambas o Desconocida.")
-    return numeric_age
+    return numeric_age, normalized_foot
 
 
 def _assert_unique_player_name(name, exclude_id=None):
@@ -184,7 +192,7 @@ def _assert_unique_player_name(name, exclude_id=None):
 
 def add_player(name, team="", position="Otro", age=None, foot="", competition="", notes=""):
     name = str(name or "").strip()
-    age = _validate_player_profile(name, position, age, foot)
+    age, foot = _validate_player_profile(name, position, age, foot)
     _assert_unique_player_name(name)
     values = dict(name=name, team=team, position=position, age=age,
                   competition=competition, notes=notes)
@@ -202,7 +210,7 @@ def update_player(player_id, name, team, position, age, notes, foot="", competit
         name=name.strip(), team=team.strip(), position=position, age=age,
         foot=foot, competition=competition, notes=notes,
     )
-    values["age"] = _validate_player_profile(values["name"], values["position"], values["age"], values["foot"])
+    values["age"], values["foot"] = _validate_player_profile(values["name"], values["position"], values["age"], values["foot"])
     _assert_unique_player_name(values["name"], exclude_id=player_id)
 
     if is_supabase_configured():

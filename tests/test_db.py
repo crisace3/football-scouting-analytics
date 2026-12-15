@@ -307,3 +307,12 @@ def test_update_player_edits_foot_and_competition(tmp_path, monkeypatch):
     assert updated["age"] == 22
     assert updated["foot"] == "Ambas"
     assert updated["competition"] == "Liga nueva"
+
+
+
+def test_app_password_verification():
+    from src.auth import verify_app_password
+    assert verify_app_password("correct horse battery", "correct horse battery")
+    assert not verify_app_password("wrong", "correct horse battery")
+    assert not verify_app_password("", "correct horse battery")
+    assert not verify_app_password("anything", "")

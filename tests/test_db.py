@@ -380,3 +380,18 @@ def test_manual_player_add_and_edit_reject_normalized_duplicates(tmp_path, monke
     with pytest.raises(ValueError, match="Ya existe"):
         db.update_player(players["Pedro Ruiz"]["id"], "JOSE ALVAREZ", "Club",
                          "DFC", 20, "", "", "")
+
+
+def test_manual_player_create_validates_scouting_range_and_fields(tmp_path, monkeypatch):
+    import pytest
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    with pytest.raises(ValueError, match="18 y 25"):
+        db.add_player("Too Young", "Club", "DFC", 17, "Derecha")
+    with pytest.raises(ValueError, match="posición"):
+        db.add_player("Bad Position", "Club", "Portero", 20, "Derecha")
+    with pytest.raises(ValueError, match="pie dominante"):
+        db.add_player("Bad Foot", "Club", "DFC", 20, "Right Foot")
+    db.add_player("Valid Player", "Club", "DFC", 18, "Desconocida")
+    assert len(db.list_players()) == 1

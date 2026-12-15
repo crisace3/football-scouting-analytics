@@ -339,7 +339,13 @@ def _export_rows_csv(rows, fields):
     writer = csv.DictWriter(output, fieldnames=fields, extrasaction="ignore")
     writer.writeheader()
     for row in rows:
-        writer.writerow({key: row.get(key, "") for key in fields})
+        values = {}
+        for key in fields:
+            value = row.get(key, "")
+            if isinstance(value, (dict, list)):
+                value = json.dumps(value, ensure_ascii=False)
+            values[key] = value
+        writer.writerow(values)
     return output.getvalue().encode("utf-8-sig")
 
 

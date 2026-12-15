@@ -127,17 +127,41 @@ elif page == "Jugadores":
                 if not name.strip():
                     st.error("El nombre es obligatorio.")
                 else:
-                    add_player(name.strip(), team.strip(), position, int(age), foot, competition.strip(), notes.strip())
-                    st.success("Jugador guardado.")
-                    st.rerun()
+                    try:
+                        add_player(name.strip(), team.strip(), position, int(age), foot, competition.strip(), notes.strip())
+                        st.success("Jugador guardado.")
+                        st.rerun()
+                    except ValueError as exc:
+                        st.error(str(exc))
 
     if players:
         df = pd.DataFrame(players)
-        search = st.text_input("Buscar por nombre, equipo o posición")
+        filter_cols = st.columns([2, 1, 2, 1, 1])
+        search = filter_cols[0].text_input("Buscar por nombre o equipo")
+        position_filter = filter_cols[1].selectbox("Posición", ["Todas"] + sorted(df["position"].dropna().unique().tolist()))
+        competition_filter = filter_cols[2].selectbox("Competición", ["Todas"] + sorted(df["competition"].fillna("").replace("", "Sin competición").unique().tolist()))
+        age_filter = filter_cols[3].selectbox("Edad", ["Todas", "18–20", "21–23", "24–25"])
+        evaluation_filter = filter_cols[4].selectbox("Evaluación", ["Todas", "Evaluados", "Sin evaluar"])
         if search:
             mask = df.astype(str).apply(lambda col: col.str.contains(search, case=False, na=False)).any(axis=1)
             df = df[mask]
-        st.dataframe(df[["id", "name", "team", "position", "age", "foot", "overall"]], use_container_width=True, hide_index=True)
+        if position_filter != "Todas":
+            df = df[df["position"] == position_filter]
+        if competition_filter != "Todas":
+            selected_competition = "" if competition_filter == "Sin competición" else competition_filter
+            df = df[df["competition"].fillna("") == selected_competition]
+        if age_filter == "18–20":
+            df = df[df["age"].between(18, 20)]
+        elif age_filter == "21–23":
+            df = df[df["age"].between(21, 23)]
+        elif age_filter == "24–25":
+            df = df[df["age"].between(24, 25)]
+        if evaluation_filter == "Evaluados":
+            df = df[df["overall"].fillna(0).astype(float) > 0]
+        elif evaluation_filter == "Sin evaluar":
+            df = df[df["overall"].fillna(0).astype(float) <= 0]
+        st.caption(f"{len(df)} jugadores coinciden con los filtros.")
+        st.dataframe(df[["id", "name", "team", "position", "age", "foot", "competition", "overall"]], use_container_width=True, hide_index=True)
         st.markdown("#### Editar o eliminar")
         options = {f'{p["name"]} · {p["team"] or "Sin equipo"} (#{p["id"]})': p for p in players}
         selected_label = st.selectbox("Selecciona un jugador", list(options))
@@ -157,12 +181,15 @@ elif page == "Jugadores":
             new_notes = st.text_area("Notas", value=selected["notes"] or "")
             save = st.form_submit_button("Actualizar ficha")
             if save:
-                update_player(
-                    selected["id"], new_name, new_team, new_pos, int(new_age),
-                    new_notes, new_foot, new_competition
-                )
-                st.success("Ficha actualizada.")
-                st.rerun()
+                try:
+                    update_player(
+                        selected["id"], new_name, new_team, new_pos, int(new_age),
+                        new_notes, new_foot, new_competition
+                    )
+                    st.success("Ficha actualizada.")
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))
         if st.button("Eliminar jugador seleccionado", type="secondary"):
             delete_player(selected["id"])
             st.warning("Jugador eliminado.")

@@ -140,7 +140,7 @@ def generate_missing_desk_reports():
     created = 0
     for player in players:
         player_id = player["id"]
-        if existing.get(player_id) == "desk-scout-v6":
+        if existing.get(player_id) == "desk-scout-v7":
             continue
         audit = audits.get(player_id, {})
         stat = selected_rows.get(player_id)
@@ -260,7 +260,7 @@ def generate_missing_desk_reports():
         physical = "No se asigna nota física sin datos de tracking o pruebas estandarizadas. Validar aceleración, velocidad máxima, potencia y capacidad de repetir esfuerzos."
         decision = "Toma de decisiones pendiente de validación mediante secuencias completas: escaneo, elección de acción, ejecución bajo presión y respuesta tras pérdida."
         upsert_player_scouting_report(player_id, {
-            "report_version": "desk-scout-v6",
+            "report_version": "desk-scout-v7",
             "assessment_basis": "public_data_review",
             "report_date": "2026-12-15",
             "role": role,
@@ -287,4 +287,4 @@ def generate_missing_desk_reports():
             "criterion_scores": {item["criterion"]: None for item in profile["criteria"]},
         })
         created += 1
-    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v6")}
+    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v7")}

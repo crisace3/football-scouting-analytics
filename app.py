@@ -299,10 +299,11 @@ elif page == "Evaluación técnica":
         selected = st.selectbox("Jugador", list(labels), key="technical_player")
         chosen = labels[selected]
         desk = reports_by_id.get(chosen["id"], {})
-        from src.role_profiles import get_role_profile
+        from src.role_profiles import get_role_profile, get_roles
         pos = chosen.get("position")
-        role = desk.get("role") or "Rol pendiente"
-        profile = get_role_profile(pos, role) if pos in ("POR","DFC","LD","LI","MC","MCD","MP","ED","EI","DC") else None
+        available_roles = get_roles(pos) if pos in ("POR","DFC","LD","LI","MC","MCD","MP","ED","EI","DC") else []
+        role = desk.get("role") if desk.get("role") in available_roles else (available_roles[0] if available_roles else "Rol pendiente")
+        profile = get_role_profile(pos, role) if available_roles else None
         snap = desk.get("stats_snapshot") or {}
         st.markdown(f'<div class="scout-player-strip"><div class="scout-player-name">{chosen["name"]}</div><div class="scout-player-meta">{chosen.get("team") or "Equipo pendiente"} · {pos or "Posición pendiente"} · {chosen.get("age") or "Edad no registrada"} años · {chosen.get("competition") or "Competición pendiente"} · Rol: {role}</div></div>', unsafe_allow_html=True)
         m1,m2,m3,m4=st.columns(4)
@@ -311,7 +312,7 @@ elif page == "Evaluación técnica":
         m3.metric("Partidos en muestra",snap.get("appearances") if snap.get("appearances") is not None else "N/D")
         m4.metric("Minutos en muestra",snap.get("minutes") if snap.get("minutes") is not None else "N/D")
         st.caption("Las puntuaciones de matriz son estimaciones razonadas a partir de estadísticas y perfiles públicos. No son observaciones de vídeo ni una nota global objetiva.")
-        t1,t2,t3,t4=st.tabs(["Perfil y evidencia","Matriz estimada","Evaluación observacional","Historial"])
+        t2,t1,t3,t4=st.tabs(["Matriz estimada","Perfil y evidencia","Evaluación observacional","Historial"])
         with t1:
             l,r=st.columns(2)
             with l:

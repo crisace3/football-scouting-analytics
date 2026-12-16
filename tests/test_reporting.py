@@ -70,3 +70,38 @@ def test_low_minute_player_keeps_a_partial_metric_for_shrinkage():
     }]
     metric, _ = _metric_value(player, rows)
     assert metric == 1.0
+
+ 
+def test_role_matrix_only_scores_directly_supported_public_metrics():
+    from src.reporting import _role_metric_rows, _build_role_criterion_scores
+    from src.role_profiles import get_role_profile
+
+    players = [{"id": 1, "position": "DC"}, {"id": 2, "position": "DC"}, {"id": 3, "position": "DC"}]
+    stats = {
+        1: [{"sample_scope": "league", "minutes": 900, "appearances": 10, "goals": 10, "assists": 2, "competition": "League", "provider": "Official League", "source_url": "https://example.com/1"}],
+        2: [{"sample_scope": "league", "minutes": 900, "appearances": 10, "goals": 5, "assists": 1, "competition": "League", "provider": "Official League", "source_url": "https://example.com/2"}],
+        3: [{"sample_scope": "league", "minutes": 90, "appearances": 1, "goals": 1, "assists": 0, "competition": "League", "provider": "Official League", "source_url": "https://example.com/3"}],
+    }
+    items, percentiles, cohorts = _role_metric_rows(players, stats)
+    profile = get_role_profile("DC", "Delantero móvil")
+    scores = _build_role_criterion_scores(players[0], profile, items[1], percentiles, cohorts)
+    assert scores["Finalización"]["score"] is not None
+    assert scores["Finalización"]["metric"] == "goals_per90"
+    assert scores["Desmarques de ruptura"]["score"] is None
+    assert 3 not in items
+
+
+def test_goalkeeper_matrix_uses_save_percentage_only_for_shot_stopping():
+    from src.reporting import _role_metric_rows, _build_role_criterion_scores
+    from src.role_profiles import get_role_profile
+
+    players = [{"id": 1, "position": "POR"}, {"id": 2, "position": "POR"}]
+    stats = {
+        1: [{"sample_scope": "league", "minutes": 900, "appearances": 10, "saves": 30, "metric_set": {"save_percentage": 75.0, "shots_on_target_faced": 40}, "competition": "League", "provider": "League", "source_url": "https://example.com/1"}],
+        2: [{"sample_scope": "league", "minutes": 900, "appearances": 10, "saves": 20, "metric_set": {"save_percentage": 60.0, "shots_on_target_faced": 40}, "competition": "League", "provider": "League", "source_url": "https://example.com/2"}],
+    }
+    items, percentiles, cohorts = _role_metric_rows(players, stats)
+    profile = get_role_profile("POR", "Portero de área")
+    scores = _build_role_criterion_scores(players[0], profile, items[1], percentiles, cohorts)
+    assert scores["Paradas y blocajes"]["score"] is not None
+    assert scores["Dominio del área"]["score"] is None

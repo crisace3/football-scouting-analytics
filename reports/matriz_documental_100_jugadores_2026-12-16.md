@@ -78,3 +78,12 @@ Corrección aplicada en `app.py`:
 Verificación SQL posterior al cambio: 100 jugadores, 100 informes v14, 100 matrices documentales y 71 puntuaciones numéricas de criterio guardadas. La tabla estadística contiene principalmente apariciones, minutos, goles y asistencias; las únicas variables avanzadas presentes de forma limitada son métricas de portero. Por tanto, las 529 celdas restantes no pueden convertirse honestamente en puntuaciones con los datos importados actuales.
 
 Commit de corrección de interfaz: `b82a197a39dd14d7b29d21122a671bf947a5da1b`.
+
+
+## Auditoría de estimaciones razonadas · versión 15 · 16-12-2026
+
+Se ha sustituido el comportamiento de celdas vacías por una estimación razonada para cada criterio de la matriz. Las estadísticas directas tienen prioridad; para el resto se usan descriptores individuales ya documentados, únicamente cuando corresponden semánticamente al criterio. En ausencia de evidencia específica se asigna una estimación conservadora cercana al centro de escala, con confianza muy baja y explicación.
+
+La app regenera los 100 informes al detectar la versión `desk-scout-v15`. La interfaz muestra barras numéricas para todos los criterios y añade la confianza junto a la métrica, muestra y fuente cuando existen. La evaluación observacional sigue separada.
+
+La versión 15 no afirma que las 600 celdas sean mediciones estadísticas: diferencia explícitamente puntuación estadística y estimación razonada. La calidad de cada inferencia queda indicada por el nivel de confianza.

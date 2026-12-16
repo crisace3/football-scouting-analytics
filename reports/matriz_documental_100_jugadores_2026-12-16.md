@@ -62,3 +62,19 @@ La ejecución de pruebas de GitHub Actions asociada al commit de aplicación v14
 ## Evaluación documental en los 100 dossiers
 
 Se actualizaron los campos técnicos de los 100 informes para expresar las métricas de producción disponibles (o su ausencia) y separar explícitamente la evidencia de rendimiento de las habilidades que no se pueden inferir. También se dejaron documentados los límites de evaluación física y de toma de decisiones en los 100 jugadores. Las tablas `evaluations`, `role_evaluations` y `matches` siguen sin registros de observación real; no se han rellenado automáticamente con notas ficticias.
+
+
+## Corrección de visualización de la matriz · 16-12-2026
+
+La auditoría de interfaz detectó por qué el usuario veía todas las barras en 5: la vista principal estaba mostrando los deslizadores de la evaluación observacional manual, inicializados deliberadamente en 5, en vez de representar visualmente las puntuaciones documentales calculadas desde `criterion_scores`.
+
+Corrección aplicada en `app.py`:
+- La matriz ahora representa cada puntuación documental disponible con una barra de progreso proporcional a su nota real sobre 10.
+- Los criterios sin evidencia compatible se muestran como **N/D**, sin barra ni nota neutra.
+- Se muestran junto a cada barra el peso, la métrica, el proveedor y el tamaño de muestra.
+- La evaluación observacional manual queda separada dentro de un desplegable y rotulada como tal. Su valor inicial 5 se explica como punto de partida del formulario, no como nota del futbolista.
+- No se han modificado ni inventado puntuaciones en la base de datos.
+
+Verificación SQL posterior al cambio: 100 jugadores, 100 informes v14, 100 matrices documentales y 71 puntuaciones numéricas de criterio guardadas. La tabla estadística contiene principalmente apariciones, minutos, goles y asistencias; las únicas variables avanzadas presentes de forma limitada son métricas de portero. Por tanto, las 529 celdas restantes no pueden convertirse honestamente en puntuaciones con los datos importados actuales.
+
+Commit de corrección de interfaz: `b82a197a39dd14d7b29d21122a671bf947a5da1b`.

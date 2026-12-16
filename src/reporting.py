@@ -116,6 +116,100 @@ def _metric_value(player, rows):
     return 90.0 * (goals + assists) / minutes, row
 
 
+def _role_metric_kind(position, criterion):
+    name = str(criterion or '').casefold()
+    if position == 'POR' and ('paradas' in name or 'blocajes' in name):
+        return 'save_percentage'
+    if any(x in name for x in ('finalización', 'finalizacion', 'remate', 'llegada al área', 'llegada al area')):
+        return 'goals_per90'
+    if any(x in name for x in ('pase decisivo', 'último pase', 'ultimo pase', 'creación de ocasiones', 'creacion de ocasiones', 'visión y último pase')):
+        return 'assists_per90'
+    if any(x in name for x in ('producción ofensiva', 'produccion ofensiva', 'impacto ofensivo')):
+        return 'goal_involvements_per90'
+    return None
+
+
+def _role_metric_rows(players, stats):
+    rows_by_player = {}
+    for player in players:
+        league_rows = [r for r in stats.get(player['id'], []) if r.get('sample_scope') == 'league']
+        if not league_rows:
+            continue
+        row = max(league_rows, key=lambda r: int(r.get('minutes') or 0))
+        minutes = int(row.get('minutes') or 0)
+        if minutes < 180:
+            continue
+        metrics = _safe_json(row.get('metric_set'))
+        values = {}
+        if player.get('position') == 'POR':
+            save_pct = metrics.get('save_percentage')
+            faced = metrics.get('shots_on_target_faced')
+            if save_pct is None and row.get('saves') is not None and metrics.get('goals_conceded') is not None:
+                saves = int(row.get('saves') or 0)
+                conceded = int(metrics.get('goals_conceded') or 0)
+                faced = saves + conceded
+                if faced:
+                    save_pct = 100.0 * saves / faced
+            if save_pct is not None:
+                values['save_percentage'] = float(save_pct)
+                values['save_sample'] = int(faced or 0)
+        else:
+            goals, assists = row.get('goals'), row.get('assists')
+            if goals is not None:
+                values['goals_per90'] = 90.0 * int(goals or 0) / minutes
+            if assists is not None:
+                values['assists_per90'] = 90.0 * int(assists or 0) / minutes
+            if goals is not None and assists is not None:
+                values['goal_involvements_per90'] = 90.0 * (int(goals or 0) + int(assists or 0)) / minutes
+        rows_by_player[player['id']] = {'row': row, 'minutes': minutes, 'values': values}
+    cohorts = defaultdict(list)
+    for player in players:
+        item = rows_by_player.get(player['id'])
+        if item:
+            for metric, value in item['values'].items():
+                if metric != 'save_sample':
+                    cohorts[(player.get('position'), metric)].append((player['id'], value))
+    percentiles = {}
+    for (position, metric), cohort in cohorts.items():
+        ordered = sorted(cohort, key=lambda item: item[1])
+        n = len(ordered)
+        for rank, (player_id, _) in enumerate(ordered):
+            percentiles[(player_id, metric)] = 0.5 if n == 1 else (rank + 1) / (n + 1)
+    return rows_by_player, percentiles, cohorts
+
+
+def _build_role_criterion_scores(player, profile, metric_item, percentiles, cohorts):
+    result = {}
+    for criterion in profile['criteria']:
+        name = criterion['criterion']
+        kind = _role_metric_kind(player.get('position'), name)
+        item = metric_item or {}
+        row = item.get('row') or {}
+        value = (item.get('values') or {}).get(kind) if kind else None
+        pct = percentiles.get((player['id'], kind)) if kind and value is not None else None
+        sample = item.get('values', {}).get('save_sample', 0) if kind == 'save_percentage' else item.get('minutes', 0)
+        cohort_size = len(cohorts.get((player.get('position'), kind), [])) if kind else 0
+        enough_sample = sample >= 20 if kind == 'save_percentage' else sample >= 180
+        score, status = None, 'insufficient_evidence'
+        if value is not None and pct is not None and enough_sample:
+            reliability = min(1.0, float(sample) / (40.0 if kind == 'save_percentage' else 900.0))
+            score = round(5.0 + ((1.0 + 9.0 * pct) - 5.0) * reliability, 2)
+            status = 'scored_proxy'
+        explanations = {
+            'save_percentage': 'Porcentaje de paradas publicado; proxy bajo palos. No mide colocación, blocaje, dificultad del tiro ni uno contra uno.',
+            'goals_per90': 'Goles por 90 minutos; proxy de producción goleadora. No mide xG, calidad de remate ni volumen de ocasiones.',
+            'assists_per90': 'Asistencias por 90 minutos; proxy de pase final. No mide key passes, xA ni calidad de creación.',
+            'goal_involvements_per90': 'Goles + asistencias por 90 minutos; proxy de producción directa, no del juego ofensivo completo.'}
+        result[name] = {'score': score, 'weight': criterion['weight'], 'status': status, 'metric': kind,
+            'raw_value': round(float(value), 4) if value is not None else None,
+            'percentile': round(pct * 100, 1) if pct is not None else None,
+            'sample': int(sample or 0), 'cohort_size': cohort_size,
+            'competition': row.get('competition'), 'provider': row.get('provider'),
+            'source_url': row.get('source_url'),
+            'explanation': explanations.get(kind, 'No hay una estadística pública importada que mida directamente este criterio.')}
+    return result
+
+
 def generate_missing_desk_reports(force=False):
     """Create one source-traceable desk report for each current player; preserve existing reports."""
     players = list_players()
@@ -125,6 +219,7 @@ def generate_missing_desk_reports(force=False):
     for row in list_all_player_season_stats():
         stats[row["player_id"]].append(row)
 
+    role_metric_items, role_percentiles, role_cohorts = _role_metric_rows(players, stats)
     values = {}
     selected_rows = {}
     for player in players:
@@ -147,7 +242,7 @@ def generate_missing_desk_reports(force=False):
     pending_reports = []
     for player in players:
         player_id = player["id"]
-        if not force and existing.get(player_id) == "desk-scout-v12":
+        if not force and existing.get(player_id) == "desk-scout-v13":
             continue
         audit = audits.get(player_id, {})
         stat = selected_rows.get(player_id)
@@ -295,7 +390,7 @@ def generate_missing_desk_reports(force=False):
             "data_limitations": limitations,
             "source_urls": sources,
             "stats_snapshot": stat_summary,
-            "criterion_scores": {item["criterion"]: None for item in profile["criteria"]},
+            "criterion_scores": criterion_scores,
         })
     upsert_player_scouting_reports_bulk(pending_reports)
     created = len(pending_reports)

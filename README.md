@@ -1,3 +1,7 @@
+## Metodología de matriz documental
+
+Consulta [la metodología completa de la matriz documental automática](reports/metodologia_matriz_documental.md), que explica qué indicadores se pueden puntuar con estadísticas públicas, cómo se normalizan y por qué otros permanecen como N/D.
+
 # Football Scouting & Performance Analytics
 
 Plataforma web para organizar scouting individual, evaluaciones, comparativas y observaciones de partidos.

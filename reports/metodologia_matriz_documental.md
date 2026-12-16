@@ -1,7 +1,7 @@
 # Metodología de matriz documental automática
 
 **Corte de datos:** temporada 2026/27, con las líneas estadísticas importadas y contrastadas hasta el 15-12-2026.  
-**Versión del motor:** desk-scout-v13.
+**Versión del motor:** desk-scout-v14.
 
 ## Qué hace esta matriz
 

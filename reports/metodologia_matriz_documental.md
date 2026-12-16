@@ -40,3 +40,16 @@ La comparación por percentiles es relativa a la cohorte de jugadores de esta ba
 - Opta / Stats Perform, definiciones de eventos y controles de calidad: https://optaplayerstats.statsperform.com/en_GB/about
 - Premier League, explicación de estadísticas y recogida de datos Opta: https://www.premierleague.com/en/stats/clarification
 - CIES Football Observatory, clasificación de acciones y perfiles técnicos: https://football-observatory.com/IMG/pdf/perf_glossary_en.pdf
+
+
+## Versión 15 · estimación razonada de todos los criterios
+
+Desde la versión `desk-scout-v15`, cada criterio de la matriz recibe una puntuación provisional 1–10. La jerarquía es:
+
+1. Estadística directa disponible (goles/90, asistencias/90, participaciones de gol/90 o porcentaje de paradas), normalizada frente a la cohorte posicional disponible y contraída según el tamaño de muestra.
+2. Descriptor individual documentado en la ficha (por ejemplo, regate, movilidad, potencia, juego aéreo, asociación o velocidad) cuando guarda relación con la definición del criterio.
+3. Si no existe evidencia individual específica para el criterio, estimación conservadora próxima al valor neutro, con confianza muy baja/baja y explicación explícita.
+
+La puntuación incluye `assessment_type=reasoned_estimate`, estado, confianza, muestra, proveedor, URL y justificación. La etiqueta de estimación significa que no es una medición directa. No se presenta como dato objetivo ni como evaluación de vídeo. El volumen de minutos afecta a la confianza y a la contracción de la nota; no concede calidad por sí mismo.
+
+**Importante:** una estimación subjetiva y trazable puede servir para priorizar jugadores y orientar el scouting, pero no convierte variables como velocidad máxima, escaneo, comunicación o posicionamiento en hechos medidos. Esas dimensiones deben validarse con vídeo o tracking cuando sea posible.

@@ -492,16 +492,22 @@ elif page == "Informes de scouting":
     for report in reports:
         player = players_by_id.get(report["player_id"], {})
         snap = report.get("stats_snapshot") or {}
+        criteria = report.get("criterion_scores") or {}
+        scored = [(float(v["score"]), float(v.get("weight") or 0)) for v in criteria.values() if isinstance(v, dict) and v.get("score") is not None]
+        matrix_weight = sum(weight for _, weight in scored)
+        matrix_score = round(sum(score * weight for score, weight in scored) / matrix_weight, 2) if matrix_weight else None
         report_rows.append({
             "Jugador": player.get("name", ""),
             "Equipo": player.get("team", ""),
             "Posición": player.get("position", ""),
             "Rol de trabajo": report.get("role", ""),
+            "Matriz documental parcial": matrix_score,
+            "Cobertura matriz": f'{matrix_weight:.0f}%',
             "Índice estadístico": report.get("current_level_score"),
             "PJ": snap.get("appearances"),
             "Minutos": snap.get("minutes"),
             "Confianza": CONFIDENCE_LABELS.get(report.get("confidence", "low"), "Baja"),
-            "Cobertura": f'{report.get("evidence_coverage", 0)}%',
+            "Cobertura ficha": f'{report.get("evidence_coverage", 0)}%',
             "Prioridad de vídeo": PRIORITY_LABELS.get(report.get("recommendation", "insufficient_evidence"), "Evidencia insuficiente"),
         })
     report_df = pd.DataFrame(report_rows)
@@ -561,6 +567,17 @@ elif page == "Informes de scouting":
         st.dataframe(season_df, use_container_width=True, hide_index=True)
     st.markdown("#### Limitaciones y alertas de auditoría")
     for item in selected_report.get("data_limitations", []): st.warning(item)
+    st.markdown("#### Matriz documental automática")
+    selected_criteria = selected_report.get("criterion_scores") or {}
+    st.dataframe(pd.DataFrame([{
+        "Indicador": name,
+        "Nota documental": f'{item.get("score")}/10' if item.get("score") is not None else "N/D",
+        "Peso": f'{item.get("weight", 0)}%',
+        "Métrica": item.get("metric") or "Sin métrica directa",
+        "Proveedor": item.get("provider") or "—",
+        "Fuente": item.get("source_url") or "—",
+        "Evidencia": item.get("explanation") or "",
+    } for name, item in selected_criteria.items()]), use_container_width=True, hide_index=True)
     st.markdown("#### Fuentes utilizadas")
     for url in selected_report.get("source_urls", []): st.markdown(f"- [{url}]({url})")
 

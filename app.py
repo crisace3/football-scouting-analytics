@@ -481,6 +481,7 @@ elif page == "Matriz por posición":
                 st.dataframe(breakdown, use_container_width=True, hide_index=True)
 
 elif page == "Informes de scouting":
+    from src.role_profiles import get_role_profile
     st.subheader("Player intelligence · informes de la plantilla")
     st.caption("Cada dossier separa datos contrastados, inferencias de escritorio y aspectos que requieren vídeo. El índice estadístico parcial solo se muestra cuando existe una muestra utilizable; no equivale a una nota global del jugador.")
     if st.button("Actualizar dossiers con los datos más recientes"):
@@ -493,7 +494,9 @@ elif page == "Informes de scouting":
         player = players_by_id.get(report["player_id"], {})
         snap = report.get("stats_snapshot") or {}
         criteria = report.get("criterion_scores") or {}
-        scored = [(float(v["score"]), float(v.get("weight") or 0)) for v in criteria.values() if isinstance(v, dict) and v.get("score") is not None]
+        profile = get_role_profile(player.get("position"), report.get("role"))
+        profile_weights = {item["criterion"]: float(item["weight"]) for item in profile["criteria"]}
+        scored = [(float(v["score"]), float(v.get("weight") or profile_weights.get(k) or 0)) for k, v in criteria.items() if isinstance(v, dict) and v.get("score") is not None]
         matrix_weight = sum(weight for _, weight in scored)
         matrix_score = round(sum(score * weight for score, weight in scored) / matrix_weight, 2) if matrix_weight else None
         report_rows.append({
@@ -569,10 +572,12 @@ elif page == "Informes de scouting":
     for item in selected_report.get("data_limitations", []): st.warning(item)
     st.markdown("#### Matriz documental automática")
     selected_criteria = selected_report.get("criterion_scores") or {}
+    selected_profile = get_role_profile(selected_player.get("position"), selected_report.get("role"))
+    selected_weights = {item["criterion"]: item["weight"] for item in selected_profile["criteria"]}
     st.dataframe(pd.DataFrame([{
         "Indicador": name,
         "Nota documental": f'{item.get("score")}/10' if item.get("score") is not None else "N/D",
-        "Peso": f'{item.get("weight", 0)}%',
+        "Peso": f'{item.get("weight", selected_weights.get(name, 0))}%',
         "Métrica": item.get("metric") or "Sin métrica directa",
         "Proveedor": item.get("provider") or "—",
         "Fuente": item.get("source_url") or "—",

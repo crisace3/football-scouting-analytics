@@ -339,9 +339,7 @@ elif page == "Matriz por posición":
 
     st.subheader("Matriz de scouting por posición y rol")
     st.caption(
-        "La matriz documental muestra notas derivadas de estadísticas públicas cuando existe una métrica que "
-        "representa directamente el criterio. Los criterios sin dato compatible aparecen como N/D, nunca se "
-        "rellenan con estimaciones. La evaluación observacional sigue separada."
+        "La matriz muestra una estimación razonada de cada criterio, combinando estadísticas públicas, perfil individual contrastado y contexto del rol. Cada nota incluye nivel de confianza y explicación; no equivale a observación de vídeo."
     )
     if not players:
         st.info("Primero registra un jugador en la sección Jugadores.")
@@ -389,7 +387,7 @@ elif page == "Matriz por posición":
             matrix = matrix.rename(columns={"criterion": "Indicador", "description": "Qué observar"})
             st.dataframe(matrix[["Indicador", "Qué observar", "Peso"]], use_container_width=True, hide_index=True)
 
-            st.markdown("#### Valoración documental automática · datos públicos")
+            st.markdown("#### Valoración técnica estimada · estadísticas y perfil contrastado")
             desk_scores = (desk or {}).get("criterion_scores") or {}
             documentary_rows = []
             weighted_sum = 0.0
@@ -420,9 +418,7 @@ elif page == "Matriz por posición":
 
             st.markdown("#### Barras de rendimiento documental por criterio")
             st.caption(
-                "Estas barras se calculan con estadísticas públicas trazables y muestran únicamente criterios "
-                "con evidencia compatible. N/D significa que no existe una métrica directa suficiente; no se "
-                "sustituye por una nota neutra de 5."
+                "Cada barra contiene una estimación razonada sobre 10. Cuando existe una estadística directa, tiene prioridad; cuando no existe, se estima prudentemente a partir del perfil individual contrastado y se reduce la confianza. No es una nota observacional de vídeo."
             )
             for criterion in profile["criteria"]:
                 name = criterion["criterion"]

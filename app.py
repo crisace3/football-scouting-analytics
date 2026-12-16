@@ -71,38 +71,47 @@ with st.sidebar:
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-:root { --scout-bg:#07111f; --scout-panel:#101e30; --scout-line:#22364d; --scout-accent:#a3e635; --scout-cyan:#38bdf8; --scout-muted:#91a4ba; }
-.stApp { background:radial-gradient(ellipse at 82% -10%,rgba(56,189,248,.12),transparent 34%),linear-gradient(180deg,#07111f 0%,#091727 55%,#07111f 100%); color:#e8f0f8; font-family:'DM Sans',sans-serif; }
-[data-testid="stHeader"] { background:rgba(7,17,31,.72); }
-[data-testid="stSidebar"] { background:linear-gradient(180deg,#081321 0%,#0d1b2b 100%); border-right:1px solid #20344a; }
-[data-testid="stSidebar"] * { color:#dce7f3; }
-[data-testid="stSidebar"] [data-testid="stRadio"] label { padding:8px 10px; border-radius:9px; }
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background:#172a40; }
-h1,h2,h3,h4 { font-family:'Manrope',sans-serif!important; letter-spacing:-.035em; color:#f3f7fb!important; }
-[data-testid="stMetric"] { background:linear-gradient(145deg,rgba(20,39,59,.96),rgba(12,27,43,.96)); border:1px solid #29415b; border-radius:14px; padding:16px 18px; box-shadow:0 12px 30px rgba(0,0,0,.14); }
-[data-testid="stMetricLabel"] { color:#9fb2c7!important; font-size:.78rem!important; text-transform:uppercase; letter-spacing:.08em; }
-[data-testid="stMetricValue"] { color:#f4f8fc!important; font-family:'Manrope',sans-serif; }
-.stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button { border:1px solid #a3e635!important; background:#a3e635!important; color:#0a1724!important; font-weight:800!important; border-radius:9px!important; }
-.stButton>button:hover,.stDownloadButton>button:hover { background:#c5f56c!important; border-color:#c5f56c!important; }
-[data-testid="stTextInput"] input,[data-testid="stTextArea"] textarea,[data-testid="stSelectbox"] div[data-baseweb="select"],[data-testid="stNumberInput"] input { background:#0d1c2d!important; border-color:#29415b!important; color:#edf5fc!important; }
-[data-testid="stDataFrame"],[data-testid="stTable"] { border:1px solid #243b53; border-radius:12px; overflow:hidden; }
-hr { border-color:#263c52!important; }
-[data-testid="stExpander"] { border:1px solid #263d55!important; border-radius:12px!important; background:rgba(16,30,48,.55); }
-.scout-brand { padding:14px 10px 22px; border-bottom:1px solid #20354a; margin-bottom:18px; }
-.scout-brand-mark { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,#a3e635,#38bdf8); color:#081321; font-size:21px; font-weight:900; margin-right:10px; vertical-align:middle; }
-.scout-brand-name { display:inline-block; vertical-align:middle; font:800 14px Manrope,sans-serif; letter-spacing:.06em; color:#f2f7fc; }
-.scout-brand-sub { margin:9px 0 0 49px; color:#8da4ba; font-size:10px; letter-spacing:.19em; text-transform:uppercase; }
-.scout-hero { padding:22px 26px; border:1px solid #2a435d; border-radius:17px; background:linear-gradient(110deg,rgba(17,37,57,.98),rgba(10,27,44,.88)); box-shadow:0 18px 48px rgba(0,0,0,.18); margin:4px 0 22px; }
-.scout-kicker { color:#a3e635; text-transform:uppercase; font-size:10px; letter-spacing:.22em; font-weight:800; }
-.scout-hero-title { font:800 clamp(23px,3vw,34px) Manrope,sans-serif; color:#f5f8fc; margin:5px 0 3px; letter-spacing:-.04em; }
-.scout-hero-copy { color:#a6b8ca; font-size:13px; }
-.scout-section { color:#a3e635; font-size:10px; letter-spacing:.18em; font-weight:800; text-transform:uppercase; margin:16px 0 7px; }
-.scout-card { background:linear-gradient(145deg,#13263b,#0d1b2b); border:1px solid #2a4158; border-radius:14px; padding:17px 18px; margin:7px 0; }
-.scout-card-title { color:#f2f7fc; font:700 15px Manrope,sans-serif; }
-.scout-muted { color:#9db0c4; font-size:12px; }
-.scout-score { color:#a3e635; font:800 30px Manrope,sans-serif; }
-a { color:#7dd3fc!important; }
-.scout-footer { border-top:1px solid #20354a; margin-top:42px; padding:16px 2px 6px; color:#71869b; font-size:10px; letter-spacing:.16em; text-transform:uppercase; }
+:root{--fm-bg:#071522;--fm-panel:#102638;--fm-line:#315168;--fm-green:#9bd34a;--fm-text:#eaf1f5}
+.stApp{background:linear-gradient(180deg,#071522,#0b2030 55%,#071522);color:var(--fm-text);font-family:'DM Sans',sans-serif}
+[data-testid="stHeader"]{background:rgba(7,21,34,.92)}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#091a29,#10283a);border-right:1px solid #29465b}
+[data-testid="stSidebar"] *{color:#e4edf2}
+[data-testid="stSidebar"] [data-testid="stRadio"]>label{color:#9fb4c0!important;font-size:.72rem!important;font-weight:800!important;letter-spacing:.13em!important}
+[data-testid="stSidebar"] [role="radiogroup"]{gap:5px}
+[data-testid="stSidebar"] [role="radiogroup"] label{padding:9px 11px;border:1px solid transparent;border-radius:8px;background:rgba(255,255,255,.025)}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:#1b3a4e;border-color:#36566a}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:linear-gradient(90deg,rgba(155,211,74,.18),rgba(155,211,74,.05));border-color:#6e9e3b;box-shadow:inset 3px 0 #9bd34a}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif!important;letter-spacing:-.025em;color:#f2f6f8!important}
+h1{font-size:1.9rem!important}h2{font-size:1.45rem!important}h3{font-size:1.12rem!important}
+[data-testid="stMetric"]{background:linear-gradient(145deg,#173247,#102638);border:1px solid #315168;border-radius:10px;padding:14px 16px}
+[data-testid="stMetricLabel"]{color:#a9bdc8!important;font-size:.72rem!important;text-transform:uppercase;letter-spacing:.09em}
+[data-testid="stMetricValue"]{color:#f4f8fa!important;font-family:'Manrope',sans-serif}
+.stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button{border:1px solid #9bd34a!important;background:#9bd34a!important;color:#102130!important;font-weight:800!important;border-radius:7px!important}
+[data-testid="stTextInput"] input,[data-testid="stTextArea"] textarea,[data-testid="stSelectbox"] div[data-baseweb="select"],[data-testid="stNumberInput"] input{background:#0d2030!important;border-color:#34546a!important;color:#edf4f7!important}
+[data-testid="stDataFrame"],[data-testid="stTable"]{border:1px solid #2b485d;border-radius:9px;overflow:hidden;background:#102437}
+[data-testid="stDataFrame"] [role="columnheader"]{background:#1b394d!important;color:#dce8ed!important;font-weight:800!important}
+[data-testid="stDataFrame"] [role="gridcell"]{color:#e0e9ed!important}
+[data-testid="stTabs"] button{color:#aebfc8!important;font-weight:700!important}
+[data-testid="stTabs"] button[aria-selected="true"]{color:#b5e66c!important;border-bottom-color:#9bd34a!important}
+[data-testid="stExpander"]{border:1px solid #2b485d!important;border-radius:9px!important;background:rgba(16,36,55,.7)}
+[data-testid="stProgress"]>div>div{background:#9bd34a!important}
+hr{border-color:#29465b!important}
+.scout-brand{padding:14px 10px 20px;border-bottom:1px solid #29465b;margin-bottom:17px}
+.scout-brand-mark{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#9bd34a,#d2e89c);color:#102130;font-size:21px;font-weight:900;margin-right:10px;vertical-align:middle}
+.scout-brand-name{display:inline-block;vertical-align:middle;font:800 14px Manrope,sans-serif;letter-spacing:.06em;color:#f2f7fa}
+.scout-brand-sub{margin:9px 0 0 49px;color:#93aab7;font-size:10px;letter-spacing:.15em;text-transform:uppercase}
+.scout-hero{padding:17px 22px;border:1px solid #315168;border-left:4px solid #9bd34a;border-radius:9px;background:linear-gradient(100deg,#173449,#102638);margin:4px 0 22px}
+.scout-kicker{color:#b5e66c;text-transform:uppercase;font-size:10px;letter-spacing:.18em;font-weight:800}
+.scout-hero-title{font:800 clamp(21px,2.7vw,30px) Manrope,sans-serif;color:#f5f8fa;margin:5px 0 3px}
+.scout-hero-copy{color:#b0c1ca;font-size:13px}
+.scout-section{color:#b5e66c;font-size:10px;letter-spacing:.16em;font-weight:800;text-transform:uppercase;margin:13px 0 7px}
+.scout-card{background:linear-gradient(145deg,#173247,#102638);border:1px solid #315168;border-radius:10px;padding:16px 18px;margin:7px 0}
+.scout-card-title{color:#f2f7fa;font:700 15px Manrope,sans-serif}.scout-muted{color:#a8bbc5;font-size:12px}
+.scout-score{color:#b5e66c;font:800 29px Manrope,sans-serif}
+.scout-player-strip{background:#122b3e;border:1px solid #315168;border-radius:9px;padding:12px 15px;margin:5px 0 16px}
+.scout-player-name{color:#f5f8fa;font:800 18px Manrope,sans-serif}.scout-player-meta{color:#a9bdc8;font-size:12px;margin-top:3px}
+.scout-footer{border-top:1px solid #29465b;margin-top:38px;padding:15px 2px 6px;color:#8097a5;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+a{color:#b5d98a!important}
 </style>
 <div class="scout-brand"><span class="scout-brand-mark">S</span><span class="scout-brand-name">SCOUTING<br>INTELLIGENCE</span><div class="scout-brand-sub">Recruitment · Performance · Analysis</div></div>
 <div class="scout-hero"><div class="scout-kicker">Performance & recruitment department</div><div class="scout-hero-title">FOOTBALL SCOUTING INTELLIGENCE</div><div class="scout-hero-copy">Player intelligence · Role profiling · Evidence-led recruitment</div></div>
@@ -281,58 +290,98 @@ elif page == "Jugadores":
         st.info("No hay jugadores registrados todavía.")
 
 elif page == "Evaluación técnica":
-    st.subheader("Evaluación técnica · ficha individual")
-    st.caption("El informe de escritorio resume fuentes y rendimiento público. La evaluación observacional se registra aparte y solo debe completarse tras revisar partidos.")
+    st.subheader("Evaluación técnica")
+    st.caption("Ficha individual con datos de contexto, matriz estimada y evaluación observacional claramente diferenciadas.")
     if not players:
-        st.info("Primero registra un jugador.")
+        st.info("Primero registra un jugador en la sección Jugadores.")
     else:
-        chosen = st.selectbox("Jugador", players, format_func=lambda p: f'{p["name"]} — {p["team"] or "Sin equipo"}')
-        desk = reports_by_id.get(chosen["id"])
-        if desk:
-            score_label = f'{desk["current_level_score"]:.2f}/10' if desk.get("current_level_score") is not None else "N/D"
-            st.markdown(f"""
-            <div class="scout-card">
-              <div class="scout-section">Informe de escritorio · {CONFIDENCE_LABELS.get(desk.get("confidence","low"), "Baja")} confianza</div>
-              <div class="scout-card-title">{chosen["name"]} · {desk.get("role","Rol pendiente")}</div>
-              <div class="scout-score">{score_label}</div>
-              <div class="scout-muted">Índice parcial de producción ofensiva (jugadores de campo) o rendimiento de portería, comparado con la muestra disponible de la misma posición. No mide la calidad global ni sustituye el vídeo.</div>
-              <p>{desk.get("technical_summary","")}</p>
-              <p class="scout-muted">{desk.get("evidence_summary","")}</p>
-            </div>
-            """, unsafe_allow_html=True)
-            with st.expander("Fortalezas, prioridades y limitaciones del informe"):
-                st.markdown("**Fortalezas documentadas**")
-                for item in desk.get("strengths", []): st.write("• " + item)
-                st.markdown("**A validar en vídeo**")
-                for item in desk.get("development_priorities", []): st.write("• " + item)
-                st.markdown("**Limitaciones**")
-                for item in desk.get("data_limitations", []): st.write("• " + item)
-                st.markdown("**Fuentes**")
-                for url in desk.get("source_urls", []): st.markdown(f"- [{url}]({url})")
-        st.caption("La siguiente evaluación es observacional. Puntúa solo tras revisar vídeo o partidos en directo.")
-        with st.form("evaluation"):
-            scores = {}
-            cols = st.columns(2)
-            for i, (field, label) in enumerate(CATEGORY_FIELDS.items()):
-                with cols[i % 2]:
-                    scores[field] = st.slider(label, 1, 10, 5)
-            evaluator = st.text_input("Analista")
-            context = st.text_input("Contexto (rival, fecha, competición)")
-            comments = st.text_area("Observaciones cualitativas")
-            save_eval = st.form_submit_button("Guardar evaluación", type="primary")
-            if save_eval:
-                add_evaluation(chosen["id"], scores, evaluator, context, comments)
-                st.success("Evaluación guardada.")
-                st.rerun()
-        history = get_evaluations(chosen["id"])
-        if history:
-            st.markdown("#### Historial de evaluaciones")
-            hist = pd.DataFrame(history)
-            st.dataframe(hist, use_container_width=True, hide_index=True)
-            latest = history[0]
-            vals = {k: latest[k] for k in CATEGORY_FIELDS}
-            st.metric("Valoración global de la última evaluación", f'{calculate_overall(vals):.1f}/10')
-
+        labels = {f'{p["name"]} · {p.get("position") or "Sin posición"} · {p.get("team") or "Sin equipo"}': p for p in players}
+        selected = st.selectbox("Jugador", list(labels), key="technical_player")
+        chosen = labels[selected]
+        desk = reports_by_id.get(chosen["id"], {})
+        from src.role_profiles import get_role_profile
+        pos = chosen.get("position")
+        role = desk.get("role") or "Rol pendiente"
+        profile = get_role_profile(pos, role) if pos in ("POR","DFC","LD","LI","MC","MCD","MP","ED","EI","DC") else None
+        snap = desk.get("stats_snapshot") or {}
+        st.markdown(f'<div class="scout-player-strip"><div class="scout-player-name">{chosen["name"]}</div><div class="scout-player-meta">{chosen.get("team") or "Equipo pendiente"} · {pos or "Posición pendiente"} · {chosen.get("age") or "Edad no registrada"} años · {chosen.get("competition") or "Competición pendiente"} · Rol: {role}</div></div>', unsafe_allow_html=True)
+        m1,m2,m3,m4=st.columns(4)
+        m1.metric("Índice estadístico parcial",f'{float(desk["current_level_score"]):.2f}/10' if desk.get("current_level_score") is not None else "Sin índice")
+        m2.metric("Confianza del informe",CONFIDENCE_LABELS.get(desk.get("confidence","low"),"Baja"))
+        m3.metric("Partidos en muestra",snap.get("appearances") if snap.get("appearances") is not None else "N/D")
+        m4.metric("Minutos en muestra",snap.get("minutes") if snap.get("minutes") is not None else "N/D")
+        st.caption("Las puntuaciones de matriz son estimaciones razonadas a partir de estadísticas y perfiles públicos. No son observaciones de vídeo ni una nota global objetiva.")
+        t1,t2,t3,t4=st.tabs(["Perfil y evidencia","Matriz estimada","Evaluación observacional","Historial"])
+        with t1:
+            l,r=st.columns(2)
+            with l:
+                st.markdown("#### Resumen técnico")
+                st.write(desk.get("technical_summary") or "Sin resumen técnico.")
+                st.markdown("#### Fortalezas documentadas")
+                for item in desk.get("strengths") or []: st.markdown(f"- {item}")
+                st.markdown("#### Perfil táctico")
+                st.write(desk.get("tactical_summary") or "Pendiente de ampliar con observación.")
+            with r:
+                st.markdown("#### Estadísticas de temporada")
+                lines=snap.get("all_competitions") or ([snap] if snap else [])
+                if lines:
+                    stat_df=pd.DataFrame([{"Temporada":x.get("season") or "—","Competición":x.get("competition") or "—","Equipo":x.get("team") or chosen.get("team") or "—","Partidos":x.get("appearances"),"Titularidades":x.get("starts"),"Minutos":x.get("minutes"),"Goles":x.get("goals"),"Asistencias":x.get("assists"),"Proveedor":x.get("provider") or "—"} for x in lines])
+                    st.dataframe(stat_df,use_container_width=True,hide_index=True)
+                else: st.info("No hay estadísticas de temporada importadas.")
+                st.markdown("#### Aspectos a comprobar en vídeo")
+                for item in desk.get("development_priorities") or []: st.markdown(f"- {item}")
+            st.markdown("#### Limitaciones")
+            for item in desk.get("data_limitations") or []: st.warning(item)
+            st.markdown("#### Fuentes")
+            if desk.get("source_urls"):
+                for url in desk["source_urls"]: st.markdown(f"- [Consultar fuente]({url})")
+            else: st.caption("Sin enlaces de fuente asociados.")
+        with t2:
+            if not profile: st.warning("No hay perfil posicional disponible.")
+            else:
+                st.markdown(f'#### {profile["name"]}')
+                st.write(profile["description"])
+                scores=desk.get("criterion_scores") or {}
+                rows=[]; total=0.0; weight_total=0.0
+                for c in profile["criteria"]:
+                    name=c["criterion"]; item=scores.get(name) or {}; score=item.get("score"); weight=float(c["weight"])
+                    if score is not None: total+=float(score)*weight; weight_total+=weight
+                    rows.append({"Criterio":name,"Valoración":f"{float(score):.1f}/10" if score is not None else "Pendiente","Peso":f"{weight:.0f}%","Confianza":{"low":"Baja","medium":"Media","high":"Alta"}.get(item.get("confidence"),"Baja"),"Base de estimación":item.get("metric") or "Perfil público / estimación prudente","Muestra":item.get("sample") or "—","Proveedor":item.get("provider") or "—"})
+                if weight_total:
+                    st.metric("Media ponderada estimada",f"{total/weight_total:.2f}/10")
+                    st.caption(f"Cobertura ponderada: {weight_total:.0f}% de los pesos del rol. No equivale a una calificación observacional.")
+                st.dataframe(pd.DataFrame(rows),use_container_width=True,hide_index=True)
+                st.markdown("#### Barras por criterio")
+                for c in profile["criteria"]:
+                    name=c["criterion"]; item=scores.get(name) or {}; score=item.get("score")
+                    st.markdown(f'**{name}** · {f"{float(score):.1f}/10" if score is not None else "Pendiente"} · peso {c["weight"]}%')
+                    st.progress(max(0.0,min(1.0,float(score)/10)) if score is not None else 0.0)
+                    confidence={"low":"Baja","medium":"Media","high":"Alta"}.get(item.get("confidence"),"Baja")
+                    st.caption(f'{item.get("explanation") or "Sin explicación registrada."} Confianza: {confidence} · {item.get("metric") or "Estimación de perfil"} · muestra {item.get("sample") or "no disponible"}.')
+                    if item.get("source_url"): st.markdown(f'[Fuente: {item.get("provider") or "consultar proveedor"}]({item["source_url"]})')
+        with t3:
+            st.warning("Registro manual independiente. Puntúa solo después de revisar partidos completos o secuencias de vídeo.")
+            history=get_evaluations(chosen["id"]); latest=history[0] if history else {}
+            with st.form("evaluation"):
+                scores={}; cols=st.columns(2)
+                for i,(field,label) in enumerate(CATEGORY_FIELDS.items()):
+                    default=int(round(float(latest.get(field,5)))) if latest.get(field) is not None else 5
+                    with cols[i%2]: scores[field]=st.slider(label,1,10,max(1,min(10,default)),key=f"technical_{chosen['id']}_{field}")
+                evaluator=st.text_input("Analista responsable",value=latest.get("evaluator") or "")
+                context=st.text_input("Contexto (partido, rival, fecha y competición)")
+                comments=st.text_area("Observaciones cualitativas")
+                st.caption("Si no existe una evaluación anterior, el 5 es solo el valor inicial del formulario; no es una nota asignada al jugador.")
+                if st.form_submit_button("Guardar evaluación observacional",type="primary"):
+                    add_evaluation(chosen["id"],scores,evaluator.strip(),context.strip(),comments.strip())
+                    st.success("Evaluación observacional guardada."); st.rerun()
+        with t4:
+            history=get_evaluations(chosen["id"])
+            if history:
+                rows=[{"Fecha":x.get("created_at") or "—","Analista":x.get("evaluator") or "—","Contexto":x.get("context") or "—","Técnica":x.get("technical"),"Táctica":x.get("tactical"),"Físico":x.get("physical"),"Mental":x.get("mental"),"Toma de decisiones":x.get("decision_making"),"Valoración global":x.get("overall")} for x in history]
+                st.dataframe(pd.DataFrame(rows),use_container_width=True,hide_index=True)
+                latest=history[0]; vals={k:latest[k] for k in CATEGORY_FIELDS}
+                st.metric("Última valoración global observacional",f'{calculate_overall(vals):.2f}/10')
+            else: st.info("Este jugador todavía no tiene evaluaciones observacionales guardadas.")
 
 elif page == "Matriz por posición":
     from src.role_profiles import POSITIONS, get_roles, get_role_profile

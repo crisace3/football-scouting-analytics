@@ -661,34 +661,193 @@ elif page == "Informes de scouting":
     for url in selected_report.get("source_urls", []): st.markdown(f"- [{url}]({url})")
 
 elif page == "Comparador":
-    st.subheader("Comparación de futbolistas")
+    st.subheader("Comparador de jugadores")
+    st.caption("Compara dos fichas completas: estadísticas, matriz por posición, evaluación técnica e informe de scouting.")
     if len(players) < 2:
-        st.info("Registra al menos dos jugadores para compararlos.")
+        st.info("Registra al menos dos jugadores para utilizar el comparador.")
     else:
-        labels = {f'{p["name"]} — {p["position"]} ({p["team"] or "Sin equipo"})': p for p in players}
-        chosen_labels = st.multiselect("Selecciona entre 2 y 5 jugadores", list(labels), default=list(labels)[:2], max_selections=5)
-        if len(chosen_labels) >= 2:
-            selected_players = [labels[x] for x in chosen_labels]
-            rows = []
-            for p in selected_players:
-                evs = get_evaluations(p["id"])
-                row = {"Jugador": p["name"], "Equipo": p["team"], "Posición": p["position"]}
-                if evs:
-                    for field, label in CATEGORY_FIELDS.items():
-                        row[label] = evs[0][field]
-                else:
-                    for label in CATEGORY_FIELDS.values():
-                        row[label] = None
-                rows.append(row)
-            comp = pd.DataFrame(rows)
-            st.dataframe(comp, use_container_width=True, hide_index=True)
-            numeric = list(CATEGORY_FIELDS.values())
-            if comp[numeric].notna().any().any():
-                long = comp.melt(id_vars=["Jugador"], value_vars=numeric, var_name="Dimensión", value_name="Valor")
-                st.plotly_chart(px.line_polar(long, r="Valor", theta="Dimensión", color="Jugador", line_close=True, range_r=[0, 10]), use_container_width=True)
-            else:
-                st.info("Guarda al menos una evaluación por jugador para ver el gráfico comparativo.")
+        labels = {f'{p["name"]} · {p.get("position") or "Sin posición"} · {p.get("team") or "Sin equipo"} · #{p["id"]}': p for p in players}
+        options = list(labels)
+        ca, cb = st.columns(2)
+        with ca:
+            st.markdown("#### Jugador A")
+            la = st.selectbox("Buscar jugador A", options, key="compare_player_a")
+        with cb:
+            st.markdown("#### Jugador B")
+            lb = st.selectbox("Buscar jugador B", options, index=min(1,len(options)-1), key="compare_player_b")
+        pa, pb = labels[la], labels[lb]
+        if pa["id"] == pb["id"]:
+            st.warning("Selecciona dos jugadores diferentes.")
+        else:
+            from src.role_profiles import get_role_profile, get_roles
+            def number(value):
+                try: return float(value) if value is not None and value != "" else None
+                except (TypeError, ValueError): return None
+            def text_value(value):
+                if value is None or value == "": return "No disponible"
+                if isinstance(value, (list, tuple)): return " · ".join(str(x) for x in value) if value else "No disponible"
+                return str(value)
+            def bundle(player):
+                report = reports_by_id.get(player["id"], {}) or {}
+                evaluations = get_evaluations(player["id"])
+                role_evaluations = get_role_evaluations(player["id"])
+                stats = get_player_season_stats(player["id"])
+                pos = player.get("position")
+                roles = get_roles(pos) if pos in ("POR","DFC","LD","LI","MC","MCD","MP","ED","EI","DC") else []
+                role = report.get("role") if report.get("role") in roles else (roles[0] if roles else "Rol general")
+                profile = get_role_profile(pos, role) if roles else None
+                saved_scores = report.get("criterion_scores") or {}
+                matrix = []
+                if profile:
+                    for criterion in profile["criteria"]:
+                        name = criterion["criterion"]; item = saved_scores.get(name) or {}
+                        matrix.append({
+                            "Criterio":name, "Nota":number(item.get("score")),
+                            "Peso (%)":number(item.get("weight",criterion.get("weight"))),
+                            "Confianza":{"low":"Baja","medium":"Media","high":"Alta"}.get(item.get("confidence"),"Baja"),
+                            "Base":item.get("metric") or "Perfil público / estimación",
+                            "Tipo":{"statistical":"Estadística directa","statistical_plus_estimate":"Estadística + estimación","reasoned_estimate":"Estimación razonada","estimate_low_sample":"Muestra reducida"}.get(item.get("assessment_type"),"Estimación documental"),
+                            "Muestra":item.get("sample"), "Percentil":item.get("percentile"),
+                            "Explicación":item.get("explanation") or "", "Proveedor":item.get("provider") or "",
+                            "Fuente":item.get("source_url") or "",
+                        })
+                latest = evaluations[0] if evaluations else {}
+                role_eval = next((x for x in role_evaluations if x.get("role") == role), None)
+                manual = [{"Dimensión":label,"Nota":number(latest.get(field))} for field,label in CATEGORY_FIELDS.items()]
+                if role_eval:
+                    for name,value in (role_eval.get("scores") or {}).items():
+                        manual.append({"Dimensión":f"{role} · {name}","Nota":number(value)})
+                stat_rows = []
+                for row in stats:
+                    mins=number(row.get("minutes")); goals=number(row.get("goals")); assists=number(row.get("assists"))
+                    stat_rows.append({
+                        "Temporada":row.get("season") or "—","Competición":row.get("competition") or player.get("competition") or "—",
+                        "Equipo":row.get("team") or player.get("team") or "—","Partidos":row.get("appearances"),
+                        "Titularidades":row.get("starts"),"Minutos":row.get("minutes"),"Goles":row.get("goals"),
+                        "Asistencias":row.get("assists"),"Goles/90":round(goals*90/mins,3) if goals is not None and mins and mins>0 else None,
+                        "Asistencias/90":round(assists*90/mins,3) if assists is not None and mins and mins>0 else None,
+                        "Proveedor":row.get("provider") or "—","Fuente":row.get("source_url") or "",
+                    })
+                return {"player":player,"report":report,"role":role,"profile":profile,"matrix":matrix,
+                        "manual":manual,"latest":latest,"role_eval":role_eval,"stats":stat_rows}
+            a,b=bundle(pa),bundle(pb)
+            st.markdown("---")
+            ca,cb=st.columns(2)
+            for col,item in ((ca,a),(cb,b)):
+                p,r=item["player"],item["report"]
+                with col:
+                    st.markdown(f'<div class="scout-player-strip"><div class="scout-player-name">{p["name"]}</div><div class="scout-player-meta">{p.get("team") or "Equipo pendiente"} · {p.get("position") or "Posición N/D"} · {p.get("age") or "Edad N/D"} años</div></div>',unsafe_allow_html=True)
+                    col1,col2=st.columns(2)
+                    col1.metric("Índice estadístico",f'{float(r["current_level_score"]):.2f}/10' if r.get("current_level_score") is not None else "N/D")
+                    col2.metric("Potencial estimado",f'{float(r["potential_score"]):.2f}/10' if r.get("potential_score") is not None else "N/D")
+                    st.caption(f'Rol: {item["role"]} · Confianza: {CONFIDENCE_LABELS.get(r.get("confidence","low"),"Baja")}')
+            st.markdown("### Resumen de las dos fichas")
+            overview=[]
+            for title,getter in [
+                ("Posición",lambda x:x["player"].get("position")),("Edad",lambda x:x["player"].get("age")),
+                ("Equipo",lambda x:x["player"].get("team")),("Competición",lambda x:x["player"].get("competition")),
+                ("Pierna dominante",lambda x:x["player"].get("foot")),("Rol",lambda x:x["role"]),
+                ("Índice estadístico parcial",lambda x:x["report"].get("current_level_score")),
+                ("Potencial estimado",lambda x:x["report"].get("potential_score")),
+                ("Adecuación al rol",lambda x:x["report"].get("role_fit_score")),
+                ("Cobertura de evidencia",lambda x:x["report"].get("evidence_coverage")),
+                ("Confianza",lambda x:CONFIDENCE_LABELS.get(x["report"].get("confidence","low"),"Baja")),
+                ("Recomendación",lambda x:PRIORITY_LABELS.get(x["report"].get("recommendation","insufficient_evidence"),"Evidencia insuficiente")),
+                ("Fecha del informe",lambda x:x["report"].get("report_date")),
+            ]:
+                overview.append({"Indicador":title,pa["name"]:text_value(getter(a)),pb["name"]:text_value(getter(b))})
+            st.dataframe(pd.DataFrame(overview),use_container_width=True,hide_index=True)
 
+            st.markdown("### Estadísticas de temporada")
+            stats_df=pd.DataFrame([{"Jugador":item["player"]["name"],**row} for item in (a,b) for row in item["stats"]])
+            if not stats_df.empty:
+                st.dataframe(stats_df,use_container_width=True,hide_index=True,column_config={
+                    "Fuente":st.column_config.LinkColumn("Fuente",display_text="Consultar"),
+                    "Goles/90":st.column_config.NumberColumn("Goles/90",format="%.3f"),
+                    "Asistencias/90":st.column_config.NumberColumn("Asistencias/90",format="%.3f")})
+                stat_options=["Goles/90","Asistencias/90","Minutos","Partidos","Goles","Asistencias"]
+                stat_metric=st.selectbox("Indicador del gráfico estadístico",stat_options,key="compare_stat_metric")
+                chart=stats_df[["Jugador","Temporada","Competición",stat_metric]].copy()
+                chart[stat_metric]=pd.to_numeric(chart[stat_metric],errors="coerce")
+                chart=chart.dropna(subset=[stat_metric])
+                if not chart.empty:
+                    chart["Muestra"]=chart["Temporada"].astype(str)+" · "+chart["Competición"].astype(str)
+                    st.plotly_chart(px.bar(chart,x="Muestra",y=stat_metric,color="Jugador",barmode="group",text_auto=".2f",template="plotly_dark",title=stat_metric),use_container_width=True)
+            else:
+                st.info("No hay estadísticas de temporada importadas para estos jugadores.")
+
+            st.markdown("### Matriz por posición")
+            st.caption("Las puntuaciones de matriz son estimaciones documentales basadas en estadísticas y perfiles públicos, no notas observacionales.")
+            ma={x["Criterio"]:x for x in a["matrix"]}; mb={x["Criterio"]:x for x in b["matrix"]}
+            names=list(dict.fromkeys(list(ma)+list(mb)))
+            if names:
+                rows=[]
+                for name in names:
+                    xa,xb=ma.get(name,{}),mb.get(name,{})
+                    rows.append({"Criterio":name,pa["name"]:xa.get("Nota"),pb["name"]:xb.get("Nota"),
+                                 "Peso A":xa.get("Peso (%)"),"Peso B":xb.get("Peso (%)"),
+                                 "Confianza A":xa.get("Confianza","N/D"),"Confianza B":xb.get("Confianza","N/D"),
+                                 "Base A":xa.get("Base","N/D"),"Base B":xb.get("Base","N/D")})
+                matrix_df=pd.DataFrame(rows)
+                st.dataframe(matrix_df,use_container_width=True,hide_index=True)
+                long=matrix_df.melt(id_vars=["Criterio"],value_vars=[pa["name"],pb["name"]],var_name="Jugador",value_name="Nota")
+                long["Nota"]=pd.to_numeric(long["Nota"],errors="coerce"); long=long.dropna(subset=["Nota"])
+                if not long.empty:
+                    st.plotly_chart(px.bar(long,x="Criterio",y="Nota",color="Jugador",barmode="group",range_y=[0,10],text_auto=".1f",template="plotly_dark",title="Comparación de criterios de rol"),use_container_width=True)
+                    if len(names)<=12:
+                        st.plotly_chart(px.line_polar(long,r="Nota",theta="Criterio",color="Jugador",line_close=False,range_r=[0,10],template="plotly_dark",title="Radar de perfiles"),use_container_width=True)
+                with st.expander("Detalle y trazabilidad de cada criterio"):
+                    for item in (a,b):
+                        st.markdown(f'**{item["player"]["name"]} · {item["role"]}**')
+                        if item["matrix"]:
+                            st.dataframe(pd.DataFrame(item["matrix"]),use_container_width=True,hide_index=True,column_config={"Fuente":st.column_config.LinkColumn("Fuente",display_text="Consultar")})
+            else:
+                st.info("No hay matrices posicionales disponibles.")
+
+            st.markdown("### Evaluación técnica")
+            st.caption("La evaluación observacional y la matriz documental se mantienen separadas.")
+            manual_df=pd.DataFrame([{"Dimensión":x["Dimensión"],"Jugador":item["player"]["name"],"Nota":x["Nota"]} for item in (a,b) for x in item["manual"]])
+            if manual_df["Nota"].notna().any():
+                st.dataframe(manual_df.pivot_table(index="Dimensión",columns="Jugador",values="Nota",aggfunc="first").reset_index(),use_container_width=True,hide_index=True)
+                st.plotly_chart(px.bar(manual_df.dropna(subset=["Nota"]),x="Dimensión",y="Nota",color="Jugador",barmode="group",range_y=[0,10],text_auto=".1f",template="plotly_dark",title="Valoraciones técnicas observacionales"),use_container_width=True)
+            else:
+                st.info("No hay evaluaciones técnicas observacionales guardadas todavía.")
+            st.markdown("#### Valoración global observacional")
+            global_rows=[]
+            for item in (a,b):
+                latest=item["latest"]
+                overall=number(latest.get("overall"))
+                if overall is None and latest and all(latest.get(k) is not None for k in CATEGORY_FIELDS):
+                    overall=calculate_overall({k:latest[k] for k in CATEGORY_FIELDS})
+                global_rows.append({"Jugador":item["player"]["name"],"Valoración global":overall,"Analista":latest.get("evaluator") or "—","Contexto":latest.get("context") or "—","Fecha":latest.get("created_at") or "—"})
+            st.dataframe(pd.DataFrame(global_rows),use_container_width=True,hide_index=True)
+
+            st.markdown("### Informe de scouting")
+            report_sections=[
+                ("Resumen técnico","technical_summary"),("Resumen táctico","tactical_summary"),
+                ("Resumen físico","physical_summary"),("Toma de decisiones","decision_summary"),
+                ("Resumen de evidencia","evidence_summary"),("Fortalezas","strengths"),
+                ("Prioridades de desarrollo","development_priorities"),("Limitaciones de datos","data_limitations"),
+            ]
+            report_rows=[{"Apartado":title,pa["name"]:text_value(a["report"].get(key)),pb["name"]:text_value(b["report"].get(key))} for title,key in report_sections]
+            st.dataframe(pd.DataFrame(report_rows),use_container_width=True,hide_index=True)
+            source_cols=st.columns(2)
+            for col,item in zip(source_cols,(a,b)):
+                with col:
+                    st.markdown(f'**Fuentes · {item["player"]["name"]}**')
+                    urls=item["report"].get("source_urls") or []
+                    if urls:
+                        for url in urls: st.markdown(f"- [Consultar fuente]({url})")
+                    else: st.caption("No hay enlaces de fuente asociados.")
+            st.markdown("#### Seguimiento recomendado")
+            follow=[]
+            for item in (a,b):
+                r=item["report"]
+                follow.append({"Jugador":item["player"]["name"],"Prioridad":PRIORITY_LABELS.get(r.get("recommendation","insufficient_evidence"),"Evidencia insuficiente"),
+                               "Confianza":CONFIDENCE_LABELS.get(r.get("confidence","low"),"Baja"),"Cobertura":r.get("evidence_coverage"),
+                               "Fortalezas":text_value(r.get("strengths")),"Desarrollo":text_value(r.get("development_priorities"))})
+            st.dataframe(pd.DataFrame(follow),use_container_width=True,hide_index=True)
+            st.info("Comprueba que las temporadas, competiciones y minutos de exposición sean comparables. Los datos estadísticos, estimaciones documentales y observaciones de vídeo son capas distintas y no deben confundirse.")
 elif page == "Auditoría y estadísticas":
     st.subheader("Control de calidad, trazabilidad y rendimiento")
     st.caption("La ficha solo se considera verificada cuando identidad, fecha de nacimiento, equipo, posición y pie tienen fuentes registradas. Las estadísticas se mantienen separadas por temporada y competición.")

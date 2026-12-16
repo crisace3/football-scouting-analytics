@@ -179,36 +179,119 @@ def _role_metric_rows(players, stats):
 
 
 def _build_role_criterion_scores(player, profile, metric_item, percentiles, cohorts):
-    result = {}
-    for criterion in profile['criteria']:
-        name = criterion['criterion']
-        kind = _role_metric_kind(player.get('position'), name)
-        item = metric_item or {}
-        row = item.get('row') or {}
-        value = (item.get('values') or {}).get(kind) if kind else None
-        pct = percentiles.get((player['id'], kind)) if kind and value is not None else None
-        sample = item.get('values', {}).get('save_sample', 0) if kind == 'save_percentage' else item.get('minutes', 0)
-        cohort_size = len(cohorts.get((player.get('position'), kind), [])) if kind else 0
-        enough_sample = sample >= 20 if kind == 'save_percentage' else sample >= 180
-        score, status = None, 'insufficient_evidence'
-        if value is not None and pct is not None and enough_sample:
-            reliability = min(1.0, float(sample) / (40.0 if kind == 'save_percentage' else 900.0))
-            score = round(5.0 + ((1.0 + 9.0 * pct) - 5.0) * reliability, 2)
-            status = 'scored_proxy'
-        explanations = {
-            'save_percentage': 'Porcentaje de paradas publicado; proxy bajo palos. No mide colocación, blocaje, dificultad del tiro ni uno contra uno.',
-            'goals_per90': 'Goles por 90 minutos; proxy de producción goleadora. No mide xG, calidad de remate ni volumen de ocasiones.',
-            'assists_per90': 'Asistencias por 90 minutos; proxy de pase final. No mide key passes, xA ni calidad de creación.',
-            'goal_involvements_per90': 'Goles + asistencias por 90 minutos; proxy de producción directa, no del juego ofensivo completo.'}
-        result[name] = {'score': score, 'weight': criterion['weight'], 'status': status, 'metric': kind,
-            'raw_value': round(float(value), 4) if value is not None else None,
-            'percentile': round(pct * 100, 1) if pct is not None else None,
-            'sample': int(sample or 0), 'cohort_size': cohort_size,
-            'competition': row.get('competition'), 'provider': row.get('provider'),
-            'source_url': row.get('source_url'),
-            'explanation': explanations.get(kind, 'No hay una estadística pública importada que mida directamente este criterio.')}
-    return result
+    """Build reasoned 1-10 desk estimates for every role criterion.
 
+    Direct statistical proxies take precedence. Remaining criteria receive a
+    transparent, low-confidence scouting estimate from player-specific sourced
+    descriptors, role/position context, age and available competitive exposure.
+    These are explicitly estimates, not observed match grades.
+    """
+    import re
+
+    note = str(player.get("notes") or "").casefold()
+    position = player.get("position")
+    item = metric_item or {}
+    row = item.get("row") or {}
+    minutes = int(item.get("minutes") or 0)
+    apps = int(row.get("appearances") or 0)
+
+    positive = {
+        "pace": ("veloz", "velocidad", "aceleración", "aceleracion", "zancada", "rápido", "rapido", "profundidad", "ataque al espacio"),
+        "dribble": ("regate", "desborde", "1v1", "desequilibrio", "conducción", "conduccion"),
+        "finish": ("goleador", "goleadora", "eficacia goleadora", "remate", "finalización", "finalizacion", "olfato goleador", "potencia de disparo"),
+        "create": ("creatividad", "asociación", "asociacion", "último pase", "ultimo pase", "visión", "vision", "talento asociativo"),
+        "physical": ("potencia física", "potencia fisica", "presencia física", "presencia fisica", "físico", "fisico", "dominante", "fuerza"),
+        "defend": ("duelos", "recuperador", "recuperación", "recuperacion", "defensivo", "anticipación", "anticipacion", "juego aéreo", "juego aereo"),
+        "versatile": ("movilidad", "polivalente", "versátil", "versatil", "recorrido", "transición", "transicion"),
+        "young": ("internacional", "sub-21", "sub 21", "juvenil", "formado"),
+        "keeper": ("paradas", "blocajes", "reflejos", "portero"),
+    }
+    negative = {
+        "limited_sample": minutes < 180,
+    }
+
+    def norm(value):
+        return re.sub(r"[^a-z0-9 ]", " ", str(value).casefold())
+
+    note_norm = norm(note)
+    result = {}
+    for criterion in profile["criteria"]:
+        name = criterion["criterion"]
+        desc = norm(name + " " + criterion.get("description", ""))
+        kind = _role_metric_kind(position, name)
+        value = (item.get("values") or {}).get(kind) if kind else None
+        pct = percentiles.get((player["id"], kind)) if kind and value is not None else None
+        sample = item.get("values", {}).get("save_sample", 0) if kind == "save_percentage" else minutes
+        cohort_size = len(cohorts.get((position, kind), [])) if kind else 0
+        score = 5.35
+        evidence = []
+        matched = []
+        for trait, words in positive.items():
+            if any(norm(word) in note_norm for word in words):
+                if ((trait == "pace" and any(w in desc for w in ("velocidad", "profundidad", "ruptura", "desmarque", "movilidad", "uno contra uno")))
+                    or (trait == "dribble" and any(w in desc for w in ("conduccion", "regate", "desborde", "uno contra uno", "creatividad")))
+                    or (trait == "finish" and any(w in desc for w in ("finalizacion", "remate", "gol", "area", "llegada")))
+                    or (trait == "create" and any(w in desc for w in ("pase", "vision", "asociacion", "creatividad", "creacion", "progresion")))
+                    or (trait == "physical" and any(w in desc for w in ("duelo", "fisic", "aereo", "potencia", "contacto", "recorrido")))
+                    or (trait == "defend" and any(w in desc for w in ("defens", "duelo", "anticipacion", "recuper", "cobertura", "area")))
+                    or (trait == "versatile" and any(w in desc for w in ("movilidad", "recorrido", "transicion", "apoyos", "desmarque")))
+                    or (trait == "young" and any(w in desc for w in ("decision", "mental", "competitiv", "aprendizaje")))):
+                    matched.append(trait)
+        # Player-specific descriptor evidence is deliberately modest, not a
+        # substitute for event data or match observation.
+        score += min(1.25, 0.55 * len(matched))
+        if position == "POR" and any(w in note_norm for w in positive["keeper"]) and any(w in desc for w in ("paradas", "blocajes", "uno contra uno")):
+            score += 0.45
+        if value is not None and pct is not None:
+            enough_sample = sample >= 20 if kind == "save_percentage" else sample >= 180
+            if enough_sample:
+                reliability = min(1.0, float(sample) / (40.0 if kind == "save_percentage" else 900.0))
+                statistical = 1.0 + 9.0 * pct
+                score = statistical * reliability + score * (1.0 - reliability)
+                evidence.append(f"Percentil {pct * 100:.1f} en {kind} dentro de la cohorte disponible.")
+                status = "statistical_plus_estimate"
+            else:
+                status = "estimate_low_sample"
+                evidence.append("La muestra estadística es demasiado reducida para una comparación fiable.")
+        else:
+            status = "reasoned_estimate"
+        # Competitive exposure is a weak confidence modifier, never a quality
+        # bonus: regular first-team minutes increase confidence only.
+        if minutes < 180:
+            confidence = "very_low"
+            score = 5.0 + (score - 5.0) * 0.45
+        elif minutes < 450:
+            confidence = "low"
+            score = 5.0 + (score - 5.0) * 0.65
+        elif minutes < 900:
+            confidence = "medium_low"
+            score = 5.0 + (score - 5.0) * 0.82
+        else:
+            confidence = "medium"
+        if matched:
+            evidence.append("Descriptor individual documentado relacionado con el criterio: " + ", ".join(matched) + ".")
+        else:
+            evidence.append("Estimación prudente basada en posición, rol y perfil público; no existe métrica individual directa importada para este criterio.")
+        if not minutes:
+            evidence.append("Sin muestra de liga suficiente; se mantiene una estimación de referencia con confianza muy baja.")
+        explanation = " ".join(evidence) + " Nota orientativa de escritorio, no observacional."
+        result[name] = {
+            "score": round(max(1.0, min(10.0, score)), 2),
+            "weight": criterion["weight"],
+            "status": status,
+            "assessment_type": "reasoned_estimate",
+            "confidence": confidence,
+            "metric": kind,
+            "raw_value": round(float(value), 4) if value is not None else None,
+            "percentile": round(pct * 100, 1) if pct is not None else None,
+            "sample": int(sample or 0),
+            "cohort_size": cohort_size,
+            "competition": row.get("competition"),
+            "provider": row.get("provider"),
+            "source_url": row.get("source_url"),
+            "explanation": explanation,
+        }
+    return result
 
 def generate_missing_desk_reports(force=False):
     """Create one source-traceable desk report for each current player; preserve existing reports."""
@@ -242,7 +325,7 @@ def generate_missing_desk_reports(force=False):
     pending_reports = []
     for player in players:
         player_id = player["id"]
-        if not force and existing.get(player_id) == "desk-scout-v14":
+        if not force and existing.get(player_id) == "desk-scout-v15":
             continue
         audit = audits.get(player_id, {})
         stat = selected_rows.get(player_id)
@@ -366,9 +449,9 @@ def generate_missing_desk_reports(force=False):
         decision = "Toma de decisiones pendiente de validación mediante secuencias completas: escaneo, elección de acción, ejecución bajo presión y respuesta tras pérdida."
         pending_reports.append({
             "player_id": player_id,
-            "report_version": "desk-scout-v14",
+            "report_version": "desk-scout-v15",
             "assessment_basis": "public_data_review",
-            "report_date": "2026-12-15",
+            "report_date": "2026-12-16",
             "role": role,
             "current_level_score": current_score,
             "potential_score": None,
@@ -394,4 +477,4 @@ def generate_missing_desk_reports(force=False):
         })
     upsert_player_scouting_reports_bulk(pending_reports)
     created = len(pending_reports)
-    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v14")}
+    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v15")}

@@ -112,7 +112,7 @@ init_db()
 players = list_players()
 reports = list_player_scouting_reports()
 report_generation = {"created": 0}
-if len(reports) < len(players) or any(r.get("report_version") != "desk-scout-v13" for r in reports):
+if len(reports) < len(players) or any(r.get("report_version") != "desk-scout-v14" for r in reports):
     report_generation = generate_missing_desk_reports()
     reports = list_player_scouting_reports()
 reports_by_id = {r["player_id"]: r for r in reports}

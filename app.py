@@ -112,7 +112,7 @@ init_db()
 players = list_players()
 reports = list_player_scouting_reports()
 report_generation = {"created": 0}
-if len(reports) < len(players) or any(r.get("report_version") != "desk-scout-v12" for r in reports):
+if len(reports) < len(players) or any(r.get("report_version") != "desk-scout-v13" for r in reports):
     report_generation = generate_missing_desk_reports()
     reports = list_player_scouting_reports()
 reports_by_id = {r["player_id"]: r for r in reports}
@@ -339,8 +339,9 @@ elif page == "Matriz por posición":
 
     st.subheader("Matriz de scouting por posición y rol")
     st.caption(
-        "Selecciona un jugador para cargar su rol de trabajo recomendado. Los pesos muestran la importancia "
-        "relativa de cada indicador; las notas solo deben asignarse tras observar vídeo o partidos."
+        "La matriz documental muestra notas derivadas de estadísticas públicas cuando existe una métrica que "
+        "representa directamente el criterio. Los criterios sin dato compatible aparecen como N/D, nunca se "
+        "rellenan con estimaciones. La evaluación observacional sigue separada."
     )
     if not players:
         st.info("Primero registra un jugador en la sección Jugadores.")
@@ -387,9 +388,52 @@ elif page == "Matriz por posición":
             matrix["Peso"] = matrix["weight"].map(lambda value: f"{value}%")
             matrix = matrix.rename(columns={"criterion": "Indicador", "description": "Qué observar"})
             st.dataframe(matrix[["Indicador", "Qué observar", "Peso"]], use_container_width=True, hide_index=True)
+
+            st.markdown("#### Valoración documental automática · datos públicos")
+            desk_scores = (desk or {}).get("criterion_scores") or {}
+            documentary_rows = []
+            weighted_sum = 0.0
+            scored_weight = 0
+            for criterion in profile["criteria"]:
+                name = criterion["criterion"]
+                item = desk_scores.get(name) or {}
+                score = item.get("score")
+                if score is not None:
+                    weight = float(item.get("weight", criterion["weight"]))
+                    weighted_sum += float(score) * weight
+                    scored_weight += weight
+                documentary_rows.append({
+                    "Indicador": name,
+                    "Nota documental": f'{float(score):.2f}/10' if score is not None else "N/D",
+                    "Peso": f'{criterion["weight"]}%',
+                    "Métrica utilizada": item.get("metric") or "Sin métrica directa",
+                    "Muestra": item.get("sample") or 0,
+                    "Proveedor": item.get("provider") or "—",
+                    "Estado": "Proxy estadístico" if score is not None else "Evidencia insuficiente",
+                })
+            if scored_weight:
+                st.metric("Índice documental parcial (solo criterios medibles)", f'{weighted_sum / scored_weight:.2f}/10')
+                st.caption(f'Cobertura de peso con evidencia directa: {scored_weight}% de la matriz. No se extrapola al 100% ni se interpreta como nota global.')
+            else:
+                st.info("Aún no hay estadísticas compatibles con los criterios de este rol; no se asigna una nota artificial.")
+            st.dataframe(pd.DataFrame(documentary_rows), use_container_width=True, hide_index=True)
+            with st.expander("Metodología y trazabilidad de cada puntuación"):
+                for criterion in profile["criteria"]:
+                    item = desk_scores.get(criterion["criterion"]) or {}
+                    if item.get("score") is not None:
+                        st.markdown(
+                            f'**{criterion["criterion"]}** · {item.get("score")}/10 · '
+                            f'{item.get("percentile")} percentil · {item.get("competition")} · '
+                            f'{item.get("provider")} · muestra {item.get("sample")}'
+                        )
+                        st.caption(item.get("explanation", ""))
+                        if item.get("source_url"):
+                            st.markdown(f'[Consultar fuente]({item["source_url"]})')
+                    else:
+                        st.write(f'**{criterion["criterion"]}:** N/D — {item.get("explanation", "Sin métrica pública importada que mida directamente el criterio.")}')
             st.divider()
             st.subheader("Evaluación observacional del jugador")
-            st.caption("Puntúa cada indicador de 1 a 10 a partir de acciones observadas. No utilices el índice estadístico como nota técnica.")
+            st.caption("Esta evaluación manual es exclusivamente observacional. No copies aquí las notas documentales: puntúa cada indicador solo tras revisar acciones en vídeo o partido.")
             with st.form("role_evaluation_form"):
                 role_scores = {}
                 for idx, criterion in enumerate(profile["criteria"]):

@@ -113,8 +113,8 @@ hr{border-color:#29465b!important}
 .scout-footer{border-top:1px solid #29465b;margin-top:38px;padding:15px 2px 6px;color:#8097a5;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
 a{color:#b5d98a!important}
 </style>
-<div class="scout-brand"><span class="scout-brand-mark">S</span><span class="scout-brand-name">SCOUTING<br>INTELLIGENCE</span><div class="scout-brand-sub">Recruitment · Performance · Analysis</div></div>
-<div class="scout-hero"><div class="scout-kicker">Performance & recruitment department</div><div class="scout-hero-title">FOOTBALL SCOUTING INTELLIGENCE</div><div class="scout-hero-copy">Player intelligence · Role profiling · Evidence-led recruitment</div></div>
+<div class="scout-brand"><span class="scout-brand-mark">S</span><span class="scout-brand-name">SCOUTING<br>INTELLIGENCE</span><div class="scout-brand-sub">Captación · Rendimiento · Análisis</div></div>
+<div class="scout-hero"><div class="scout-kicker">Departamento de captación y rendimiento</div><div class="scout-hero-title">INTELIGENCIA DE SCOUTING DE FÚTBOL</div><div class="scout-hero-copy">Análisis de jugadores · Perfiles de rol · Captación basada en evidencias</div></div>
 """, unsafe_allow_html=True)
 
 init_db()
@@ -180,7 +180,7 @@ if page == "Centro de mando":
         st.subheader("Evaluaciones observacionales")
         if evaluated:
             top = pd.DataFrame(evaluated).sort_values("overall", ascending=False).head(10)
-            st.dataframe(top[["name", "team", "position", "age", "overall"]], use_container_width=True, hide_index=True)
+            st.dataframe(top[["name", "team", "position", "age", "overall"]].rename(columns={"name":"Jugador","team":"Equipo","position":"Posición","age":"Edad","overall":"Valoración global"}), use_container_width=True, hide_index=True)
         else:
             st.caption("Las notas técnicas ponderadas aparecerán tras registrar observaciones de partido o vídeo.")
     else:
@@ -253,7 +253,7 @@ elif page == "Jugadores":
         df["Índice de producción"] = df["id"].map(lambda pid: reports_by_id.get(pid, {}).get("current_level_score"))
         df["Seguimiento"] = df["id"].map(lambda pid: PRIORITY_LABELS.get(reports_by_id.get(pid, {}).get("recommendation", "insufficient_evidence"), "Evidencia insuficiente"))
         st.caption(f"{len(df)} jugadores coinciden con los filtros.")
-        st.dataframe(df[["id", "name", "team", "position", "age", "foot", "competition", "Rol de scouting", "Índice de producción", "Seguimiento", "overall"]], use_container_width=True, hide_index=True)
+        st.dataframe(df[["id", "name", "team", "position", "age", "foot", "competition", "Rol de scouting", "Índice de producción", "Seguimiento", "overall"]].rename(columns={"id":"ID","name":"Jugador","team":"Equipo","position":"Posición","age":"Edad","foot":"Pierna dominante","competition":"Competición","overall":"Evaluación observacional"}), use_container_width=True, hide_index=True)
         st.markdown("#### Editar o eliminar")
         options = {f'{p["name"]} · {p["team"] or "Sin equipo"} (#{p["id"]})': p for p in players}
         selected_label = st.selectbox("Selecciona un jugador", list(options))
@@ -781,7 +781,8 @@ elif page == "Auditoría y estadísticas":
         )
         audit = audit_by_player.get(chosen_audit_player["id"])
         if audit:
-            st.json(audit)
+            audit_view = {"Fecha de nacimiento": audit.get("date_of_birth") or "Sin verificar", "Edad a fecha de corte": audit.get("age_at_cutoff") or "Sin verificar", "Equipo actual": audit.get("playing_team") or "Sin verificar", "Club propietario": audit.get("owning_club") or "No indicado", "Posición verificada": audit.get("verified_position") or "Sin verificar", "Pierna dominante": audit.get("preferred_foot") or "Sin verificar", "Estado de verificación": {"pending":"Pendiente","partial":"Parcial","verified":"Verificado","conflict":"En conflicto"}.get(audit.get("verification_status"),"Pendiente"), "Confianza": CONFIDENCE_LABELS.get(audit.get("confidence"),"Baja"), "Discrepancias": audit.get("discrepancies") or [], "Notas": audit.get("notes") or "—"}
+            st.dataframe(pd.DataFrame([audit_view]), use_container_width=True, hide_index=True)
         else:
             st.warning("Este jugador aún no tiene ficha de auditoría.")
         audit = audit or {}
@@ -847,7 +848,7 @@ elif page == "Auditoría y estadísticas":
                     st.error(f"No se pudo guardar la auditoría: {exc}")
         selected_stats = stats_by_player.get(chosen_audit_player["id"], [])
         if selected_stats:
-            st.dataframe(pd.DataFrame(selected_stats), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(selected_stats).rename(columns={"season":"Temporada","competition":"Competición","team":"Equipo","appearances":"Partidos","starts":"Titularidades","minutes":"Minutos","goals":"Goles","assists":"Asistencias","saves":"Paradas","clean_sheets":"Porterías a cero","provider":"Proveedor","source_url":"Fuente","sample_scope":"Ámbito de muestra"}), use_container_width=True, hide_index=True)
 
 elif page == "Partidos y observaciones":
     st.subheader("Seguimiento de partidos")
@@ -872,7 +873,7 @@ elif page == "Partidos y observaciones":
     matches = list_matches()
     if matches:
         st.markdown("#### Historial")
-        st.dataframe(pd.DataFrame(matches), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(matches).rename(columns={"match_date":"Fecha","opponent":"Rival","competition":"Competición","own_team":"Equipo observado","result":"Resultado","phase":"Fase de juego","notes":"Observaciones","created_at":"Fecha de registro","id":"ID"}), use_container_width=True, hide_index=True)
     else:
         st.info("Todavía no hay partidos registrados.")
 
@@ -943,4 +944,4 @@ elif page == "Importar / exportar":
 
 
 
-st.markdown('<div class="scout-footer">Scouting Intelligence · Recruitment & Performance · Internal workspace · Data snapshot 15 Dec 2026</div>', unsafe_allow_html=True)
+st.markdown('<div class="scout-footer">Scouting Intelligence · Recruitment & Performance · Espacio privado · Datos actualizados a 16 dic 2026</div>', unsafe_allow_html=True)

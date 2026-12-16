@@ -120,11 +120,11 @@ def _role_metric_kind(position, criterion):
     name = str(criterion or '').casefold()
     if position == 'POR' and ('paradas' in name or 'blocajes' in name):
         return 'save_percentage'
-    if any(x in name for x in ('finalización', 'finalizacion', 'remate', 'llegada al área', 'llegada al area')):
+    if position != 'POR' and any(x in name for x in ('finalización', 'finalizacion', 'remate', 'llegada al área', 'llegada al area', 'llegada y finalización')):
         return 'goals_per90'
-    if any(x in name for x in ('pase decisivo', 'último pase', 'ultimo pase', 'creación de ocasiones', 'creacion de ocasiones', 'visión y último pase')):
+    if position != 'POR' and any(x in name for x in ('pase decisivo', 'último pase', 'ultimo pase', 'creación de ocasiones', 'creacion de ocasiones', 'visión y último pase')):
         return 'assists_per90'
-    if any(x in name for x in ('producción ofensiva', 'produccion ofensiva', 'impacto ofensivo')):
+    if position != 'POR' and any(x in name for x in ('producción ofensiva', 'produccion ofensiva', 'impacto ofensivo')):
         return 'goal_involvements_per90'
     return None
 
@@ -242,7 +242,7 @@ def generate_missing_desk_reports(force=False):
     pending_reports = []
     for player in players:
         player_id = player["id"]
-        if not force and existing.get(player_id) == "desk-scout-v13":
+        if not force and existing.get(player_id) == "desk-scout-v14":
             continue
         audit = audits.get(player_id, {})
         stat = selected_rows.get(player_id)
@@ -366,7 +366,7 @@ def generate_missing_desk_reports(force=False):
         decision = "Toma de decisiones pendiente de validación mediante secuencias completas: escaneo, elección de acción, ejecución bajo presión y respuesta tras pérdida."
         pending_reports.append({
             "player_id": player_id,
-            "report_version": "desk-scout-v12",
+            "report_version": "desk-scout-v14",
             "assessment_basis": "public_data_review",
             "report_date": "2026-12-15",
             "role": role,

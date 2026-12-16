@@ -434,7 +434,7 @@ elif page == "Matriz por posición":
                         f'{item.get("percentile") if item.get("percentile") is not None else "N/D"} percentil'
                     )
                 else:
-                    st.markdown(f'**{name}** · N/D · peso {criterion["weight"]}%')
+                    st.markdown(f'**{name}** · {float(score or 5.0):.2f}/10 · peso {criterion["weight"]}%')
                     st.caption(item.get("explanation") or "Sin estadística pública compatible para puntuar este criterio.")
 
             with st.expander("Metodología y trazabilidad de cada puntuación"):

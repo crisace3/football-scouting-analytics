@@ -431,11 +431,10 @@ elif page == "Matriz por posición":
                         f'{item.get("metric") or "Proxy estadístico"} · '
                         f'{item.get("provider") or "Fuente no indicada"} · '
                         f'muestra {item.get("sample") or 0} · '
-                        f'{item.get("percentile") if item.get("percentile") is not None else "N/D"} percentil'
+                        f'{item.get("percentile") if item.get("percentile") is not None else "N/D"} percentil · confianza {item.get("confidence", "baja")}'
                     )
                 else:
-                    st.markdown(f'**{name}** · {float(score or 5.0):.2f}/10 · peso {criterion["weight"]}%')
-                    st.caption(item.get("explanation") or "Sin estadística pública compatible para puntuar este criterio.")
+                    st.warning(f'No se ha cargado la estimación de {name}. Actualiza el informe del jugador.')
 
             with st.expander("Metodología y trazabilidad de cada puntuación"):
                 for criterion in profile["criteria"]:

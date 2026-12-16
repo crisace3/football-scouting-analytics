@@ -447,6 +447,9 @@ def generate_missing_desk_reports(force=False):
         tactical = f"Rol de trabajo propuesto: {role}. {role_description} La asignación es una hipótesis inicial que debe confirmarse con vídeo."
         physical = "No se asigna nota física sin datos de tracking o pruebas estandarizadas. Validar aceleración, velocidad máxima, potencia y capacidad de repetir esfuerzos."
         decision = "Toma de decisiones pendiente de validación mediante secuencias completas: escaneo, elección de acción, ejecución bajo presión y respuesta tras pérdida."
+        criterion_scores = _build_role_criterion_scores(
+            player, profile, role_metric_items.get(player_id), role_percentiles, role_cohorts
+        )
         pending_reports.append({
             "player_id": player_id,
             "report_version": "desk-scout-v15",

@@ -417,6 +417,30 @@ elif page == "Matriz por posición":
             else:
                 st.info("Aún no hay estadísticas compatibles con los criterios de este rol; no se asigna una nota artificial.")
             st.dataframe(pd.DataFrame(documentary_rows), use_container_width=True, hide_index=True)
+
+            st.markdown("#### Barras de rendimiento documental por criterio")
+            st.caption(
+                "Estas barras se calculan con estadísticas públicas trazables y muestran únicamente criterios "
+                "con evidencia compatible. N/D significa que no existe una métrica directa suficiente; no se "
+                "sustituye por una nota neutra de 5."
+            )
+            for criterion in profile["criteria"]:
+                name = criterion["criterion"]
+                item = desk_scores.get(name) or {}
+                score = item.get("score")
+                if score is not None:
+                    st.markdown(f'**{name}** · {float(score):.2f}/10 · peso {criterion["weight"]}%')
+                    st.progress(max(0.0, min(1.0, float(score) / 10.0)))
+                    st.caption(
+                        f'{item.get("metric") or "Proxy estadístico"} · '
+                        f'{item.get("provider") or "Fuente no indicada"} · '
+                        f'muestra {item.get("sample") or 0} · '
+                        f'{item.get("percentile") if item.get("percentile") is not None else "N/D"} percentil'
+                    )
+                else:
+                    st.markdown(f'**{name}** · N/D · peso {criterion["weight"]}%')
+                    st.caption(item.get("explanation") or "Sin estadística pública compatible para puntuar este criterio.")
+
             with st.expander("Metodología y trazabilidad de cada puntuación"):
                 for criterion in profile["criteria"]:
                     item = desk_scores.get(criterion["criterion"]) or {}
@@ -431,32 +455,37 @@ elif page == "Matriz por posición":
                             st.markdown(f'[Consultar fuente]({item["source_url"]})')
                     else:
                         st.write(f'**{criterion["criterion"]}:** N/D — {item.get("explanation", "Sin métrica pública importada que mida directamente el criterio.")}')
+
             st.divider()
-            st.subheader("Evaluación observacional del jugador")
-            st.caption("Esta evaluación manual es exclusivamente observacional. No copies aquí las notas documentales: puntúa cada indicador solo tras revisar acciones en vídeo o partido.")
-            with st.form("role_evaluation_form"):
-                role_scores = {}
-                for idx, criterion in enumerate(profile["criteria"]):
-                    st.markdown(f'**{criterion["criterion"]}** · {criterion["weight"]}%')
-                    st.caption(criterion["description"])
-                    role_scores[criterion["criterion"]] = {
-                        "score": st.slider(
-                            f'Nota · {criterion["criterion"]}', 1, 10, 5,
-                            key=f'role_score_{position}_{role}_{idx}'
-                        ),
-                        "weight": criterion["weight"],
-                    }
-                role_evaluator = st.text_input("Analista responsable")
-                role_context = st.text_input("Contexto (partido, rival, competición o periodo)")
-                role_comments = st.text_area("Observaciones cualitativas")
-                save_role = st.form_submit_button("Guardar evaluación por rol", type="primary")
-                if save_role:
-                    weighted = add_role_evaluation(
-                        chosen_player["id"], position, role, role_scores,
-                        role_evaluator.strip(), role_context.strip(), role_comments.strip()
-                    )
-                    st.success(f"Evaluación guardada. Nota ponderada: {weighted:.2f}/10")
-                    st.rerun()
+            with st.expander("Evaluación observacional manual · solo tras ver partidos o vídeo"):
+                st.caption(
+                    "Los controles manuales no son las notas estadísticas. Se guardan como una evaluación "
+                    "independiente y solo deben modificarse después de observar acciones reales. El valor inicial "
+                    "5 es un punto de partida del formulario, no una valoración del jugador."
+                )
+                with st.form("role_evaluation_form"):
+                    role_scores = {}
+                    for idx, criterion in enumerate(profile["criteria"]):
+                        st.markdown(f'**{criterion["criterion"]}** · {criterion["weight"]}%')
+                        st.caption(criterion["description"])
+                        role_scores[criterion["criterion"]] = {
+                            "score": st.slider(
+                                f'Nota observacional · {criterion["criterion"]}', 1, 10, 5,
+                                key=f'role_score_{position}_{role}_{idx}'
+                            ),
+                            "weight": criterion["weight"],
+                        }
+                    role_evaluator = st.text_input("Analista responsable")
+                    role_context = st.text_input("Contexto (partido, rival, competición o periodo)")
+                    role_comments = st.text_area("Observaciones cualitativas")
+                    save_role = st.form_submit_button("Guardar evaluación observacional", type="primary")
+                    if save_role:
+                        weighted = add_role_evaluation(
+                            chosen_player["id"], position, role, role_scores,
+                            role_evaluator.strip(), role_context.strip(), role_comments.strip()
+                        )
+                        st.success(f"Evaluación observacional guardada. Nota ponderada: {weighted:.2f}/10")
+                        st.rerun()
 
             role_history = get_role_evaluations(chosen_player["id"])
             filtered_history = [item for item in role_history if item["position"] == position and item["role"] == role]

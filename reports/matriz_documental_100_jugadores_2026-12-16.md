@@ -2,11 +2,11 @@
 
 **Fecha:** 16-12-2026  
 **Versión:** `desk-scout-v13`  
-**Estado:** matriz documental generada y guardada en Supabase para los 100 jugadores.
+**Estado:** 100 informes y matrices de rol guardados en Supabase; la versión v14 corrige el control de versiones del generador y conserva la trazabilidad de las puntuaciones.
 
 ## Resultado de control
 
-- 100/100 jugadores tienen un objeto de matriz documental con todos los criterios de su rol.
+- 100/100 jugadores tienen un informe de scouting y un objeto de matriz documental con los 6 criterios de su rol.
 - 55/100 jugadores tienen al menos una puntuación numérica respaldada por una estadística pública compatible.
 - 71 puntuaciones de criterio almacenadas en total.
 - 71/71 puntuaciones tienen proveedor y URL de fuente.
@@ -49,3 +49,10 @@ La nota visible es un **proxy documental parcial**, relativo a jugadores de la m
 Para completar cuantitativamente los criterios que siguen en N/D hay que incorporar estadísticas públicas específicas y comparables por competición (duelos, intercepciones, recuperaciones, pases progresivos, key passes, centros, regates y métricas de portería avanzadas). Hasta que esas fuentes estén disponibles, dejar N/D protege la calidad del scouting frente a una falsa precisión.
 
 Metodología completa: [metodologia_matriz_documental.md](metodologia_matriz_documental.md).
+
+
+## Estado de finalización
+
+La base de informes y matrices está completa estructuralmente, pero **la evaluación numérica completa de los 600 criterios no está terminada**. Solo se han podido puntuar 71 criterios con evidencia estadística compatible. No se asignan valores ficticios al resto. Los informes técnicos son de escritorio y no equivalen a una evaluación observacional; la cobertura de datos públicos no permite calificar con rigor todas las dimensiones técnicas, tácticas y físicas de los 100 jugadores.
+
+La ejecución de pruebas de GitHub Actions asociada al commit de aplicación v14 finalizó correctamente: https://github.com/crisace3/football-scouting-analytics/actions/runs/49785407672

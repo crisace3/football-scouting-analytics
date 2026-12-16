@@ -394,4 +394,4 @@ def generate_missing_desk_reports(force=False):
         })
     upsert_player_scouting_reports_bulk(pending_reports)
     created = len(pending_reports)
-    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v12")}
+    return {"created": created, "total_players": len(players), "existing_reports": sum(1 for version in existing.values() if version == "desk-scout-v14")}

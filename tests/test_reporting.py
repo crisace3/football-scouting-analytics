@@ -87,7 +87,8 @@ def test_role_matrix_only_scores_directly_supported_public_metrics():
     scores = _build_role_criterion_scores(players[0], profile, items[1], percentiles, cohorts)
     assert scores["Finalización"]["score"] is not None
     assert scores["Finalización"]["metric"] == "goals_per90"
-    assert scores["Desmarques de ruptura"]["score"] is None
+    assert scores["Desmarques de ruptura"]["score"] is not None
+    assert scores["Desmarques de ruptura"]["assessment_type"] == "reasoned_estimate"
     assert 3 not in items
 
 
@@ -104,4 +105,5 @@ def test_goalkeeper_matrix_uses_save_percentage_only_for_shot_stopping():
     profile = get_role_profile("POR", "Portero de área")
     scores = _build_role_criterion_scores(players[0], profile, items[1], percentiles, cohorts)
     assert scores["Paradas y blocajes"]["score"] is not None
-    assert scores["Dominio del área"]["score"] is None
+    assert scores["Dominio del área"]["score"] is not None
+    assert scores["Dominio del área"]["assessment_type"] == "reasoned_estimate"

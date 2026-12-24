@@ -1,0 +1,17 @@
+diff --git a/app.py b/app.py
+index 213671e..e0eb916 100644
+--- a/app.py
++++ b/app.py
+@@ -282,7 +282,11 @@ elif page == "Jugadores":
+                     st.rerun()
+                 except ValueError as exc:
+                     st.error(str(exc))
+-        if st.button("Eliminar jugador seleccionado", type="secondary"):
++        confirm_delete = st.checkbox(
++            f'Confirmo que quiero eliminar a {selected["name"]} y todos sus datos asociados (no se puede deshacer)',
++            key=f'confirm_delete_{selected["id"]}',
++        )
++        if st.button("Eliminar jugador seleccionado", type="secondary", disabled=not confirm_delete):
+             delete_player(selected["id"])
+             st.warning("Jugador eliminado.")
+             st.rerun() 

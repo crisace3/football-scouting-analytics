@@ -282,7 +282,7 @@ elif page == "Jugadores":
                     st.rerun()
                 except ValueError as exc:
                     st.error(str(exc))
-               confirm_delete = st.checkbox(
+        confirm_delete = st.checkbox(
             f'Confirmo que quiero eliminar a {selected["name"]} y todos sus datos asociados (no se puede deshacer)',
             key=f'confirm_delete_{selected["id"]}',
         )

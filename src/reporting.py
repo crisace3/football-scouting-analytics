@@ -10,7 +10,7 @@ from src.db import (
     list_players, list_player_audits, list_all_player_season_stats,
     list_player_scouting_reports, upsert_player_scouting_reports_bulk,
 )
-from src.role_profiles import get_role_profile, get_roles
+from src.role_profiles import POSITIONS, get_role_profile, get_roles
 
 
 ROLE_KEYWORDS = {
@@ -75,7 +75,14 @@ def _choose_role(player):
     for keywords, role in options:
         if not keywords or any(word in text for word in keywords):
             return role
-    return get_roles(position)[0]
+    return get_roles(position)[0] if position in POSITIONS else "Rol general"
+
+
+def _profile_for(position, role):
+    """Players registered as "Otro" (or without position) have no role matrix."""
+    if position in POSITIONS:
+        return get_role_profile(position, role)
+    return {"description": "Sin matriz específica para esta posición.", "criteria": []}
 
 
 def _safe_json(value):
@@ -330,7 +337,7 @@ def generate_missing_desk_reports(force=False):
         audit = audits.get(player_id, {})
         stat = selected_rows.get(player_id)
         role = _choose_role(player)
-        profile = get_role_profile(player.get("position"), role)
+        profile = _profile_for(player.get("position"), role)
         metric = values.get(player_id)
         pct = percentiles.get(player_id)
         minutes = int((stat or {}).get("minutes") or 0)

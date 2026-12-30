@@ -107,3 +107,16 @@ def test_goalkeeper_matrix_uses_save_percentage_only_for_shot_stopping():
     assert scores["Paradas y blocajes"]["score"] is not None
     assert scores["Dominio del área"]["score"] is not None
     assert scores["Dominio del área"]["assessment_type"] == "reasoned_estimate"
+
+
+def test_player_with_other_position_does_not_break_the_dossiers(tmp_path, monkeypatch):
+    from src import db
+    from src.reporting import generate_missing_desk_reports
+
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "scouting.db")
+    monkeypatch.setattr(db, "is_supabase_configured", lambda: False)
+    db.init_db()
+    db.add_player("Jugador Sin Demarcación", "", "Otro", 20)
+
+    assert generate_missing_desk_reports()["created"] == 1
+    assert db.list_player_scouting_reports()[0]["role"] == "Rol general"

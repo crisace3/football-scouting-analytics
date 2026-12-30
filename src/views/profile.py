@@ -237,6 +237,10 @@ def _edit_tab(record):
         st.rerun()
 
 
+def _remember_pick():
+    st.session_state["player_id"] = st.session_state["profile_pick"]
+
+
 def render(records, pipeline_available):
     theme.header("Expediente individual", "Ficha de jugador", "Producción, rol, observación propia y trazabilidad.")
     if not records:
@@ -247,8 +251,11 @@ def render(records, pipeline_available):
     current = st.session_state.get("player_id")
     if current not in by_id:
         current = ids[0]
-    picked = st.selectbox("Jugador", ids, index=ids.index(current), format_func=lambda i: player_label(by_id[i]))
-    st.session_state["player_id"] = picked
+    # The widget key mirrors "player_id", which survives page changes and can be set by other screens.
+    st.session_state["player_id"] = current
+    st.session_state["profile_pick"] = current
+    picked = st.selectbox("Jugador", ids, key="profile_pick", format_func=lambda i: player_label(by_id[i]),
+                          on_change=_remember_pick)
     record = by_id[picked]
     pct = percentiles(records, record)
     position = record.get("position")

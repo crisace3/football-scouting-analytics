@@ -59,6 +59,17 @@ def test_delete_needs_confirmation(local_db):
     assert _errors(at) == [] and len(db.list_players()) == 9
 
 
+def test_player_selection_changes_and_sticks(local_db):
+    seed(1)
+    at = _app("Ficha de jugador")
+    for position in (3, 5):
+        picker = next(s for s in at.selectbox if s.label == "Jugador")
+        picker.select_index(position).run()
+        chosen = at.session_state["player_id"]
+        assert next(s for s in at.selectbox if s.label == "Jugador").value == chosen
+    assert _errors(at) == [] and chosen == db.list_players()[5]["id"]
+
+
 def test_add_to_pipeline_and_evaluate(local_db):
     seed(1)
     at = _app("Ficha de jugador")

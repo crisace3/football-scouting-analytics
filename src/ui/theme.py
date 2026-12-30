@@ -40,8 +40,8 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif!important;font-weight:600!imp
 .sc-sub{color:var(--muted);font-size:.86rem}
 .sc-section{display:flex;align-items:center;gap:14px;margin:28px 0 12px;font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
 .sc-section:after{content:"";flex:1;height:1px;background:var(--line)}
-.sc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.sc-kpi{background:var(--panel);padding:16px 18px}
+.sc-kpis{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line)}
+.sc-kpi{flex:1 1 150px;background:var(--panel);padding:16px 18px}
 .sc-kpi small{display:block;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .sc-kpi strong{display:block;font:600 2.05rem 'Cormorant Garamond',serif;color:var(--ivory);line-height:1.25}
 .sc-kpi em{font-style:normal;font-size:.7rem;color:var(--muted)}
@@ -66,14 +66,15 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif!important;font-weight:600!imp
 .sc-bar{display:grid;grid-template-columns:minmax(120px,1.3fr) 70px 3fr 44px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.8rem}
 .sc-bar span{color:var(--muted)}.sc-bar b{color:var(--ivory);font-weight:500;text-align:right}
 .sc-track{height:4px;background:#232a34}.sc-fill{height:4px;background:linear-gradient(90deg,#8d7440,var(--gold2))}
+.sc-pitchbox{container-type:inline-size}
 .sc-pitch{position:relative;width:100%;aspect-ratio:16/10.5;border:1px solid rgba(237,232,221,.2);background:repeating-linear-gradient(90deg,#0f1713 0 10%,#111b16 10% 20%)}
 .sc-pitch i{position:absolute;border:1px solid rgba(237,232,221,.16);display:block}
-.sc-slot{position:absolute;transform:translate(-50%,-50%);width:15.5%;min-width:120px;background:rgba(10,12,15,.94);border:1px solid var(--line);border-top:2px solid var(--gold);padding:7px 9px}
+.sc-slot{position:absolute;box-sizing:border-box;transform:translate(-50%,-50%);width:15.2%;background:rgba(10,12,15,.94);border:1px solid var(--line);border-top:2px solid var(--gold);padding:7px 9px}
 .sc-slot h5{margin:0 0 3px;padding:0;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-family:'Inter',sans-serif}
 .sc-slot div{display:flex;justify-content:space-between;gap:6px;font-size:.68rem;color:var(--ivory);white-space:nowrap}
 .sc-slot div span:first-child{overflow:hidden;text-overflow:ellipsis}.sc-slot div span:last-child{color:var(--muted)}
 .sc-footer{border-top:1px solid var(--line);margin-top:44px;padding-top:14px;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:#6c737e}
-@media(max-width:900px){.sc-pitch{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}.sc-pitch i{display:none}.sc-slot{position:static;transform:none;width:auto;min-width:0}}
+@container (max-width:880px){.sc-pitch{aspect-ratio:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;padding:8px}.sc-pitch i{display:none}.sc-slot{position:static;transform:none;width:auto;min-width:0}}
 </style>"""
 
 
@@ -162,8 +163,8 @@ def bars(rows):
     html(markup)
 
 
-PITCH_SPOTS = {"POR": (9, 50), "DFC": (25, 50), "LI": (29, 17), "LD": (29, 83), "MCD": (43, 50),
-               "MC": (57, 27), "MP": (64, 66), "EI": (79, 15), "ED": (79, 85), "DC": (90, 50)}
+PITCH_SPOTS = {"POR": (8.4, 50), "DFC": (25.5, 50), "LI": (30, 17), "LD": (30, 83), "MCD": (42.5, 50),
+               "MC": (57, 26), "MP": (66, 60), "EI": (80, 15), "ED": (80, 85), "DC": (91.4, 50)}
 PITCH_LINES = ('<i style="left:50%;top:0;bottom:0;width:0"></i><i style="left:0;top:22%;width:14%;height:56%"></i>'
                '<i style="right:0;top:22%;width:14%;height:56%"></i><i style="left:42%;top:38%;width:16%;height:24%;border-radius:50%"></i>')
 
@@ -175,7 +176,7 @@ def pitch(slots):
         rows = "".join(f"<div><span>{escape(n)}</span><span>{escape(v)}</span></div>" for n, v in slots.get(code, []))
         rows = rows or "<div><span>Sin candidatos</span><span></span></div>"
         out.append(f'<div class="sc-slot" style="left:{x}%;top:{y}%"><h5>{escape(position_label(code))}</h5>{rows}</div>')
-    html(f'<div class="sc-pitch">{PITCH_LINES}{"".join(out)}</div>')
+    html(f'<div class="sc-pitchbox"><div class="sc-pitch">{PITCH_LINES}{"".join(out)}</div></div>')
 
 
 def footer(updated):

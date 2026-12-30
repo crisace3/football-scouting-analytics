@@ -1,0 +1,182 @@
+"""Visual identity: style sheet and small HTML components. All dynamic text is escaped."""
+from html import escape
+
+import streamlit as st
+
+from src.analytics import PRIORITY_LABELS, position_label
+
+PRIORITY_TONE = {"priority_watch": "gold", "watch": "green", "monitor": "grey",
+                 "insufficient_evidence": "amber", "not_a_fit": "red"}
+
+CSS = """<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+:root{--bg:#0a0c0f;--panel:#12161c;--panel2:#171c24;--line:#262d37;--ivory:#ede8dd;--muted:#8d95a1;--gold:#c8a45d;--gold2:#e5cd95;--green:#66b395;--amber:#d39d48;--red:#c46d63}
+.stApp{background:radial-gradient(1200px 500px at 85% -10%,rgba(200,164,93,.07),transparent 60%),var(--bg);font-family:'Inter',sans-serif}
+.stApp p,.stApp label,.stApp li,.stApp input,.stApp textarea,.stApp button{font-family:'Inter',sans-serif}
+.block-container{max-width:1320px;padding-top:3.2rem;padding-bottom:3rem}
+[data-testid="stHeader"]{background:transparent}
+[data-testid="stSidebar"]{background:#0d1014;border-right:1px solid var(--line)}
+[data-testid="stSidebar"] [role="radiogroup"]{gap:2px}
+[data-testid="stSidebar"] [role="radiogroup"] label{width:100%;padding:9px 12px;border-left:2px solid transparent}
+[data-testid="stSidebar"] [role="radiogroup"] label>div:first-child{display:none}
+[data-testid="stSidebar"] [role="radiogroup"] label p{font-size:.82rem;letter-spacing:.04em;color:var(--muted)}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover p{color:var(--ivory)}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){border-left-color:var(--gold);background:linear-gradient(90deg,rgba(200,164,93,.13),transparent)}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p{color:var(--gold2);font-weight:600}
+h1,h2,h3,h4{font-family:'Cormorant Garamond',serif!important;font-weight:600!important;color:var(--ivory)!important;letter-spacing:.005em}
+.stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button{border-radius:2px;border:1px solid rgba(200,164,93,.55);background:transparent;color:var(--gold2);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.stButton>button:hover,.stDownloadButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover{background:var(--gold);color:#0a0c0f;border-color:var(--gold)}
+.stButton>button:disabled{opacity:.35}
+[data-testid="stForm"],[data-testid="stExpander"] details{border:1px solid var(--line);border-radius:3px;background:rgba(18,22,28,.6)}
+[data-testid="stTabs"] button p{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase}
+[data-testid="stDataFrame"]{border:1px solid var(--line)}
+.sc-brand{padding:4px 4px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.sc-brand b{display:block;font:600 1.45rem 'Cormorant Garamond',serif;color:var(--ivory);line-height:1.05}
+.sc-brand span{display:block;margin-top:8px;font-size:.6rem;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
+.sc-head{border-bottom:1px solid var(--line);padding:0 0 18px;margin-bottom:22px;position:relative}
+.sc-head:after{content:"";position:absolute;left:0;bottom:-1px;width:72px;height:1px;background:var(--gold)}
+.sc-kicker{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.sc-title{font:600 clamp(2rem,3.6vw,2.9rem) 'Cormorant Garamond',serif;color:var(--ivory);line-height:1.1;margin:6px 0 4px}
+.sc-sub{color:var(--muted);font-size:.86rem}
+.sc-section{display:flex;align-items:center;gap:14px;margin:28px 0 12px;font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.sc-section:after{content:"";flex:1;height:1px;background:var(--line)}
+.sc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.sc-kpi{background:var(--panel);padding:16px 18px}
+.sc-kpi small{display:block;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.sc-kpi strong{display:block;font:600 2.05rem 'Cormorant Garamond',serif;color:var(--ivory);line-height:1.25}
+.sc-kpi em{font-style:normal;font-size:.7rem;color:var(--muted)}
+.sc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.sc-card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-top:1px solid rgba(200,164,93,.55);padding:16px}
+.sc-row{display:flex;gap:13px;align-items:center}
+.sc-mono{width:44px;height:44px;flex:none;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 1.05rem 'Cormorant Garamond',serif;color:var(--gold2)}
+.sc-name{font:600 1.18rem 'Cormorant Garamond',serif;color:var(--ivory);line-height:1.15}
+.sc-meta{font-size:.72rem;color:var(--muted);margin-top:2px}
+.sc-figures{display:flex;justify-content:space-between;margin:14px 0 10px;border-top:1px solid var(--line);padding-top:11px}
+.sc-figures div{font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sc-figures b{display:block;font:600 1.3rem 'Cormorant Garamond',serif;color:var(--ivory);letter-spacing:0}
+.sc-badge{display:inline-block;padding:3px 9px;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;border:1px solid currentColor}
+.sc-gold{color:var(--gold2)}.sc-green{color:var(--green)}.sc-grey{color:var(--muted)}.sc-amber{color:var(--amber)}.sc-red{color:var(--red)}
+.sc-profile{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:linear-gradient(110deg,#1a1f27,#10141a 60%,#17140e);border:1px solid var(--line);padding:24px 28px;margin-bottom:12px}
+.sc-profile .sc-mono{width:86px;height:86px;font-size:2rem}
+.sc-profile .sc-name{font-size:2.3rem}
+.sc-profile .sc-meta{font-size:.82rem;margin-bottom:9px}
+.sc-note{border-left:2px solid var(--gold);padding:8px 14px;color:var(--muted);font-size:.8rem;background:rgba(200,164,93,.05);margin:8px 0}
+.sc-list{list-style:none;padding:0;margin:0}
+.sc-list li{border-bottom:1px solid var(--line);padding:9px 0;font-size:.84rem;color:var(--ivory);margin:0}
+.sc-bar{display:grid;grid-template-columns:minmax(120px,1.3fr) 70px 3fr 44px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.8rem}
+.sc-bar span{color:var(--muted)}.sc-bar b{color:var(--ivory);font-weight:500;text-align:right}
+.sc-track{height:4px;background:#232a34}.sc-fill{height:4px;background:linear-gradient(90deg,#8d7440,var(--gold2))}
+.sc-pitch{position:relative;width:100%;aspect-ratio:16/10.5;border:1px solid rgba(237,232,221,.2);background:repeating-linear-gradient(90deg,#0f1713 0 10%,#111b16 10% 20%)}
+.sc-pitch i{position:absolute;border:1px solid rgba(237,232,221,.16);display:block}
+.sc-slot{position:absolute;transform:translate(-50%,-50%);width:15.5%;min-width:120px;background:rgba(10,12,15,.94);border:1px solid var(--line);border-top:2px solid var(--gold);padding:7px 9px}
+.sc-slot h5{margin:0 0 3px;padding:0;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-family:'Inter',sans-serif}
+.sc-slot div{display:flex;justify-content:space-between;gap:6px;font-size:.68rem;color:var(--ivory);white-space:nowrap}
+.sc-slot div span:first-child{overflow:hidden;text-overflow:ellipsis}.sc-slot div span:last-child{color:var(--muted)}
+.sc-footer{border-top:1px solid var(--line);margin-top:44px;padding-top:14px;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:#6c737e}
+@media(max-width:900px){.sc-pitch{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}.sc-pitch i{display:none}.sc-slot{position:static;transform:none;width:auto;min-width:0}}
+</style>"""
+
+
+def html(markup):
+    st.markdown(markup, unsafe_allow_html=True)
+
+
+def inject():
+    html(CSS)
+
+
+def initials(name):
+    parts = [p for p in str(name or "").split() if p]
+    return ((parts[0][0] + (parts[-1][0] if len(parts) > 1 else "")) if parts else "?").upper()
+
+
+def fmt(value, digits=0, suffix=""):
+    return "—" if value is None else f"{value:.{digits}f}{suffix}"
+
+
+def brand():
+    html('<div class="sc-brand"><b>Scouting<br>Intelligence</b><span>Red de captación</span></div>')
+
+
+def header(kicker, title, subtitle=""):
+    html(f'<div class="sc-head"><div class="sc-kicker">{escape(kicker)}</div><div class="sc-title">{escape(title)}</div><div class="sc-sub">{escape(subtitle)}</div></div>')
+
+
+def section(title):
+    html(f'<div class="sc-section">{escape(title)}</div>')
+
+
+def note(text):
+    html(f'<div class="sc-note">{escape(text)}</div>')
+
+
+def kpis(items):
+    """items: (label, value, hint)."""
+    cells = "".join(f'<div class="sc-kpi"><small>{escape(str(a))}</small><strong>{escape(str(b))}</strong><em>{escape(str(c))}</em></div>' for a, b, c in items)
+    html(f'<div class="sc-kpis">{cells}</div>')
+
+
+def badge(priority):
+    return f'<span class="sc-badge sc-{PRIORITY_TONE.get(priority, "grey")}">{escape(PRIORITY_LABELS.get(priority, "Monitorizar"))}</span>'
+
+
+def meta_line(r):
+    parts = [position_label(r.get("position")), r.get("team") or "Sin equipo", f'{r["age"]} años' if r.get("age") else None]
+    return " · ".join(str(p) for p in parts if p)
+
+
+def card_markup(r, figures, extra=""):
+    body = "".join(f'<div>{escape(label)}<b>{escape(value)}</b></div>' for label, value in figures)
+    return (f'<div class="sc-card"><div class="sc-row"><div class="sc-mono">{escape(initials(r["name"]))}</div>'
+            f'<div><div class="sc-name">{escape(r["name"])}</div><div class="sc-meta">{escape(meta_line(r))}</div></div></div>'
+            f'<div class="sc-figures">{body}</div>{extra or badge(r.get("priority"))}</div>')
+
+
+def cards(records):
+    markup = "".join(card_markup(r, [("Índice", fmt(r.get("index"), 2)), ("Minutos", fmt(r.get("minutes"))),
+                                     ("G + A", fmt((r.get("goals") or 0) + (r.get("assists") or 0)) if r.get("goals") is not None else "—")])
+                     for r in records)
+    html(f'<div class="sc-cards">{markup}</div>')
+
+
+def profile_header(r):
+    foot = f'Pie: {r.get("foot")}' if r.get("foot") else None
+    meta = " · ".join(p for p in (meta_line(r), r.get("competition"), foot, f'Rol: {r["role"]}' if r.get("role") else None) if p)
+    html(f'<div class="sc-profile"><div class="sc-mono">{escape(initials(r["name"]))}</div><div><div class="sc-name">{escape(r["name"])}</div>'
+         f'<div class="sc-meta">{escape(meta)}</div>{badge(r.get("priority"))}</div></div>')
+
+
+def bullet_list(items, empty="Sin información registrada."):
+    if not items:
+        note(empty)
+        return
+    html('<ul class="sc-list">' + "".join(f"<li>{escape(str(i))}</li>" for i in items) + "</ul>")
+
+
+def bars(rows):
+    """rows: (label, value text, 0-100 or None, right text)."""
+    markup = "".join(
+        f'<div class="sc-bar"><span>{escape(label)}</span><b>{escape(value)}</b><div class="sc-track">'
+        f'<div class="sc-fill" style="width:{max(0, min(100, fill or 0)):.0f}%"></div></div><b>{escape(right)}</b></div>'
+        for label, value, fill, right in rows)
+    html(markup)
+
+
+PITCH_SPOTS = {"POR": (9, 50), "DFC": (25, 50), "LI": (29, 17), "LD": (29, 83), "MCD": (43, 50),
+               "MC": (57, 27), "MP": (64, 66), "EI": (79, 15), "ED": (79, 85), "DC": (90, 50)}
+PITCH_LINES = ('<i style="left:50%;top:0;bottom:0;width:0"></i><i style="left:0;top:22%;width:14%;height:56%"></i>'
+               '<i style="right:0;top:22%;width:14%;height:56%"></i><i style="left:42%;top:38%;width:16%;height:24%;border-radius:50%"></i>')
+
+
+def pitch(slots):
+    """slots: {position: [(name, value text)]}."""
+    out = []
+    for code, (x, y) in PITCH_SPOTS.items():
+        rows = "".join(f"<div><span>{escape(n)}</span><span>{escape(v)}</span></div>" for n, v in slots.get(code, []))
+        rows = rows or "<div><span>Sin candidatos</span><span></span></div>"
+        out.append(f'<div class="sc-slot" style="left:{x}%;top:{y}%"><h5>{escape(position_label(code))}</h5>{rows}</div>')
+    html(f'<div class="sc-pitch">{PITCH_LINES}{"".join(out)}</div>')
+
+
+def footer(updated):
+    html(f'<div class="sc-footer">Scouting Intelligence · Documento de uso privado{" · Actualizado " + escape(updated) if updated else ""}</div>')

@@ -1,0 +1,45 @@
+name: Temporary UI preview
+
+on:
+  push:
+    branches: [rediseno-pro]
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Tests
+        run: |
+          python -m compileall -q app.py src tests
+          pytest -q
+      - name: Screenshots
+        if: always()
+        env:
+          SCOUTING_APP_PASSWORD: clave-de-prueba
+          PYTHONPATH: .
+        run: |
+          mkdir -p shots
+          rm -rf data/*.db
+          python ci-temp/seed.py
+          streamlit run app.py --server.headless true --server.port 8501 > shots/server.log 2>&1 &
+          sleep 8
+          python ci-temp/shots.py 2>&1 | tee shots/run.log
+      - name: Publish screenshots
+        if: always()
+        run: |
+          cd shots
+          git init -q -b ci-screenshots
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add . && git commit -qm "screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-screenshots

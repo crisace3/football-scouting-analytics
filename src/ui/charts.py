@@ -16,9 +16,9 @@ def _base(fig, height):
     return fig
 
 
-def _wrap(label, width=14):
+def _wrap(label, width=16):
     """Break long axis names so the radar does not clip them."""
-    return "<br>".join(textwrap.wrap(str(label), width)) or str(label)
+    return "<br>".join(textwrap.wrap(str(label), width, break_long_words=False)) or str(label)
 
 
 def radar(axes, series, maximum, height=390):

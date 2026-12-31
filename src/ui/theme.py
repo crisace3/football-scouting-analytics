@@ -18,7 +18,7 @@ CSS = """<style>
 [data-testid="stSidebar"]{background:#0d1014;border-right:1px solid var(--line)}
 [data-testid="stSidebar"] [role="radiogroup"]{gap:2px}
 [data-testid="stSidebar"] [role="radiogroup"] label{width:100%;padding:9px 12px;border-left:2px solid transparent}
-[data-testid="stSidebar"] [role="radiogroup"] label>div:first-child{display:none}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]>div>div:first-child:not([data-testid]){display:none}
 [data-testid="stSidebar"] [role="radiogroup"] label p{font-size:.82rem;letter-spacing:.04em;color:var(--muted)}
 [data-testid="stSidebar"] [role="radiogroup"] label:hover p{color:var(--ivory)}
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){border-left-color:var(--gold);background:linear-gradient(90deg,rgba(200,164,93,.13),transparent)}
@@ -44,9 +44,8 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif!important;font-weight:600!imp
 .sc-kpi{flex:1 1 150px;background:var(--panel);padding:16px 18px}
 .sc-kpi small{display:block;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .sc-kpi strong{display:block;font:600 2.05rem 'Cormorant Garamond',serif;color:var(--ivory);line-height:1.25}
-.sc-title,.sc-kpi strong,.sc-figures b,.sc-name,.sc-brand b{font-variant-numeric:lining-nums tabular-nums}
 .sc-head,.sc-kpis,.sc-cards,.sc-profile,.sc-note,.sc-list,.sc-bar,.sc-pitch,.sc-section,.sc-footer,.sc-brand span{font-family:'Inter',sans-serif}
-.stApp [data-baseweb="tag"],.stApp [data-baseweb="tag"] *{color:#0a0c0f!important}
+.stApp [data-tag],.stApp [data-tag] *{color:#0a0c0f!important}
 .sc-kpi em{font-style:normal;font-size:.7rem;color:var(--muted)}
 .sc-cards{margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .sc-card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-top:1px solid rgba(200,164,93,.55);padding:16px}
@@ -79,6 +78,8 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif!important;font-weight:600!imp
 .sc-slot div span:first-child{overflow:hidden;text-overflow:ellipsis}.sc-slot div span:last-child{color:var(--muted)}
 .sc-footer{border-top:1px solid var(--line);margin-top:44px;padding-top:14px;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:#6c737e}
 @container (max-width:880px){.sc-pitch{aspect-ratio:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;padding:8px}.sc-pitch i{display:none}.sc-slot{position:static;transform:none;width:auto;min-width:0}}
+/* last on purpose: the "font" shorthand above resets numeric variants */
+.sc-title,.sc-profile .sc-name,.sc-kpi strong,.sc-figures b,.sc-name,.sc-mono,.sc-brand b{font-variant-numeric:lining-nums tabular-nums}
 </style>"""
 
 

@@ -8,7 +8,7 @@ key = "YOUR-SERVER-SIDE-KEY"
 import csv
 import io
 import json
-from datetime import date
+from datetime import date, datetime, timezone
 import os
 import sqlite3
 import unicodedata
@@ -139,6 +139,12 @@ def init_db():
             source_urls TEXT NOT NULL DEFAULT '[]',
             stats_snapshot TEXT NOT NULL DEFAULT '{}',
             criterion_scores TEXT NOT NULL DEFAULT '{}',
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS player_pipeline (
+            player_id INTEGER PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+            stage TEXT NOT NULL DEFAULT 'identificado',
+            note TEXT NOT NULL DEFAULT '',
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
         """)
@@ -980,3 +986,50 @@ def list_player_scouting_reports():
                 except json.JSONDecodeError:
                     row[key] = [] if key in {"strengths", "development_priorities", "data_limitations", "source_urls"} else {}
     return rows
+
+
+# --- Recruitment pipeline -------------------------------------------------
+PIPELINE_STAGES = {
+    "identificado": "Identificado",
+    "seguimiento": "En seguimiento",
+    "video": "Visionado de vídeo",
+    "informe": "Informe listo",
+    "recomendado": "Recomendado",
+    "descartado": "Descartado",
+}
+
+
+def list_pipeline():
+    if is_supabase_configured():
+        return _supabase_client().table("player_pipeline").select("*").order("player_id").execute().data or []
+    with get_connection() as conn:
+        return _dicts(conn.execute("SELECT * FROM player_pipeline ORDER BY player_id").fetchall())
+
+
+def set_pipeline(player_id, stage, note=""):
+    """Add a player to the pipeline or move it to another stage."""
+    if stage not in PIPELINE_STAGES:
+        raise ValueError("Fase de seguimiento no válida.")
+    values = {"player_id": int(player_id), "stage": stage, "note": str(note or "").strip()}
+    if is_supabase_configured():
+        values["updated_at"] = datetime.now(timezone.utc).isoformat()
+        _supabase_client().table("player_pipeline").upsert(values, on_conflict="player_id").execute()
+        return
+    with get_connection() as conn:
+        conn.execute(
+            "INSERT INTO player_pipeline(player_id,stage,note) VALUES(?,?,?) "
+            "ON CONFLICT(player_id) DO UPDATE SET stage=excluded.stage, note=excluded.note, updated_at=CURRENT_TIMESTAMP",
+            (values["player_id"], stage, values["note"]),
+        )
+
+
+def remove_pipeline(player_id):
+    if is_supabase_configured():
+        _supabase_client().table("player_pipeline").delete().eq("player_id", player_id).execute()
+        return
+    with get_connection() as conn:
+        conn.execute("DELETE FROM player_pipeline WHERE player_id=?", (player_id,))
+
+
+def export_pipeline_csv():
+    return _export_rows_csv(list_pipeline(), ["player_id", "stage", "note", "updated_at"])

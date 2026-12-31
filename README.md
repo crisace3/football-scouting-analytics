@@ -4,25 +4,35 @@ Consulta [la metodología completa de la matriz documental automática](reports/
 
 # Football Scouting & Performance Analytics
 
-Plataforma web para organizar scouting individual, evaluaciones, comparativas y observaciones de partidos.
+**Scouting Intelligence**: espacio privado de captación para organizar la base de jugadores, las evaluaciones, el seguimiento y los informes.
 
-## Funcionalidades
+## Pantallas
 
-- Dashboard de scouting.
-- Alta, edición, búsqueda, filtrado por posición/competición/edad/estado de evaluación y ámbito de mercado (ligas objetivo, Top 5 o fuera de Europa) y eliminación de jugadores. La entrada manual valida edades 18–25, posición y pie dominante.
-- Evaluaciones de técnica, táctica, físico, mental y toma de decisiones.
-- Valoración global e historial por jugador.
-- Comparación visual de hasta cinco futbolistas.
-- Registro de partidos y observaciones tácticas.
-- Importación CSV flexible (1–500 registros por lote, esquema exacto, validación de edad/posición, control de duplicados e idempotencia). Alta y edición manual protegidas contra duplicados por nombre normalizado, con índice único en base de datos.
-- Exportación diferenciada: copia completa de la base y plantilla CSV compatible para editar y volver a importar.
-- Registro de auditoría por jugador con fecha de corte, fuentes, nivel de confianza y discrepancias.
-- Estadísticas por temporada y competición, con proveedor, URL y ámbito de muestra.
-- Dossiers de scouting para la plantilla completa, con rol propuesto, fortalezas, prioridades de vídeo, fuentes y nivel de evidencia.
-- Índice estadístico parcial por posición, separado de las valoraciones técnicas observacionales.
-- Panel de calidad de datos para separar perfiles verificados, parciales, en conflicto y pendientes.
+| Pantalla | Qué hace |
+| --- | --- |
+| Centro de mando | Indicadores de la red, prioridades de visionado, calidad de la información y líderes por posición. |
+| Jugadores | Alta, filtros (posición, competición, prioridad, edad, minutos, ámbito, observación), tabla y exportación CSV. |
+| Ficha de jugador | Percentiles por posición, radar de rol, perfiles afines, evaluaciones, seguimiento, datos con fuentes, edición e informe PDF. |
+| Comparador | De dos a cuatro jugadores: radares, tabla y exportación. |
+| Mapa de talento | Campograma con los tres mejores de cada demarcación y ranking por posición. |
+| Dispersión | Cruce de dos métricas con las medianas de la muestra. |
+| Seguimiento | Fases de captación y nota del analista por jugador. |
+| Partidos | Registro de partidos y observaciones tácticas. |
+| Datos y calidad | Auditoría, importación y exportación, actualización de dossiers. |
+
+Los percentiles comparan jugadores de la misma posición con al menos 180 minutos de liga y no están ajustados por nivel de liga. La matriz de rol automática es una estimación de escritorio, distinta de la observación propia.
+
+## Datos y seguridad
+
 - Persistencia con Supabase PostgreSQL cuando se configura; SQLite local como alternativa de desarrollo.
+- Importación CSV (1–500 registros por lote, validación de edad y posición, control de duplicados).
+- Registro de auditoría por jugador y estadísticas por temporada y competición con proveedor y URL.
+- Acceso protegido por contraseña y eliminación de jugadores con confirmación.
 - Pruebas automáticas con pytest y GitHub Actions.
+
+La pantalla **Seguimiento** necesita la tabla `player_pipeline`: en un proyecto Supabase ya existente, aplica `supabase/migrations/20261224110000_add_player_pipeline.sql`. Sin ella, el resto de la aplicación funciona igual.
+
+El tema visual está en `.streamlit/config.toml` y `src/ui/theme.py`.
 
 ## Publicación en Streamlit Community Cloud
 
@@ -53,7 +63,7 @@ También se admiten las variables de entorno `SUPABASE_URL` y `SUPABASE_KEY`.
 
 La configuración de Supabase no migra automáticamente los datos que ya están en SQLite. Antes de activar Supabase:
 
-1. En **Importar / exportar**, descarga los siete archivos de copia de seguridad: jugadores, evaluaciones individuales, evaluaciones por rol, partidos/observaciones, auditorías, estadísticas de temporada e informes de scouting. Para editar y volver a importar jugadores, utiliza el archivo separado **jugadores importables**, que contiene solo las siete columnas admitidas.
+1. Antes de nada, descarga en **Datos y calidad** las copias de jugadores, evaluaciones individuales, evaluaciones por rol, partidos/observaciones, auditorías, estadísticas de temporada, informes de scouting y seguimiento. Para editar y volver a importar jugadores, utiliza el archivo separado **jugadores importables**, que contiene solo las siete columnas admitidas.
 2. En Supabase, importa los CSV en este orden: `players`, `evaluations`, `matches` (los IDs de jugador deben conservarse para mantener las relaciones).
 3. Para un proyecto existente, aplica primero las migraciones versionadas de `supabase/migrations/` en orden cronológico. Importa también las tablas `role_evaluations`, `player_audit`, `player_season_stats` y `player_scouting_reports`, conservando `player_id` y `id` cuando proceda. No ejecutes todos los scripts de `supabase/updates/` indiscriminadamente: los scripts de corrección/seed son operaciones de datos específicas y deben revisarse contra el estado actual.
 4. Tras importar, ejecuta en SQL Editor para sincronizar los contadores de IDs:
@@ -101,7 +111,7 @@ Sin credenciales Supabase, el desarrollo local usa `data/scouting.db`.
 
 ## Auditoría y estadísticas
 
-La sección **Auditoría y estadísticas** muestra el estado de verificación de cada jugador y las líneas estadísticas por temporada/competición. Una ficha solo puede marcarse como `verified` si incluye fecha de nacimiento, equipo, posición, pie dominante y una fuente HTTP(S) para cada dimensión. La edad se recalcula contra la fecha de corte y se rechazan discrepancias. No se deben cargar notas de rendimiento como si fueran estadísticas oficiales.
+La pestaña **Auditoría y estadísticas** (en Datos y calidad) muestra el estado de verificación de cada jugador y las líneas estadísticas por temporada/competición. Una ficha solo puede marcarse como `verified` si incluye fecha de nacimiento, equipo, posición, pie dominante y una fuente HTTP(S) para cada dimensión. La edad se recalcula contra la fecha de corte y se rechazan discrepancias. No se deben cargar notas de rendimiento como si fueran estadísticas oficiales.
 
 Para un proyecto nuevo, utiliza `supabase/schema.sql` como bootstrap completo. Para proyectos ya existentes, utiliza las migraciones versionadas de `supabase/migrations/` en orden cronológico. Los scripts de `supabase/updates/` son operaciones de datos específicas; no los ejecutes en bloque ni sobre producción sin revisar previamente sus condiciones y efectos.
 
@@ -116,7 +126,7 @@ El índice de producción es deliberadamente parcial:
 - Las muestras inferiores a 180 minutos generan un índice muy reducido hacia 5, con prioridad `insufficient_evidence`; una ficha sin índice significa ausencia de minutos o métricas no comparables, no que el jugador sea malo.
 - Los atributos técnicos, tácticos, físicos y de toma de decisiones que exigen vídeo o tracking permanecen pendientes de validación humana.
 
-En **Informes de scouting** se puede actualizar toda la plantilla después de importar datos nuevos y exportar los dossiers. La matriz por posición propone un rol de trabajo y conserva la evaluación observacional separada del índice estadístico.
+En **Datos y calidad → Dossiers** se puede actualizar toda la plantilla después de importar datos nuevos. La matriz por posición propone un rol de trabajo y conserva la evaluación observacional separada del índice estadístico.
 
 ## Tests
 
@@ -131,10 +141,9 @@ No introduzcas datos personales, médicos o confidenciales de futbolistas sin ba
 
 ## Roadmap
 
-1. Matrices de valoración por posición y rol.
-2. Informes PDF profesionales.
-3. Percentiles y comparativas por competición.
-4. Scouting colectivo y análisis táctico.
-5. Etiquetado de vídeo y vinculación de clips.
-6. Integraciones de datos con licencias adecuadas.
-7. IA como apoyo al analista, con validación humana.
+1. Percentiles ajustados por nivel de competición.
+2. Scouting colectivo y análisis táctico.
+3. Etiquetado de vídeo y vinculación de clips.
+4. Mapas de calor, cuando haya datos de posición o eventos.
+5. Integraciones de datos con licencias adecuadas.
+6. IA como apoyo al analista, con validación humana.

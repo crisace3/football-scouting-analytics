@@ -2,7 +2,7 @@
 import pandas as pd
 import streamlit as st
 
-from src.analytics import CONFIDENCE_LABELS
+from src.analytics import AUDIT_LABELS, CONFIDENCE_LABELS, SCOPE_LABELS
 from src.db import (
     export_evaluations_csv, export_matches_csv, export_pipeline_csv, export_player_audits_csv,
     export_player_scouting_reports_csv, export_player_season_stats_csv, export_players_csv,
@@ -49,7 +49,7 @@ def _audit(players):
                 "Asistencias": line.get("assists"),
                 "Proveedor": line.get("provider", ""),
                 "Fuente": line.get("source_url", ""),
-                "Ámbito": line.get("sample_scope", ""),
+                "Ámbito": SCOPE_LABELS.get(line.get("sample_scope"), line.get("sample_scope", "")),
             })
 
     audit_df = pd.DataFrame(audit_rows)
@@ -61,12 +61,11 @@ def _audit(players):
         c4.metric("Pendientes", int((audit_df["Estado"] == "pending").sum()))
         status_filter = st.multiselect(
             "Filtrar estado de auditoría",
-            ["verified", "partial", "conflict", "pending"],
-            default=["verified", "partial", "conflict", "pending"],
+            list(AUDIT_LABELS), default=list(AUDIT_LABELS), format_func=AUDIT_LABELS.get,
         )
         st.dataframe(
-            audit_df[audit_df["Estado"].isin(status_filter)],
-            width="stretch", hide_index=True
+            audit_df[audit_df["Estado"].isin(status_filter)].replace({"Estado": AUDIT_LABELS}),
+            width="stretch", hide_index=True, placeholder="—"
         )
         st.download_button(
             "Exportar estado de auditoría (CSV)",
@@ -79,7 +78,7 @@ def _audit(players):
     st.markdown("#### Estadísticas contrastadas por temporada y competición")
     if stats_rows:
         stats_df = pd.DataFrame(stats_rows)
-        st.dataframe(stats_df, width="stretch", hide_index=True,
+        st.dataframe(stats_df, width="stretch", hide_index=True, placeholder="—",
                      column_config={"Fuente": st.column_config.LinkColumn("Fuente", display_text="Consultar")})
         st.download_button(
             "Exportar estadísticas (CSV)",
@@ -129,7 +128,7 @@ def _audit(players):
             s5, s6 = st.columns(2)
             status_options = ["pending", "partial", "verified", "conflict"]
             confidence_options = ["low", "medium", "high"]
-            status = s5.selectbox("Estado", status_options, index=status_options.index(audit.get("verification_status") or "pending"))
+            status = s5.selectbox("Estado", status_options, index=status_options.index(audit.get("verification_status") or "pending"), format_func=AUDIT_LABELS.get)
             confidence = s6.selectbox("Confianza", confidence_options, index=confidence_options.index(audit.get("confidence") or "low"), format_func=lambda value: CONFIDENCE_LABELS.get(value, value))
             discrepancies_text = st.text_area(
                 "Discrepancias (una por línea)",

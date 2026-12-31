@@ -1,4 +1,6 @@
 """Plotly figures sharing one visual language."""
+import textwrap
+
 import plotly.graph_objects as go
 
 GOLD, IVORY, MUTED, LINE = "#c8a45d", "#ede8dd", "#8d95a1", "#262d37"
@@ -14,8 +16,14 @@ def _base(fig, height):
     return fig
 
 
+def _wrap(label, width=14):
+    """Break long axis names so the radar does not clip them."""
+    return "<br>".join(textwrap.wrap(str(label), width)) or str(label)
+
+
 def radar(axes, series, maximum, height=390):
     """series: [(name, [values aligned with axes])]. Missing values are drawn at zero."""
+    axes = [_wrap(a) for a in axes]
     fig = go.Figure()
     for i, (name, values) in enumerate(series):
         color = SERIES[i % len(SERIES)]
@@ -27,7 +35,9 @@ def radar(axes, series, maximum, height=390):
                                  radialaxis=dict(range=[0, maximum], gridcolor=LINE, tickfont=dict(size=9, color=MUTED), linecolor=LINE),
                                  angularaxis=dict(gridcolor=LINE, linecolor=LINE, tickfont=dict(size=10))),
                       showlegend=len(series) > 1)
-    return _base(fig, height)
+    _base(fig, height)
+    fig.update_layout(margin=dict(l=90, r=90))
+    return fig
 
 
 def scatter(rows, x_label, y_label, x_mid, y_mid, labelled=8):

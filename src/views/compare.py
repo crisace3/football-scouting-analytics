@@ -17,7 +17,7 @@ def render(records, pipeline_available):
     best = sorted(records, key=lambda r: -(r["index"] or 0))
     first = best[0]
     second = next((r for r in best[1:] if r.get("position") == first.get("position")), best[1])
-    ids = st.multiselect("Jugadores", list(by_id), default=[first["id"], second["id"]], max_selections=4,
+    ids = st.multiselect("Jugadores", list(by_id), default=[first["id"], second["id"]], max_selections=4, placeholder="Elige jugadores",
                          format_func=lambda i: player_label(by_id[i]), key="compare_ids")
     chosen = [by_id[i] for i in ids]
     if len(chosen) < 2:

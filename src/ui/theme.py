@@ -40,12 +40,15 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif!important;font-weight:600!imp
 .sc-sub{color:var(--muted);font-size:.86rem}
 .sc-section{display:flex;align-items:center;gap:14px;margin:28px 0 12px;font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
 .sc-section:after{content:"";flex:1;height:1px;background:var(--line)}
-.sc-kpis{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line)}
+.sc-kpis{display:flex;flex-wrap:wrap;gap:1px;margin-bottom:14px;background:var(--line);border:1px solid var(--line)}
 .sc-kpi{flex:1 1 150px;background:var(--panel);padding:16px 18px}
 .sc-kpi small{display:block;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .sc-kpi strong{display:block;font:600 2.05rem 'Cormorant Garamond',serif;color:var(--ivory);line-height:1.25}
+.sc-title,.sc-kpi strong,.sc-figures b,.sc-name,.sc-brand b{font-variant-numeric:lining-nums tabular-nums}
+.sc-head,.sc-kpis,.sc-cards,.sc-profile,.sc-note,.sc-list,.sc-bar,.sc-pitch,.sc-section,.sc-footer,.sc-brand span{font-family:'Inter',sans-serif}
+.stApp [data-baseweb="tag"],.stApp [data-baseweb="tag"] *{color:#0a0c0f!important}
 .sc-kpi em{font-style:normal;font-size:.7rem;color:var(--muted)}
-.sc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.sc-cards{margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .sc-card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-top:1px solid rgba(200,164,93,.55);padding:16px}
 .sc-row{display:flex;gap:13px;align-items:center}
 .sc-mono{width:44px;height:44px;flex:none;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 1.05rem 'Cormorant Garamond',serif;color:var(--gold2)}
@@ -65,6 +68,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif!important;font-weight:600!imp
 .sc-list li{border-bottom:1px solid var(--line);padding:9px 0;font-size:.84rem;color:var(--ivory);margin:0}
 .sc-bar{display:grid;grid-template-columns:minmax(120px,1.3fr) 70px 3fr 44px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.8rem}
 .sc-bar span{color:var(--muted)}.sc-bar b{color:var(--ivory);font-weight:500;text-align:right}
+.sc-bar.wide{grid-template-columns:minmax(110px,1fr) minmax(130px,1.4fr) 2fr 44px}.sc-bar.wide b:first-of-type{text-align:left}
 .sc-track{height:4px;background:#232a34}.sc-fill{height:4px;background:linear-gradient(90deg,#8d7440,var(--gold2))}
 .sc-pitchbox{container-type:inline-size}
 .sc-pitch{position:relative;width:100%;aspect-ratio:16/10.5;border:1px solid rgba(237,232,221,.2);background:repeating-linear-gradient(90deg,#0f1713 0 10%,#111b16 10% 20%)}
@@ -154,10 +158,11 @@ def bullet_list(items, empty="Sin información registrada."):
     html('<ul class="sc-list">' + "".join(f"<li>{escape(str(i))}</li>" for i in items) + "</ul>")
 
 
-def bars(rows):
-    """rows: (label, value text, 0-100 or None, right text)."""
+def bars(rows, wide=False):
+    """rows: (label, value text, 0-100 or None, right text). ``wide`` leaves room for names."""
+    kind = "sc-bar wide" if wide else "sc-bar"
     markup = "".join(
-        f'<div class="sc-bar"><span>{escape(label)}</span><b>{escape(value)}</b><div class="sc-track">'
+        f'<div class="{kind}"><span>{escape(label)}</span><b>{escape(value)}</b><div class="sc-track">'
         f'<div class="sc-fill" style="width:{max(0, min(100, fill or 0)):.0f}%"></div></div><b>{escape(right)}</b></div>'
         for label, value, fill, right in rows)
     html(markup)

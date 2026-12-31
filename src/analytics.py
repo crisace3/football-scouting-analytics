@@ -28,6 +28,8 @@ PRIORITY_LABELS = {
     "not_a_fit": "No encaja",
 }
 AUDIT_LABELS = {"pending": "Pendiente", "partial": "Parcial", "verified": "Verificado", "conflict": "En conflicto"}
+SCOPE_LABELS = {"league": "Liga", "cup": "Copa", "international": "Internacional",
+                "all_competitions": "Todas las competiciones", "unknown": "Sin clasificar"}
 TOP_FIVE = {
     "Premier League (Inglaterra)", "Bundesliga (Alemania)", "Ligue 1 (Francia)",
     "Serie A (Italia)", "LaLiga (España)", "Primera División (España)",

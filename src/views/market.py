@@ -12,7 +12,7 @@ AXES = {**METRICS, "age": "Edad", "index": "Índice de producción", "matrix": "
 
 def _filters(records, key):
     a, b = st.columns(2)
-    competitions = a.multiselect("Competición", sorted({r["competition"] for r in records if r.get("competition")}), key=f"{key}_comp")
+    competitions = a.multiselect("Competición", sorted({r["competition"] for r in records if r.get("competition")}), key=f"{key}_comp", placeholder="Todas")
     max_age = b.slider("Edad máxima", 18, 25, 25, key=f"{key}_age")
     return [r for r in records if (not competitions or r.get("competition") in competitions) and (r.get("age") or 0) <= max_age]
 
@@ -50,7 +50,7 @@ def render_scatter(records, pipeline_available):
     x = a.selectbox("Eje horizontal", keys, index=keys.index("assists90"), format_func=AXES.get)
     y = b.selectbox("Eje vertical", keys, index=keys.index("goals90"), format_func=AXES.get)
     codes = sorted({r["position"] for r in records if r.get("position")})
-    positions = c.multiselect("Posición", codes, format_func=position_label, key="sc_pos")
+    positions = c.multiselect("Posición", codes, format_func=position_label, key="sc_pos", placeholder="Todas")
     minimum = d.number_input("Minutos mínimos", min_value=0, value=450, step=90)
     pool = [r for r in _filters(records, "sc") if (not positions or r.get("position") in positions)
             and (r.get("minutes") or 0) >= minimum and r.get(x) is not None and r.get(y) is not None]

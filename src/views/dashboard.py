@@ -58,5 +58,5 @@ def render(records, pipeline_available):
         best = ranking(records, "index", position=code, limit=1)
         if best:
             leaders.append((position_label(code), best[0]["name"], best[0]["index"] * 10, f'{best[0]["index"]:.2f}'))
-    theme.bars(leaders)
+    theme.bars(leaders, wide=True)
     theme.note("El índice de producción compara estadísticas dentro de cada posición. No es una nota global ni una recomendación de fichaje.")

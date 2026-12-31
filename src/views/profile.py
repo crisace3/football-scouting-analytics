@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from src import db
-from src.analytics import (AUDIT_LABELS, CONFIDENCE_LABELS, METRICS, MIN_MINUTES, matrix_score, number,
+from src.analytics import (AUDIT_LABELS, SCOPE_LABELS, CONFIDENCE_LABELS, METRICS, MIN_MINUTES, matrix_score, number,
                            percentiles, position_label, similar_players)
 from src.pdf_report import build_dossier
 from src.role_profiles import POSITIONS, get_role_profile, get_roles
@@ -87,7 +87,7 @@ def _summary(record, records, pct, profile, rows):
     for score, other in alike:
         x, y = st.columns([5, 1])
         with x:
-            theme.bars([(other["name"], f'{other.get("age") or "—"} años', score, f"{score}%")])
+            theme.bars([(other["name"], f'{other.get("age") or "—"} años', score, f"{score}%")], wide=True)
         y.button("Ver ficha", key=f'alike_{other["id"]}', on_click=open_profile, args=(other["id"],), width="stretch")
     if alike:
         st.caption("Afinidad calculada con producción por percentiles y edad. Orienta la búsqueda; no sustituye al visionado.")
@@ -177,11 +177,11 @@ def _data_tab(record):
     theme.section("Estadísticas por competición")
     if record["lines"]:
         st.dataframe(pd.DataFrame([{"Temporada": x.get("season"), "Competición": x.get("competition"), "Equipo": x.get("team"),
-                                    "Ámbito": x.get("sample_scope"), "PJ": x.get("appearances"), "Titular": x.get("starts"),
+                                    "Ámbito": SCOPE_LABELS.get(x.get("sample_scope"), x.get("sample_scope")), "PJ": x.get("appearances"), "Titular": x.get("starts"),
                                     "Min": x.get("minutes"), "Goles": x.get("goals"), "Asist.": x.get("assists"),
                                     "Paradas": x.get("saves"), "Porterías a cero": x.get("clean_sheets"),
                                     "Proveedor": x.get("provider"), "Fuente": x.get("source_url")} for x in record["lines"]]),
-                     width="stretch", hide_index=True, column_config={"Fuente": st.column_config.LinkColumn("Fuente", display_text="Consultar")})
+                     width="stretch", hide_index=True, placeholder="—", column_config={"Fuente": st.column_config.LinkColumn("Fuente", display_text="Consultar")})
     else:
         theme.note("No hay líneas estadísticas importadas.")
     for title, key in (("Resumen técnico", "technical_summary"), ("Perfil táctico", "tactical_summary"),
@@ -250,7 +250,7 @@ def render(records, pipeline_available):
     by_id = {r["id"]: r for r in records}
     current = st.session_state.get("player_id")
     if current not in by_id:
-        current = ids[0]
+        current = max(records, key=lambda r: r["index"] or 0)["id"]
     # The widget key mirrors "player_id", which survives page changes and can be set by other screens.
     st.session_state["player_id"] = current
     st.session_state["profile_pick"] = current
@@ -269,7 +269,7 @@ def render(records, pipeline_available):
     theme.profile_header(record)
     theme.kpis([("Índice de producción", theme.fmt(record["index"], 2), "sobre 10, dentro de su posición"),
                 ("Matriz de rol", theme.fmt(record["matrix"], 2), "estimación de escritorio"),
-                ("Observación propia", theme.fmt(record["overall"], 2), f"{len(history)} evaluaciones técnicas"),
+                ("Observación propia", theme.fmt(record["overall"], 2), f'{len(history)} {"evaluación técnica" if len(history) == 1 else "evaluaciones técnicas"}'),
                 ("Minutos de liga", theme.fmt(record.get("minutes")), record.get("stat_competition") or "sin muestra"),
                 ("Partidos", theme.fmt(record.get("appearances")), f'{theme.fmt(record.get("goals"))} goles · {theme.fmt(record.get("assists"))} asist.')])
     observation = history[0] if history else None

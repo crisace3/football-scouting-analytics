@@ -41,9 +41,9 @@ def render(records, pipeline_available):
 
     a, b, c, d = st.columns(4)
     search = a.text_input("Nombre o equipo", key="f_search")
-    positions = b.multiselect("Posición", sorted({r["position"] for r in records if r.get("position")}), format_func=position_label, key="f_pos")
-    competitions = c.multiselect("Competición", sorted({r["competition"] for r in records if r.get("competition")}), key="f_comp")
-    priorities = d.multiselect("Prioridad", list(PRIORITY_LABELS), format_func=PRIORITY_LABELS.get, key="f_prio")
+    positions = b.multiselect("Posición", sorted({r["position"] for r in records if r.get("position")}), format_func=position_label, key="f_pos", placeholder="Todas")
+    competitions = c.multiselect("Competición", sorted({r["competition"] for r in records if r.get("competition")}), key="f_comp", placeholder="Todas")
+    priorities = d.multiselect("Prioridad", list(PRIORITY_LABELS), format_func=PRIORITY_LABELS.get, key="f_prio", placeholder="Todas")
     e, f, g, h = st.columns(4)
     ages = e.slider("Edad", 18, 25, (18, 25), key="f_age")
     minutes = f.number_input("Minutos mínimos", min_value=0, step=90, value=0, key="f_min")
@@ -80,7 +80,7 @@ def render(records, pipeline_available):
         "Matriz": st.column_config.NumberColumn("Matriz", format="%.2f"),
         "G+A/90": st.column_config.NumberColumn("G+A/90", format="%.2f"),
         "Cobertura": st.column_config.NumberColumn("Cobertura", format="%d%%"),
-    })
+    }, placeholder="—")
     rows = event.selection.rows
     left, right = st.columns([1, 1])
     if rows and rows[0] < len(found):

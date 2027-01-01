@@ -7,9 +7,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import streamlit as st
 
-from src.club import access, data, views
+from src.club import access, data, style, views
 
 st.set_page_config(page_title="App de clubes", page_icon="⚽", layout="wide")
+style.inject()
 
 
 def _secret(section):
@@ -62,17 +63,18 @@ is_manager = role == access.MANAGER
 club_id = st.session_state.get("viewing_club") if is_manager else role
 clubs = data.clubs()
 
-_, back, out = st.columns([5, 1, 1])
+if club_id:
+    menu = views.navigation(*st.cache_data(data.load)(club_id))
+
+_, back, out = st.columns([10, 2, 1])
 if is_manager and club_id:
-    back.button("Volver a mi panel", key="back", on_click=_back_to_panel, width="stretch")
-out.button("Cerrar sesión", key="logout", on_click=_log_out, width="stretch")
+    back.button("← Volver a mi panel", key="back", type="tertiary", on_click=_back_to_panel)
+out.button("Cerrar sesión", key="logout", type="tertiary", on_click=_log_out)
 
 if not club_id:
-    st.title("Panel de gestor")
+    style.html('<div class="title">Panel de gestor</div>')
     views.manager_panel(clubs, club_codes, _open_club)
     st.stop()
 
-views.header(clubs[club_id])
-page = st.radio("Menú", list(views.PAGES), key="nav_club", horizontal=True, label_visibility="collapsed")
-st.divider()
-views.PAGES[page](*st.cache_data(data.load)(club_id))
+views.club_bar(clubs[club_id])
+menu.run()

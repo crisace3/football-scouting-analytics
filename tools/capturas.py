@@ -1,0 +1,48 @@
+"""Capturas de la app de clubes con claves de prueba (se ejecuta en GitHub Actions)."""
+import sys
+
+from playwright.sync_api import sync_playwright
+
+URL = "http://localhost:8501/"
+OUT = sys.argv[1]
+
+
+def login(browser, code):
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.goto(URL)
+    page.get_by_label("Clave de acceso").fill(code)
+    page.get_by_role("button", name="Entrar").click()
+    page.wait_for_timeout(5000)
+    return page
+
+
+def shot(page, name):
+    page.wait_for_timeout(3000)
+    page.screenshot(path=f"{OUT}/{name}.png")
+
+
+def menu(page, section, item):
+    page.locator('[data-testid="stHeader"]').get_by_text(section, exact=True).click()
+    page.wait_for_timeout(800)
+    page.get_by_role("link", name=item, exact=True).last.click()
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.goto(URL)
+    shot(page, "0-acceso")
+    page = login(browser, "prueba-club")
+    shot(page, "1-inicio")
+    try:
+        page.locator('[data-testid="stHeader"]').get_by_text("Equipos", exact=True).click()
+        shot(page, "2-desplegable")
+        page.get_by_role("link", name="Cadete A", exact=True).last.click()
+        shot(page, "3-equipo")
+        menu(page, "Informes", "Atacantes")
+        shot(page, "4-informes")
+    except Exception as error:  # la captura del fallo ayuda a corregirlo
+        print(error)
+        shot(page, "error")
+    shot(login(browser, "prueba-gestor"), "5-gestor")
+    browser.close()

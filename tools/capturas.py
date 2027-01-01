@@ -39,6 +39,11 @@ with sync_playwright() as p:
         shot(page, "2-desplegable")
         page.get_by_role("link", name="Cadete A", exact=True).last.click()
         shot(page, "3-equipo")
+        page.mouse.click(49, 388)  # casilla del quinto jugador
+        shot(page, "3b-jugador")
+        page.locator('[data-testid="stSelectbox"]').click()
+        page.get_by_role("option", name="Juvenil B", exact=True).click()
+        shot(page, "3c-selector")
         menu(page, "Informes", "Atacantes")
         shot(page, "4-informes")
     except Exception as error:  # la captura del fallo ayuda a corregirlo

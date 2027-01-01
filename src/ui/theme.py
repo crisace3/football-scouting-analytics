@@ -18,9 +18,9 @@ CSS = """<style>
 .st-key-topbar{border-bottom:1px solid var(--line);margin-bottom:18px;gap:.4rem}
 .st-key-topbar [data-testid="stRadio"],.st-key-topbar [data-testid="stElementContainer"]:has([data-testid="stRadio"]){width:100%}
 .st-key-topbar [role="radiogroup"]{gap:2px;flex-wrap:wrap}
-.st-key-topbar [role="radiogroup"] label{margin:0;padding:9px 12px;border-bottom:2px solid transparent}
+.st-key-topbar [role="radiogroup"] label{margin:0;padding:9px 7px;border-bottom:2px solid transparent}
 .st-key-topbar [data-testid="stRadioOption"]>div>div:first-child:not([data-testid]){display:none}
-.st-key-topbar [role="radiogroup"] label p{font-size:.8rem;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.st-key-topbar [role="radiogroup"] label p{font-size:.77rem;letter-spacing:.01em;color:var(--muted);white-space:nowrap}
 .st-key-topbar [role="radiogroup"] label:hover p{color:var(--ivory)}
 .st-key-topbar [role="radiogroup"] label:has(input:checked){border-bottom-color:var(--gold);background:linear-gradient(0deg,rgba(200,164,93,.13),transparent)}
 .st-key-topbar [role="radiogroup"] label:has(input:checked) p{color:var(--gold2);font-weight:600}

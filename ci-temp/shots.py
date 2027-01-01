@@ -32,7 +32,7 @@ def problems(page, label):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    page = browser.new_page(viewport={"width": 1440, "height": 1900})
+    page = browser.new_page(viewport={"width": 1366, "height": 1500})
     login(page)
     page.screenshot(path="shots/1440-00-inicio.png")
     problems(page, "inicio")

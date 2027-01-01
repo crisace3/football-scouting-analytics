@@ -22,6 +22,11 @@ def _read(source):
     return pd.DataFrame(db.list_directory(), columns=db.DIRECTORY_COLUMNS)
 
 
+def _text(value):
+    """Missing text arrives as None or NaN depending on the database and pandas version."""
+    return value if isinstance(value, str) else ""
+
+
 def _date(value):
     return "/".join(reversed(str(value)[:10].split("-"))) if isinstance(value, str) and value else "—"
 
@@ -32,10 +37,11 @@ def _number(value, suffix=""):
 
 def _detail(row):
     theme.section(row["nombre"])
-    meta = [position_label(row["posicion"]), row["equipo"], row["liga"] or "Sin liga cubierta",
+    born, foot = _text(row["fecha_nacimiento"]), _text(row["pie"])
+    meta = [position_label(row["posicion"]), row["equipo"], _text(row["liga"]) or "Sin liga cubierta",
             f'{_number(row["edad"])} años' if not pd.isna(row["edad"]) else "Edad sin confirmar",
-            f'Nacido el {_date(row["fecha_nacimiento"])}' if row["fecha_nacimiento"] else None,
-            f'Pie: {row["pie"]}' if row["pie"] else None]
+            f"Nacido el {_date(born)}" if born else None,
+            f"Pie: {foot}" if foot else None]
     st.caption(" · ".join(str(m) for m in meta if m))
     theme.kpis([("Partidos", _number(row["partidos_liga"]), "en liga"),
                 ("Titular", _number(row["titularidades_liga"]), "en liga"),

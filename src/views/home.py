@@ -24,8 +24,9 @@ def _go(page):
 
 def render(records, pipeline_available):
     theme.header("Red privada de captación", TITLE, "Elige una sección. La botonera superior te acompaña en toda la app.")
-    columns = st.columns(3)
     for index, (page, text) in enumerate(SECTIONS):
+        if index % 3 == 0:  # one row of columns at a time keeps the order on narrow screens
+            columns = st.columns(3)
         with columns[index % 3].container(border=True):
             theme.menu_entry(page, text)
             st.button("Entrar", key=f"menu_{index}", on_click=_go, args=(page,), width="stretch")

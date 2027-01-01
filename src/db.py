@@ -60,11 +60,38 @@ def get_connection():
     return conn
 
 
+DIRECTORY_TEXT = ("nombre equipo liga pais posicion grupo fecha_nacimiento comprobacion_fecha identificacion pie "
+                  "temporada ultimo_partido fuente_estadisticas fecha_corte comprobacion_estadisticas ficha_completa").split()
+DIRECTORY_INTEGERS = ("edad partidos_liga titularidades_liga minutos_liga goles_liga asistencias_liga tiros_liga "
+                      "tiros_puerta_liga faltas_cometidas_liga faltas_recibidas_liga amarillas_liga rojas_liga "
+                      "paradas_liga goles_encajados_liga partidos_total minutos_total goles_total asistencias_total").split()
+DIRECTORY_INDICES = ("idx_titularidad idx_gol idx_asistencia idx_tiro idx_punteria idx_faltas_recibidas "
+                     "idx_disciplina idx_paradas idx_goles_encajados").split()
+DIRECTORY_COLUMNS = ["espn_id", *DIRECTORY_TEXT, *DIRECTORY_INTEGERS, *DIRECTORY_INDICES]
+
+
+def list_directory(page_size=1000):
+    """Whole European directory. Supabase returns 1000 rows per request, so it is read in pages."""
+    if is_supabase_configured():
+        client, rows = _supabase_client(), []
+        while True:
+            batch = (client.table("player_directory").select("*").order("espn_id")
+                     .range(len(rows), len(rows) + page_size - 1).execute().data or [])
+            rows.extend(batch)
+            if len(batch) < page_size:
+                return rows
+    with get_connection() as conn:
+        return [dict(row) for row in conn.execute("SELECT * FROM player_directory ORDER BY nombre")]
+
+
 def init_db():
     if is_supabase_configured():
         # Supabase schema is provisioned once with supabase/schema.sql.
         return
+    columns = ", ".join(["espn_id TEXT PRIMARY KEY", *(f"{c} TEXT" for c in DIRECTORY_TEXT),
+                         *(f"{c} INTEGER" for c in DIRECTORY_INTEGERS), *(f"{c} REAL" for c in DIRECTORY_INDICES)])
     with get_connection() as conn:
+        conn.execute(f"CREATE TABLE IF NOT EXISTS player_directory ({columns})")
         conn.executescript("""
         CREATE TABLE IF NOT EXISTS players (
             id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,

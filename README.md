@@ -10,8 +10,10 @@ Consulta [la metodología completa de la matriz documental automática](reports/
 
 | Pantalla | Qué hace |
 | --- | --- |
+| Menú principal | Primera pantalla tras el acceso, con una entrada por sección. La botonera está en la parte superior de toda la app. |
 | Centro de mando | Indicadores de la red, prioridades de visionado, calidad de la información y líderes por posición. |
 | Jugadores | Alta, filtros (posición, competición, prioridad, edad, minutos, ámbito, observación), tabla y exportación CSV. |
+| Base europea | Jugadores de ligas europeas construidos a partir de actas de partidos: filtros, detalle, índices 1–10 y exportación. |
 | Ficha de jugador | Percentiles por posición, radar de rol, perfiles afines, evaluaciones, seguimiento, datos con fuentes, edición e informe PDF. |
 | Comparador | De dos a cuatro jugadores: radares, tabla y exportación. |
 | Mapa de talento | Campograma con los tres mejores de cada demarcación y ranking por posición. |
@@ -29,6 +31,8 @@ Los percentiles comparan jugadores de la misma posición con al menos 180 minuto
 - Registro de auditoría por jugador y estadísticas por temporada y competición con proveedor y URL.
 - Acceso protegido por contraseña y eliminación de jugadores con confirmación.
 - Pruebas automáticas con pytest y GitHub Actions.
+
+La pantalla **Base europea** necesita la tabla `player_directory` (`supabase/migrations/20270101120000_add_player_directory.sql`).
 
 La pantalla **Seguimiento** necesita la tabla `player_pipeline`: en un proyecto Supabase ya existente, aplica `supabase/migrations/20261224110000_add_player_pipeline.sql`. Sin ella, el resto de la aplicación funciona igual.
 
@@ -82,13 +86,13 @@ select setval(pg_get_serial_sequence('public.player_season_stats','id'), coalesc
 
 No borres la instancia anterior ni los CSV hasta verificar la migración.
 
-## Estado actual de la plantilla (15-12-2026)
+## Estado de los datos (corte 31-12-2026)
 
-- 100 jugadores, 100 dossiers de scouting y 162 líneas estadísticas con proveedor y fuente.
-- 93 jugadores disponen de índice estadístico parcial; 7 no tienen minutos de liga de primer equipo suficientes para calcularlo.
-- 16 dossiers están marcados como `insufficient_evidence` por muestra muy pequeña o ausencia de minutos comparables.
-- La auditoría mantiene 100 fichas en estado `partial`; ninguna se presenta como completamente verificada.
-- Las notas técnicas de vídeo, los atributos físicos/mentales y las evaluaciones de matriz por jugador siguen pendientes de observación real. No se generan puntuaciones ficticias.
+- Cartera: 100 jugadores, todos con fecha de nacimiento. La auditoría sigue en estado `partial`.
+- Base europea (tabla `player_directory`): 15.415 jugadores con minutos esta temporada; partidos registrados hasta el 30-12-2026.
+- Fuentes: actas de [open-matchday](https://github.com/oladeeayo/open-matchday) (origen ESPN), fechas de nacimiento de [reep](https://github.com/withqwerty/reep) y perfiles de Transfermarkt recopilados en [football-datasets](https://github.com/salimt/football-datasets). Uso privado y no comercial; cada proveedor mantiene sus condiciones.
+- No todos los campos están confirmados: cada ficha indica si su fecha coincide en dos fuentes y si las estadísticas cuadran con los marcadores.
+- Las notas de vídeo y los atributos físicos/mentales siguen pendientes de observación real. No se generan puntuaciones ficticias.
 
 ## Desarrollo local
 

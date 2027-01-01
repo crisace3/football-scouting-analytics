@@ -10,12 +10,14 @@ import streamlit as st
 from src.auth import verify_app_password
 from src.db import init_db
 from src.ui import theme
-from src.views import compare, dashboard, data_admin, database, market, matches, pipeline, profile
+from src.views import compare, dashboard, data_admin, database, directory, home, market, matches, pipeline, profile
 from src.views.common import load, show_flash
 
 PAGES = {
+    home.TITLE: home.render,
     "Centro de mando": dashboard.render,
     "Jugadores": database.render,
+    "Base europea": directory.render,
     "Ficha de jugador": profile.render,
     "Comparador": compare.render,
     "Mapa de talento": market.render_map,
@@ -63,12 +65,14 @@ if not st.session_state.get("scouting_authenticated", False):
     st.stop()
 
 init_db()
-with st.sidebar:
-    theme.brand()
-    page = st.radio("Navegación", list(PAGES), key="nav", label_visibility="collapsed")
-    if st.button("Cerrar sesión"):
+with st.container(key="topbar"):
+    brand_column, exit_column = st.columns([6, 1], vertical_alignment="center")
+    with brand_column:
+        theme.brand()
+    if exit_column.button("Cerrar sesión", width="stretch"):
         st.session_state["scouting_authenticated"] = False
         st.rerun()
+    page = st.radio("Navegación", list(PAGES), key="nav", horizontal=True, label_visibility="collapsed")
 
 records, pipeline_available = load()
 show_flash()

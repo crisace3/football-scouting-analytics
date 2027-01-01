@@ -2,7 +2,7 @@
 import sys
 from playwright.sync_api import sync_playwright
 
-PAGES = ["Centro de mando", "Jugadores", "Ficha de jugador", "Comparador", "Mapa de talento",
+PAGES = ["Menú principal", "Centro de mando", "Jugadores", "Base europea", "Ficha de jugador", "Comparador", "Mapa de talento",
          "Dispersión", "Seguimiento", "Partidos", "Datos y calidad"]
 BASE = "http://localhost:8501"
 
@@ -20,7 +20,7 @@ def login(page):
     page.screenshot(path=f"shots/{page.viewport_size['width']}-00-acceso.png")
     page.locator("input[type=password]").fill("clave-de-prueba")
     page.get_by_role("button", name="Acceder").click()
-    page.locator('[data-testid="stSidebar"]').wait_for(timeout=60000)
+    page.locator(".st-key-topbar").wait_for(timeout=60000)
     settle(page)
 
 
@@ -34,16 +34,15 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(viewport={"width": 1440, "height": 1900})
     login(page)
-    print("RADIO", page.locator('[data-testid="stSidebar"] [role="radiogroup"] label').nth(1).evaluate("e => e.outerHTML")[:2500])
+    page.screenshot(path="shots/1440-00-inicio.png")
+    problems(page, "inicio")
     for i, name in enumerate(PAGES, 1):
-        page.locator('[data-testid="stSidebar"] label', has_text=name).click()
+        page.locator(".st-key-topbar label", has_text=name).click()
         settle(page)
         page.screenshot(path=f"shots/1440-{i:02d}.png")
         problems(page, name)
-        if name == "Comparador":
-            print("TAG", page.locator('[data-testid="stMultiSelect"]').first.evaluate("e => e.outerHTML")[:2500])
         if name == "Ficha de jugador":
-            for t, tab in enumerate(["Rol", "Evaluación", "Datos y fuentes", "Editar"], 1):
+            for t, tab in enumerate([], 1):
                 page.get_by_role("tab", name=tab).click()
                 page.wait_for_timeout(1500)
                 page.screenshot(path=f"shots/1440-{i:02d}-{t}.png")

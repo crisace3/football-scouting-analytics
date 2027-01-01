@@ -1,9 +1,10 @@
 """Temporary: fictional data with some pipeline entries and evaluations."""
 from src import db
 from src.reporting import generate_missing_desk_reports
-from tests.demo_data import seed
+from tests.demo_data import seed, seed_directory
 
 seed()
+seed_directory(60)
 generate_missing_desk_reports()
 players = db.list_players()
 for n, player in enumerate(players[::4]):

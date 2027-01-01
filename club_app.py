@@ -66,15 +66,19 @@ clubs = data.clubs()
 if club_id:
     menu = views.navigation(*st.cache_data(data.load)(club_id))
 
-_, back, out = st.columns([10, 2, 1])
+if club_id:
+    top, actions = st.columns([9, 1], vertical_alignment="center")
+    with top:
+        views.club_bar(clubs[club_id])
+else:
+    top, actions = st.columns([9, 1], vertical_alignment="center")
+    top.markdown('<div class="title">Panel de gestor</div>', unsafe_allow_html=True)
 if is_manager and club_id:
-    back.button("← Volver a mi panel", key="back", type="tertiary", on_click=_back_to_panel)
-out.button("Cerrar sesión", key="logout", type="tertiary", on_click=_log_out)
+    actions.button("← Mi panel", key="back", type="tertiary", on_click=_back_to_panel)
+actions.button("Cerrar sesión", key="logout", type="tertiary", on_click=_log_out)
 
 if not club_id:
-    style.html('<div class="title">Panel de gestor</div>')
     views.manager_panel(clubs, club_codes, _open_club)
     st.stop()
 
-views.club_bar(clubs[club_id])
 menu.run()

@@ -24,7 +24,7 @@ def shot(page, name):
 def menu(page, section, item):
     page.locator('[data-testid="stHeader"]').get_by_text(section, exact=True).click()
     page.wait_for_timeout(800)
-    page.get_by_role("link", name=item, exact=True).last.click()
+    page.get_by_role("link", name=item).filter(visible=True).first.click()
 
 
 with sync_playwright() as p:

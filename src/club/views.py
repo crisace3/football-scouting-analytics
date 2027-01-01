@@ -160,9 +160,10 @@ def squad(players, matches, upcoming, team, team_pages):
         st.switch_page(team_pages[chosen])
     left, right = st.columns([3, 2], gap="medium")
     with left:
+        members = members.assign(posicion=members["posicion"].str.capitalize())
         columns = {"dorsal": "Nº", "nombre": "Jugador", "posicion": "Posición", "minutos": "Min",
                    "goles": "Goles", "asistencias": "Asist.", "amarillas": "TA", "rojas": "TR"}
-        player = _player_table(members, columns, f"squad_{team}")
+        player = players.loc[_player_table(members, columns, f"squad_{team}").name]
     with right:
         quick_card(player, matches)
 
@@ -190,9 +191,10 @@ def reports(players, matches, upcoming, line):
     ]))
     left, right = st.columns([3, 2], gap="medium")
     with left:
+        found = found.assign(posicion=found["posicion"].str.capitalize())
         columns = {"nombre": "Jugador", "equipo": "Equipo", "posicion": "Posición", "minutos": "Min",
                    "goles": "Goles", "asistencias": "Asist."}
-        player = _player_table(found, columns, f"report_{line}")
+        player = players.loc[_player_table(found, columns, f"report_{line}").name]
     with right:
         full_report(player, players, matches)
 

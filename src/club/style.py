@@ -15,7 +15,8 @@ html, body, [class*="st-"]:not([data-testid="stIconMaterial"]) {{ font-family: '
 [data-testid="stHeader"] {{ background: {NAVY}; }}
 [data-testid="stHeader"] a, [data-testid="stHeader"] a *, [data-testid="stHeader"] button, [data-testid="stHeader"] button *,
 [data-testid="stHeader"] [data-testid="stTopNavSection"], [data-testid="stHeader"] [data-testid="stTopNavSection"] * {{ color: #fff !important; font-weight: 600; }}
-.block-container {{ padding: 4.2rem 2rem 2rem; max-width: 1500px; }}
+[data-testid="stMarkdownContainer"] {{ margin-bottom: 0; }}
+.block-container {{ padding: 4.4rem 2rem 1.5rem; max-width: 1500px; }}
 [data-testid="stVerticalBlock"] {{ gap: .7rem; }}
 .club-bar {{ display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: #fff; border: 1px solid #e3e7ee;
   border-radius: 14px; padding: 10px 18px; }}

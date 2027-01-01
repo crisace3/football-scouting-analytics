@@ -26,3 +26,27 @@ def seed(per_position=5):
             "metric_set": {"save_percentage": 60 + n % 20} if keeper else {},
         })
     return count
+
+
+def seed_directory(total=30):
+    """Fictional rows for the European directory."""
+    db.init_db()
+    rows = []
+    for n in range(total):
+        known = n % 3 != 0
+        rows.append({
+            "espn_id": str(n), "nombre": f"{FIRST[n % len(FIRST)]} Demo {n:02d}", "equipo": f"Club Demo {n % 5}",
+            "liga": LEAGUES[n % len(LEAGUES)], "posicion": POSITIONS[n % len(POSITIONS)],
+            "fecha_nacimiento": "2004-02-01" if known else None, "edad": 22 if known else None,
+            "comprobacion_fecha": "2 fuentes" if known else "sin dato", "pie": "Derecha" if known else "",
+            "partidos_liga": 10, "titularidades_liga": 8, "minutos_liga": 90 * (n % 10 + 1), "goles_liga": n % 7,
+            "asistencias_liga": n % 4, "partidos_total": 12, "minutos_total": 1000, "goles_total": n % 7,
+            "asistencias_total": n % 4, "ultimo_partido": "2026-12-20", "fuente_estadisticas": "https://example.com/p",
+            "fecha_corte": "2026-12-31", "comprobacion_estadisticas": "cuadran con el marcador",
+            "ficha_completa": "sí" if known else "no", "idx_gol": 1 + n % 10 if n % 2 else None,
+        })
+    columns = db.DIRECTORY_COLUMNS
+    with db.get_connection() as conn:
+        conn.executemany(f"INSERT INTO player_directory ({','.join(columns)}) VALUES ({','.join('?' * len(columns))})",
+                         [[r.get(c) for c in columns] for r in rows])
+    return rows

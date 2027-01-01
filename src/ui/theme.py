@@ -15,14 +15,17 @@ CSS = """<style>
 .stApp p,.stApp label,.stApp li,.stApp input,.stApp textarea,.stApp button{font-family:'Inter',sans-serif}
 .block-container{max-width:1320px;padding-top:3.2rem;padding-bottom:3rem}
 [data-testid="stHeader"]{background:transparent}
-[data-testid="stSidebar"]{background:#0d1014;border-right:1px solid var(--line)}
-[data-testid="stSidebar"] [role="radiogroup"]{gap:2px}
-[data-testid="stSidebar"] [role="radiogroup"] label{width:100%;padding:9px 12px;border-left:2px solid transparent}
-[data-testid="stSidebar"] [data-testid="stRadioOption"]>div>div:first-child:not([data-testid]){display:none}
-[data-testid="stSidebar"] [role="radiogroup"] label p{font-size:.82rem;letter-spacing:.04em;color:var(--muted)}
-[data-testid="stSidebar"] [role="radiogroup"] label:hover p{color:var(--ivory)}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){border-left-color:var(--gold);background:linear-gradient(90deg,rgba(200,164,93,.13),transparent)}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p{color:var(--gold2);font-weight:600}
+.st-key-topbar{border-bottom:1px solid var(--line);margin-bottom:18px;gap:.4rem}
+.st-key-topbar [data-testid="stRadio"],.st-key-topbar [data-testid="stElementContainer"]:has([data-testid="stRadio"]){width:100%}
+.st-key-topbar [role="radiogroup"]{gap:2px;flex-wrap:wrap}
+.st-key-topbar [role="radiogroup"] label{margin:0;padding:9px 7px;border-bottom:2px solid transparent}
+.st-key-topbar [data-testid="stRadioOption"]>div>div:first-child:not([data-testid]){display:none}
+.st-key-topbar [role="radiogroup"] label p{font-size:.77rem;letter-spacing:.01em;color:var(--muted);white-space:nowrap}
+.st-key-topbar [role="radiogroup"] label:hover p{color:var(--ivory)}
+.st-key-topbar [role="radiogroup"] label:has(input:checked){border-bottom-color:var(--gold);background:linear-gradient(0deg,rgba(200,164,93,.13),transparent)}
+.st-key-topbar [role="radiogroup"] label:has(input:checked) p{color:var(--gold2);font-weight:600}
+.sc-menu{min-height:74px}.sc-menu b{display:block;font:600 1.45rem 'Cormorant Garamond',serif;color:var(--ivory);margin-bottom:4px}
+.sc-menu span{display:block;font:400 .8rem 'Inter',sans-serif;color:var(--muted)}
 h1,h2,h3,h4{font-family:'Cormorant Garamond',serif!important;font-weight:600!important;color:var(--ivory)!important;letter-spacing:.005em}
 .stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button{border-radius:2px;border:1px solid rgba(200,164,93,.55);background:transparent;color:var(--gold2);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
 .stButton>button:hover,.stDownloadButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover{background:var(--gold);color:#0a0c0f;border-color:var(--gold)}
@@ -30,9 +33,8 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif!important;font-weight:600!imp
 [data-testid="stForm"],[data-testid="stExpander"] details{border:1px solid var(--line);border-radius:3px;background:rgba(18,22,28,.6)}
 [data-testid="stTabs"] button p{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase}
 [data-testid="stDataFrame"]{border:1px solid var(--line)}
-.sc-brand{padding:4px 4px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
-.sc-brand b{display:block;font:600 1.45rem 'Cormorant Garamond',serif;color:var(--ivory);line-height:1.05}
-.sc-brand span{display:block;margin-top:8px;font-size:.6rem;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
+.sc-brand b{display:inline-block;font:600 1.45rem 'Cormorant Garamond',serif;color:var(--ivory);margin-right:14px}
+.sc-brand span{display:inline-block;font-size:.6rem;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
 .sc-head{border-bottom:1px solid var(--line);padding:0 0 18px;margin-bottom:22px;position:relative}
 .sc-head:after{content:"";position:absolute;left:0;bottom:-1px;width:72px;height:1px;background:var(--gold)}
 .sc-kicker{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
@@ -101,7 +103,11 @@ def fmt(value, digits=0, suffix=""):
 
 
 def brand():
-    html('<div class="sc-brand"><b>Scouting<br>Intelligence</b><span>Red de captación</span></div>')
+    html('<div class="sc-brand"><b>Scouting Intelligence</b><span>Red de captación</span></div>')
+
+
+def menu_entry(title, text):
+    html(f'<div class="sc-menu"><b>{escape(title)}</b><span>{escape(text)}</span></div>')
 
 
 def header(kicker, title, subtitle=""):

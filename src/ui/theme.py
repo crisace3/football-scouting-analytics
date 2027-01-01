@@ -72,9 +72,9 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif!important;font-weight:600!imp
 .sc-pitchbox{container-type:inline-size}
 .sc-pitch{position:relative;width:100%;aspect-ratio:16/10.5;border:1px solid rgba(237,232,221,.2);background:repeating-linear-gradient(90deg,#0f1713 0 10%,#111b16 10% 20%)}
 .sc-pitch i{position:absolute;border:1px solid rgba(237,232,221,.16);display:block}
-.sc-slot{position:absolute;box-sizing:border-box;transform:translate(-50%,-50%);width:15.2%;background:rgba(10,12,15,.94);border:1px solid var(--line);border-top:2px solid var(--gold);padding:7px 9px}
-.sc-slot h5{margin:0 0 3px;padding:0;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-family:'Inter',sans-serif}
-.sc-slot div{display:flex;justify-content:space-between;gap:6px;font-size:.68rem;color:var(--ivory);white-space:nowrap}
+.sc-slot{position:absolute;box-sizing:border-box;transform:translate(-50%,-50%);width:16%;background:rgba(10,12,15,.94);border:1px solid var(--line);border-top:2px solid var(--gold);padding:7px 9px}
+.sc-slot h5{margin:0 0 3px;padding:0;font-size:.52rem;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);font-family:'Inter',sans-serif}
+.sc-slot div{display:flex;justify-content:space-between;gap:6px;font-size:.63rem;color:var(--ivory);white-space:nowrap}
 .sc-slot div span:first-child{overflow:hidden;text-overflow:ellipsis}.sc-slot div span:last-child{color:var(--muted)}
 .sc-footer{border-top:1px solid var(--line);margin-top:44px;padding-top:14px;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:#6c737e}
 @container (max-width:880px){.sc-pitch{aspect-ratio:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;padding:8px}.sc-pitch i{display:none}.sc-slot{position:static;transform:none;width:auto;min-width:0}}
@@ -179,7 +179,7 @@ def pitch(slots):
     """slots: {position: [(name, value text)]}."""
     out = []
     for code, (x, y) in PITCH_SPOTS.items():
-        rows = "".join(f"<div><span>{escape(n)}</span><span>{escape(v)}</span></div>" for n, v in slots.get(code, []))
+        rows = "".join(f'<div title="{escape(n)}"><span>{escape(n)}</span><span>{escape(v)}</span></div>' for n, v in slots.get(code, []))
         rows = rows or "<div><span>Sin candidatos</span><span></span></div>"
         out.append(f'<div class="sc-slot" style="left:{x}%;top:{y}%"><h5>{escape(position_label(code))}</h5>{rows}</div>')
     html(f'<div class="sc-pitchbox"><div class="sc-pitch">{PITCH_LINES}{"".join(out)}</div></div>')

@@ -46,7 +46,9 @@ def _open_team(team):
 def home(players, matches, upcoming):
     st.subheader("Próximos partidos destacados")
     featured = upcoming[upcoming["equipo"].isin(data.FEATURED)]
-    for column, (_, m) in zip(st.columns(len(featured)), featured.iterrows()):
+    if featured.empty:
+        st.info("No hay partidos programados.")
+    for column, (_, m) in zip(st.columns(max(len(featured), 1)), featured.iterrows()):
         with column.container(border=True):
             st.caption(m["equipo"])
             st.markdown(f"**{m['rival']}**")
@@ -105,6 +107,25 @@ def reports(players, matches, upcoming):
     position = third.selectbox("Posición", sorted(players["posicion"].unique()), index=None,
                                placeholder="Todas", key="filter_position")
     _list_with_reports(data.filter_players(players, name, team, position), "report_filtered")
+
+
+def manager_panel(clubs, codes, open_club):
+    """Vista del gestor: todos los clubes y acceso a cada uno."""
+    squads_by_club = {club_id: data.load(club_id)[0] for club_id in clubs}
+    first, second, third = st.columns(3)
+    first.metric("Clubes", len(clubs))
+    second.metric("Equipos", sum(len(data.teams(p)) for p in squads_by_club.values()))
+    third.metric("Jugadores", sum(len(p) for p in squads_by_club.values()))
+    st.subheader("Clubes con la app")
+    for club_id, club in clubs.items():
+        players = squads_by_club[club_id]
+        with st.container(border=True):
+            info, action = st.columns([4, 1], vertical_alignment="center")
+            info.markdown(f"**{club['name']}** · {club['coordinator']}")
+            access = "clave configurada" if codes.get(club_id) else "sin clave todavía"
+            info.caption(f"{len(data.teams(players))} equipos · {len(players)} jugadores · Acceso: {access}")
+            action.button("Ver como este club", key=f"open_{club_id}", on_click=open_club,
+                          args=(club_id,), width="stretch")
 
 
 def pending(players, matches, upcoming):

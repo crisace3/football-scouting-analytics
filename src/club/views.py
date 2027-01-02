@@ -8,6 +8,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.club import data, style
+from src.club.planner import planner
 
 DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
@@ -330,7 +331,7 @@ def pending(title):
     st.info("Esta pantalla es uno de los siguientes pasos.")
 
 
-def navigation(players, matches, upcoming, targets):
+def navigation(players, matches, upcoming, targets, youth):
     """Menú superior: cada sección con su desplegable."""
     team_pages = {}
     for team in data.teams(players):
@@ -347,7 +348,7 @@ def navigation(players, matches, upcoming, targets):
         "Análisis de vídeo": [st.Page(partial(pending, "Análisis de vídeo"), title="Vídeos", url_path="video")],
         "Partidos": [st.Page(partial(upcoming_matches, players, matches, upcoming),
                              title="Próximos partidos y horarios", url_path="partidos")],
-        "Temporada 27-28": [st.Page(partial(pending, "Planificador 27-28"), title="Planificador",
+        "Temporada 27-28": [st.Page(partial(planner, players, youth, targets), title="Planificador",
                                     url_path="temporada-27-28")],
     }
     return st.navigation(menu, position="top")

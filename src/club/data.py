@@ -49,6 +49,13 @@ def similar_players(target, players):
     return same.assign(parecido=(100 - distance * 100 / 9).round().astype(int)).sort_values("parecido", ascending=False)
 
 
+def load_youth(club_id):
+    """Alevines del club que pueden subir la temporada siguiente."""
+    path = CLUBS_FOLDER / club_id / "alevines.csv"
+    columns = ["id", "nombre", "nacimiento", "equipo", "posicion"]
+    return pd.read_csv(path) if path.exists() else pd.DataFrame(columns=columns)
+
+
 def teams(players):
     return list(dict.fromkeys(players["equipo"]))
 

@@ -6,6 +6,7 @@ import pytest
 testing = pytest.importorskip("streamlit.testing.v1")
 
 from src.club import access, data  # noqa: E402
+from src.club import planner as planner_module  # noqa: E402
 from src.club.views import LINES, last_matches  # noqa: E402
 
 APP = str(Path(__file__).resolve().parents[1] / "club_app.py")
@@ -48,6 +49,10 @@ def _view(club_id, name, argument):
         view(players, matches, upcoming)
     elif name == "targets_page":
         view(data.load_targets(club_id))
+    elif name == "planner":
+        from src.club.planner import planner
+
+        planner(players, data.load_youth(club_id), data.load_targets(club_id))
     elif name == "comparator":
         view(players, data.load_targets(club_id))
     else:
@@ -99,7 +104,7 @@ def test_log_out(monkeypatch):
 
 @pytest.mark.parametrize("club_id", ["club-ejemplo", "club-muestra"])
 def test_every_screen_renders(club_id):
-    screens = [("home", None), ("upcoming_matches", None), ("pending", "Vídeo"), ("targets_page", None), ("comparator", None)]
+    screens = [("home", None), ("upcoming_matches", None), ("pending", "Vídeo"), ("targets_page", None), ("comparator", None), ("planner", None)]
     screens += [("squad", team) for team in data.teams(data.load(club_id)[0])]
     screens += [("reports", line) for line in LINES]
     for name, argument in screens:
@@ -147,3 +152,40 @@ def test_comparator_against_whole_club_and_one_team():
     for group in ("Todo el club", "Cadete B"):
         at.selectbox[1].set_value(group).run()
         assert not at.exception
+
+
+def _pool():
+    return planner_module.everyone(data.load("club-ejemplo")[0], data.load_youth("club-ejemplo"),
+                                   data.load_targets("club-ejemplo"))
+
+
+def test_planner_excludes_players_finishing_their_cycle():
+    pool = _pool()
+    juvenil = planner_module.eligible(pool, "Juvenil A")
+    assert set(juvenil["nacimiento"].str[:4]) == {"2009", "2010", "2011", "2012", "2013"}
+    assert set(planner_module.eligible(pool, "Juvenil A", False)["categoria"]) == {"Juvenil"}
+    infantil = planner_module.eligible(pool, "Infantil A")
+    assert {"Alevín A", "Infantil C"} <= set(infantil["equipo"]) and not infantil["equipo"].str.startswith("Cadete").any()
+
+
+def test_planner_keeps_picks_and_does_not_repeat_a_player():
+    at = _page("club-ejemplo", "planner")
+    first = at.selectbox(key="pick_Juvenil A_POR1_0")
+    chosen = _pool().query("posicion == 'PORTERO' and categoria == 'Juvenil'").iloc[0]
+    first.select_index(0).run()
+    picked = at.session_state["plan"]["Juvenil A"]["picks"][("POR1", 0)]
+    assert not at.exception and picked and chosen["posicion"] == "PORTERO"
+    second = at.selectbox(key="pick_Juvenil A_POR1_1")
+    assert not any(option.startswith(_pool().loc[picked, "nombre"]) for option in second.options)
+    at.selectbox(key="plan_team").set_value("Cadete A").run()
+    at.selectbox(key="plan_team").set_value("Juvenil A").run()
+    assert at.selectbox(key="pick_Juvenil A_POR1_0").value == picked
+
+
+def test_planner_save_and_restore():
+    pool = _pool()
+    player = planner_module.eligible(pool, "Juvenil A").index[0]
+    plan = {"Juvenil A": {"formation": "4-4-2", "picks": {("DC2", 1): player}}}
+    frame = planner_module.to_frame(plan, pool)
+    assert planner_module.from_frame(frame, pool, ["Juvenil A"]) == plan
+    assert planner_module.from_frame(frame.assign(id="J001"), pool, ["Juvenil A"]) in ({}, {"Juvenil A": {"formation": "4-4-2", "picks": {}}})

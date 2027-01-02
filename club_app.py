@@ -65,7 +65,7 @@ club_id = st.session_state.get("viewing_club") if is_manager else role
 clubs = data.clubs()
 
 if club_id:
-    menu = views.navigation(*st.cache_data(data.load)(club_id), data.load_targets(club_id))
+    menu = views.navigation(*st.cache_data(data.load)(club_id), data.load_targets(club_id), data.load_youth(club_id))
 
 top, share, leave = st.columns([8, 1.3, 1.3], vertical_alignment="center")
 with top:

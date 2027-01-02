@@ -99,6 +99,12 @@ html, body, [class*="st-"]:not([data-testid="stIconMaterial"]) {{ font-family: '
 .fixture .body {{ padding: 10px 14px; font-size: 13px; }}
 .fixture .rival {{ font-size: 19px; font-weight: 800; }}
 .fixture a {{ display: inline-block; margin-top: 8px; color: {GREEN}; font-weight: 700; text-decoration: none; }}
+/* campo del planificador */
+.st-key-pitch {{ border-radius: 18px; padding: 14px 12px; border: 3px solid rgba(255,255,255,.75);
+  background: repeating-linear-gradient(180deg, #13744c 0 70px, #0f6b47 70px 140px); }}
+[class*="st-key-slot_"] {{ background: rgba(11,23,38,.88); border-radius: 12px; padding: 6px 8px 8px; gap: 4px; }}
+.slot-name {{ color: #7ff0bd; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; text-align: center; }}
+[class*="st-key-slot_"] [data-baseweb="select"] > div {{ min-height: 30px; height: 30px; font-size: 12px; background: #fff; }}
 [data-testid="stBaseButton-tertiary"] p {{ font-size: 12px; color: {MUTED}; }}
 </style>
 """

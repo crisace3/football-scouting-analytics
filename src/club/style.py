@@ -104,7 +104,13 @@ html, body, [class*="st-"]:not([data-testid="stIconMaterial"]) {{ font-family: '
   background: repeating-linear-gradient(180deg, #13744c 0 70px, #0f6b47 70px 140px); }}
 [class*="st-key-slot_"] {{ background: rgba(11,23,38,.88); border-radius: 12px; padding: 6px 8px 8px; gap: 4px; }}
 .slot-name {{ color: #7ff0bd; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; text-align: center; }}
-[class*="st-key-slot_"] [data-baseweb="select"] > div {{ min-height: 30px; height: 30px; font-size: 12px; background: #fff; }}
+[class*="st-key-slot_"] [role="group"] {{ min-height: 28px; height: 28px; background: #fff; }}
+[class*="st-key-slot_"] input {{ font-size: 12px; padding-top: 0; padding-bottom: 0; }}
+.st-key-pitch {{ gap: 8px; }}
+[class*="st-key-slot_"] {{ gap: 3px; padding: 4px 8px 6px; }}
+.tiles.line {{ display: flex; flex-wrap: wrap; }}
+.tiles.line .tile {{ display: flex; align-items: baseline; gap: 6px; padding: 3px 12px; }}
+.tiles.line .tile b {{ font-size: 16px; }}
 [data-testid="stBaseButton-tertiary"] p {{ font-size: 12px; color: {MUTED}; }}
 </style>
 """
@@ -132,6 +138,6 @@ def color(value):
     return "#3f9b62" if value <= 9 else "#1f6b34"
 
 
-def tiles(items):
-    return '<div class="tiles">' + "".join(
+def tiles(items, line=False):
+    return f'<div class="tiles{" line" if line else ""}">' + "".join(
         f'<div class="tile"><b>{value}</b><span>{escape(label)}</span></div>' for label, value in items) + "</div>"

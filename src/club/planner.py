@@ -155,7 +155,7 @@ def planner(players, youth, targets):
     style.html(style.tiles([
         ("Disponibles por edad", len(available)), ("Colocados", len(mine)),
         ("Puestos sin nadie", covered.count(0)), ("Puestos con solo uno", covered.count(1)),
-    ]))
+    ], line=True))
     repeated = [pool.loc[p, "nombre"] for p in mine if p in elsewhere]
     if repeated:
         st.warning("Están también en otro equipo: " + ", ".join(repeated))

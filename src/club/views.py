@@ -1,7 +1,9 @@
 """Pantallas de la app de clubes."""
 from functools import partial
 from html import escape
+from urllib.parse import quote_plus
 
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -57,17 +59,31 @@ def home(players, matches, upcoming, team_pages):
         columns = st.columns(3)
         for index, team in enumerate(data.teams(players)):
             squad = players[players["equipo"] == team]
-            with columns[index % 3].container(border=True):
+            best = squad.sort_values(["goles", "asistencias"], ascending=False).iloc[0]
+            with columns[index % 3].container(border=True, key=f"card_team_{index}"):
+                style.html(
+                    f'<div class="team-head {escape(team.split()[0].lower())}"><div class="name">{escape(team)}</div>'
+                    f'<div class="nums"><span><b>{len(squad)}</b>jugadores</span>'
+                    f'<span><b>{int(squad["goles"].sum())}</b>goles</span>'
+                    f'<span><b>{matches[matches["equipo"] == team]["jornada"].nunique()}</b>partidos</span></div>'
+                    f'<div class="best">⚽ {escape(best["nombre"])} · {int(best["goles"])}</div></div>'
+                )
                 if team_pages:
-                    st.page_link(team_pages[team], label=f"**{team}**")
-                else:
-                    st.markdown(f"**{team}**")
-                st.caption(f"{len(squad)} jugadores · {int(squad['goles'].sum())} goles")
+                    st.page_link(team_pages[team], label="Ver plantilla", icon=":material/groups:")
     with right:
         style.html('<div class="section">Máximos goleadores</div>')
-        top = players.sort_values(["goles", "asistencias"], ascending=False).head(8)
-        columns = {"nombre": "Jugador", "equipo": "Equipo", "goles": "Goles", "asistencias": "Asist."}
-        st.dataframe(top[list(columns)].rename(columns=columns), hide_index=True, width="stretch", row_height=ROW)
+        style.html(ranking(players.sort_values(["goles", "asistencias"], ascending=False).head(8)))
+
+
+def ranking(top):
+    most = max(int(top["goles"].max()), 1)
+    return "".join(
+        f'<div class="rank{" top" if place <= 3 else ""}"><div class="pos">{place}</div>'
+        f'<div class="who">{escape(p["nombre"])} <small>· {escape(p["equipo"])}</small>'
+        f'<div class="track"><i style="width:{100 * int(p["goles"]) // most}%;background:{style.GREEN}"></i></div></div>'
+        f'<div class="num"><b>{int(p["goles"])}</b>goles</div>'
+        f'<div class="num"><b>{int(p["asistencias"])}</b>asist.</div></div>'
+        for place, (_, p) in enumerate(top.iterrows(), start=1))
 
 
 def last_matches(matches, player_id, count=6):
@@ -89,27 +105,40 @@ def _attribute_bars(player):
 
 
 def _identity(player):
-    st.markdown(f'<div class="title">{escape(player["nombre"])}</div>'
-                f'<div class="sub">{escape(player["equipo"])} · {player["posicion"].capitalize()} · '
-                f'{player["pierna"].capitalize()} · dorsal {player["dorsal"]}</div>', unsafe_allow_html=True)
+    style.html(f'<div class="player-head"><div class="dorsal">{int(player["dorsal"])}</div><div>'
+               f'<div class="name">{escape(player["nombre"])}</div>'
+               f'<div class="sub">{escape(player["equipo"])} · {player["posicion"].capitalize()} · '
+               f'{player["pierna"].capitalize()}</div></div></div>')
+
+
+def _games(matches, player_id):
+    rows = []
+    for _, game in last_matches(matches, player_id).iterrows():
+        call = game["Convocatoria"]
+        kind = {"Titular": "titular", "Suplente": "suplente"}.get(call, "no")
+        extra = f' · ⚽ {game["Goles"]}' if game["Goles"] else ""
+        extra += f' · 🅰️ {game["Asist."]}' if game["Asist."] else ""
+        extra += {"Amarilla": " · 🟨", "Roja": " · 🟥"}.get(game["Tarjetas"], "")
+        rows.append(f'<div class="game"><span class="j">J{game["J"]}</span><span>{escape(game["Rival"])}</span>'
+                    f'<span class="badge {kind}">{call}</span><span><b>{game["Min"]}\'</b>{extra}</span></div>')
+    return "".join(rows)
 
 
 def quick_card(player, matches):
     """Ficha junto a la plantilla: cifras, últimos partidos y atributos."""
-    with st.container(border=True):
+    with st.container(border=True, key="card_player"):
         _identity(player)
         style.html(style.tiles([(label, int(player[key])) for key, label in data.STATS.items()]))
-        style.html('<div class="section">Últimos partidos</div>')
-        st.dataframe(last_matches(matches, player["id"]), hide_index=True, width="stretch", row_height=ROW)
+        style.html('<div class="section">Últimos partidos</div>' + _games(matches, player["id"]))
         style.html('<div class="section">Atributos</div>' + _attribute_bars(player))
 
 
-def radar(player, average):
+def radar(player, other, other_name="Media de su posición"):
     labels = list(data.ATTRIBUTES.values())
     keys = list(data.ATTRIBUTES)
     figure = go.Figure()
     for name, values, line, fill in (
-        ("Media de su posición", [average[k] for k in keys], "#9aa6b8", "rgba(154,166,184,.15)"),
+        (other_name, [other[k] for k in keys], "#9aa6b8", "rgba(154,166,184,.15)"),
         (player["nombre"], [player[k] for k in keys], style.GREEN, "rgba(15,122,82,.28)"),
     ):
         figure.add_trace(go.Scatterpolar(r=values + values[:1], theta=labels + labels[:1], name=name,
@@ -126,7 +155,7 @@ def full_report(player, players, matches):
     """Informe: radar frente a su posición, fortalezas, a mejorar y últimos partidos."""
     average = players[players["posicion"] == player["posicion"]][list(data.ATTRIBUTES)].mean()
     ordered = sorted(data.ATTRIBUTES, key=lambda key: -player[key])
-    with st.container(border=True):
+    with st.container(border=True, key="card_report"):
         _identity(player)
         style.html(style.tiles([(label, int(player[key])) for key, label in data.STATS.items()]))
         st.plotly_chart(radar(player, average), width="stretch", config={"displayModeBar": False})
@@ -134,15 +163,14 @@ def full_report(player, players, matches):
             f'<span class="chip {kind}">{data.ATTRIBUTES[k]} {int(player[k])}</span>' for k in keys)
         style.html('<div class="section">Puntos fuertes</div>' + chips(ordered[:3], "good")
                    + '<div class="section">A mejorar</div>' + chips(ordered[-2:], "bad"))
-        style.html('<div class="section">Últimos partidos</div>')
-        st.dataframe(last_matches(matches, player["id"]), hide_index=True, width="stretch", row_height=ROW)
+        style.html('<div class="section">Últimos partidos</div>' + _games(matches, player["id"]))
 
 
-def _player_table(players, columns, key):
+def _player_table(players, columns, key, config):
     """Tabla en la que se pincha un jugador; devuelve el elegido (el primero si no hay elección)."""
     event = st.dataframe(
         players[list(columns)].rename(columns=columns), hide_index=True, width="stretch", row_height=ROW,
-        height=ROW * (min(len(players), 20) + 1) + 3, on_select="rerun", selection_mode="single-row", key=key,
+        height=ROW * (min(len(players), 20) + 1) + 3, on_select="rerun", selection_mode="single-row", key=key, column_config=config,
     )
     rows = event.selection.rows
     return players.iloc[rows[0] if rows and rows[0] < len(players) else 0]
@@ -159,13 +187,19 @@ def squad(players, matches, upcoming, team, team_pages):
     if chosen != team and team_pages:
         st.switch_page(team_pages[chosen])
     left, right = st.columns([3, 2], gap="medium")
-    with left:
-        members = members.assign(posicion=members["posicion"].str.capitalize())
-        columns = {"dorsal": "Nº", "nombre": "Jugador", "posicion": "Posición", "minutos": "Min",
-                   "goles": "Goles", "asistencias": "Asist.", "amarillas": "TA", "rojas": "TR"}
-        player = players.loc[_player_table(members, columns, f"squad_{team}").name]
+    selected = st.session_state.get(f"sel_{team}", members.iloc[0]["id"])
+    with left, st.container(key="grid_squad"):
+        columns = st.columns(2)
+        half = (len(members) + 1) // 2
+        for index, (_, p) in enumerate(members.iterrows()):
+            columns[index // half].button(
+                f":green-badge[{p['dorsal']}] **{p['nombre']}**  \n"
+                f"{p['posicion'].capitalize()} · {p['minutos']}' · ⚽ {p['goles']} · 🅰️ {p['asistencias']}",
+                key=f"pl_{p['id']}", width="stretch", type="primary" if p["id"] == selected else "secondary",
+                on_click=st.session_state.__setitem__, args=(f"sel_{team}", p["id"]),
+            )
     with right:
-        quick_card(player, matches)
+        quick_card(members[members["id"] == selected].iloc[0], matches)
 
 
 def reports(players, matches, upcoming, line):
@@ -194,17 +228,101 @@ def reports(players, matches, upcoming, line):
         found = found.assign(posicion=found["posicion"].str.capitalize())
         columns = {"nombre": "Jugador", "equipo": "Equipo", "posicion": "Posición", "minutos": "Min",
                    "goles": "Goles", "asistencias": "Asist."}
-        player = players.loc[_player_table(found, columns, f"report_{line}").name]
+        config = {
+            "Min": st.column_config.ProgressColumn("Minutos", format="%d", min_value=0, max_value=int(players["minutos"].max())),
+            "Goles": st.column_config.ProgressColumn("Goles", format="%d", min_value=0, max_value=int(players["goles"].max())),
+        }
+        player = players.loc[_player_table(found, columns, f"report_{line}", config).name]
     with right:
         full_report(player, players, matches)
 
 
+def _map_link(match):
+    """Enlace del estadio que aporte el club (columna «enlace») o, si no, búsqueda en el mapa."""
+    link = str(match.get("enlace", ""))
+    if link.startswith("https://"):
+        return escape(link), "📍 Ver estadio"
+    return "https://www.google.com/maps/search/?api=1&query=" + quote_plus(match["lugar"]), "📍 Buscar en el mapa"
+
+
+def fixtures(upcoming):
+    cards = []
+    for _, m in upcoming.sort_values(["fecha", "hora"]).iterrows():
+        at_home = m["condicion"] == "En casa"
+        url, text = _map_link(m)
+        cards.append(
+            f'<div class="fixture {"home" if at_home else "away"}">'
+            f'<div class="head"><span>{escape(m["equipo"])}</span><span>{"🏠 En casa" if at_home else "✈️ Fuera"}</span></div>'
+            f'<div class="body"><div class="rival">{escape(m["rival"])}</div>'
+            f'<div>🗓️ {_day(m["fecha"])} · <b>{escape(m["hora"])}</b></div><div class="sub">{escape(m["lugar"])}</div>'
+            f'<a href="{url}" target="_blank" rel="noopener">{text}</a></div></div>')
+    return '<div class="fixtures">' + "".join(cards) + "</div>"
+
+
 def upcoming_matches(players, matches, upcoming):
     style.html('<div class="title">Próximos partidos y horarios</div>')
-    table = upcoming.sort_values(["fecha", "hora"]).assign(fecha=lambda t: t["fecha"].map(_day))
-    table = table[["equipo", "rival", "fecha", "hora", "condicion", "lugar"]]
-    table.columns = ["Equipo", "Rival", "Día", "Hora", "Condición", "Lugar"]
-    st.dataframe(table, hide_index=True, width="stretch")
+    style.html(fixtures(upcoming))
+
+
+def _age(born, today=None):
+    born, today = pd.Timestamp(born), today or pd.Timestamp.today()
+    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
+
+def targets_page(targets):
+    style.html('<div class="title">Jugadores a firmar</div>'
+               '<div class="sub">Jugadores de ejemplo, ficticios, hasta que añadamos los vuestros.</div>')
+    if targets.empty:
+        st.info("Todavía no hay jugadores a firmar.")
+        return
+    columns = st.columns(3)
+    for index, (_, t) in enumerate(targets.iterrows()):
+        with columns[index % 3].container(border=True, key=f"card_target_{index}"):
+            style.html(f'<div class="player-head"><div class="dorsal">{_age(t["nacimiento"])}</div><div>'
+                       f'<div class="name">{escape(t["nombre"])}</div><div class="sub">{t["posicion"].capitalize()} · '
+                       f'{t["pierna"].capitalize()} · {escape(t["procedencia"])}</div></div></div>')
+            style.html(_attribute_bars(t))
+
+
+def comparator(players, targets):
+    """Un jugador a firmar frente a los nuestros: quién se le parece y qué aportaría."""
+    style.html('<div class="title">Comparador</div>')
+    if targets.empty:
+        st.info("Añade jugadores a firmar para poder compararlos.")
+        return
+    first, second = st.columns(2)
+    target = targets.set_index("nombre", drop=False).loc[first.selectbox("Jugador a firmar", targets["nombre"])]
+    teams = data.teams(players)
+    own_category = [t for t in teams if t.startswith(target["categoria"])]
+    group = second.selectbox("Comparar con", [f"Categoría {target['categoria']}", "Todo el club", *teams])
+    if group == "Todo el club":
+        pool = players
+    else:
+        pool = players[players["equipo"].isin(own_category if group.startswith("Categoría") else [group])]
+    ours = data.similar_players(target, pool)
+    if ours.empty:
+        st.info(f"No hay ningún {target['posicion'].lower()} en ese grupo: es un puesto por cubrir.")
+        return
+    best = ours.iloc[0]
+    left, right = st.columns([3, 2], gap="medium")
+    with left, st.container(border=True, key="card_compare"):
+        figure = radar(target, best, best["nombre"])
+        st.plotly_chart(figure, width="stretch", config={"displayModeBar": False})
+        gain = target[list(data.ATTRIBUTES)].astype(float) - ours[list(data.ATTRIBUTES)].mean()
+        chips = lambda values, kind: "".join(
+            f'<span class="chip {kind}">{data.ATTRIBUTES[k]} {v:+.1f}</span>' for k, v in values.items())
+        style.html('<div class="section">Lo que nos aportaría (frente a la media de nuestros jugadores en su puesto)</div>'
+                   + (chips(gain[gain >= 0.5].sort_values(ascending=False), "good") or "Nada por encima de la media."))
+        style.html('<div class="section">En lo que está por debajo</div>'
+                   + (chips(gain[gain <= -0.5].sort_values(), "bad") or "Nada destacable."))
+    with right:
+        style.html(f'<div class="section">Los más parecidos · {target["posicion"].capitalize()}</div>')
+        style.html("".join(
+            f'<div class="rank{" top" if place == 1 else ""}"><div class="pos">{place}</div>'
+            f'<div class="who">{escape(p["nombre"])} <small>· {escape(p["equipo"])}</small>'
+            f'<div class="track"><i style="width:{p["parecido"]}%;background:{style.GREEN}"></i></div></div>'
+            f'<div class="num"><b>{p["parecido"]}%</b>parecido</div></div>'
+            for place, (_, p) in enumerate(ours.head(6).iterrows(), start=1)))
 
 
 def pending(title):
@@ -212,7 +330,7 @@ def pending(title):
     st.info("Esta pantalla es uno de los siguientes pasos.")
 
 
-def navigation(players, matches, upcoming):
+def navigation(players, matches, upcoming, targets):
     """Menú superior: cada sección con su desplegable."""
     team_pages = {}
     for team in data.teams(players):
@@ -220,11 +338,12 @@ def navigation(players, matches, upcoming):
                                    title=team, url_path=_slug(team))
     menu = {
         "": [st.Page(partial(home, players, matches, upcoming, team_pages), title="Inicio",
-                     url_path="inicio", default=True)],
+                     url_path="inicio", default=True, icon=":material/home:")],
         "Equipos": list(team_pages.values()),
         "Informes": [st.Page(partial(reports, players, matches, upcoming, line), title=line,
                              url_path="informes-" + _slug(line)) for line in LINES],
-        "Scout": [st.Page(partial(pending, "Jugadores a firmar"), title="Jugadores a firmar", url_path="scout")],
+        "Scout": [st.Page(partial(targets_page, targets), title="Jugadores a firmar", url_path="scout"),
+                  st.Page(partial(comparator, players, targets), title="Comparador", url_path="comparador")],
         "Análisis de vídeo": [st.Page(partial(pending, "Análisis de vídeo"), title="Vídeos", url_path="video")],
         "Partidos": [st.Page(partial(upcoming_matches, players, matches, upcoming),
                              title="Próximos partidos y horarios", url_path="partidos")],

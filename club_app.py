@@ -21,6 +21,7 @@ def _secret(section):
 
 
 manager_code = str(os.getenv("SCOUTING_APP_PASSWORD") or _secret("app").get("password") or "")
+APP_URL = "https://clubapppy-ldbnk7oso8n7zgmbspntg9.streamlit.app"
 club_codes = {key: str(value) for key, value in _secret("clubs").items()}
 if not manager_code:
     st.error("Acceso bloqueado: falta configurar la clave del gestor en Secrets, sección [app].")
@@ -64,18 +65,21 @@ club_id = st.session_state.get("viewing_club") if is_manager else role
 clubs = data.clubs()
 
 if club_id:
-    menu = views.navigation(*st.cache_data(data.load)(club_id))
+    menu = views.navigation(*st.cache_data(data.load)(club_id), data.load_targets(club_id))
 
-if club_id:
-    top, actions = st.columns([9, 1], vertical_alignment="center")
-    with top:
+top, share, leave = st.columns([8, 1.3, 1.3], vertical_alignment="center")
+with top:
+    if club_id:
         views.club_bar(clubs[club_id])
-else:
-    top, actions = st.columns([9, 1], vertical_alignment="center")
-    top.markdown('<div class="title">Panel de gestor</div>', unsafe_allow_html=True)
-if is_manager and club_id:
-    actions.button("← Mi panel", key="back", type="tertiary", on_click=_back_to_panel)
-actions.button("Cerrar sesión", key="logout", type="tertiary", on_click=_log_out)
+    else:
+        style.html('<div class="title">Panel de gestor</div>')
+with share.popover("Compartir", icon=":material/share:", width="stretch"):
+    st.caption("Enlace de la app. La clave de acceso no va incluida.")
+    st.code(APP_URL, language=None)
+with leave:
+    st.button("Cerrar sesión", key="logout", icon=":material/power_settings_new:", width="stretch", on_click=_log_out)
+    if is_manager and club_id:
+        st.button("← Mi panel", key="back", type="tertiary", width="stretch", on_click=_back_to_panel)
 
 if not club_id:
     views.manager_panel(clubs, club_codes, _open_club)

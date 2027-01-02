@@ -46,6 +46,10 @@ def _view(club_id, name, argument):
         view(players, matches, upcoming, {})
     elif name == "upcoming_matches":
         view(players, matches, upcoming)
+    elif name == "targets_page":
+        view(data.load_targets(club_id))
+    elif name == "comparator":
+        view(players, data.load_targets(club_id))
     else:
         view(argument)
 
@@ -95,7 +99,7 @@ def test_log_out(monkeypatch):
 
 @pytest.mark.parametrize("club_id", ["club-ejemplo", "club-muestra"])
 def test_every_screen_renders(club_id):
-    screens = [("home", None), ("upcoming_matches", None), ("pending", "Scout")]
+    screens = [("home", None), ("upcoming_matches", None), ("pending", "Vídeo"), ("targets_page", None), ("comparator", None)]
     screens += [("squad", team) for team in data.teams(data.load(club_id)[0])]
     screens += [("reports", line) for line in LINES]
     for name, argument in screens:
@@ -111,8 +115,10 @@ def test_totals_match_matches(club_id):
 
 def test_squad_shows_everyone_and_a_player_card():
     at = _page("club-ejemplo", "squad", "Cadete A")
-    assert not at.exception and len(at.dataframe[0].value) == 20
-    assert list(at.dataframe[1].value.columns)[:2] == ["J", "Rival"]
+    buttons = [b for b in at.button if b.key.startswith("pl_")]
+    assert not at.exception and len(buttons) == 20
+    buttons[4].click().run()
+    assert not at.exception and at.session_state["sel_Cadete A"] == buttons[4].key[3:]
 
 
 def test_last_matches_newest_first():
@@ -124,3 +130,20 @@ def test_report_filters():
     at = _page("club-ejemplo", "reports", "Porteros")
     at.selectbox(key="team_Porteros").set_value("Infantil A").run()
     assert not at.exception and len(at.dataframe[0].value) == 2
+
+
+def test_similar_players_same_position_and_ordered():
+    players = data.load("club-ejemplo")[0]
+    target = data.load_targets("club-ejemplo").iloc[0]
+    ours = data.similar_players(target, players)
+    assert set(ours["posicion"]) == {target["posicion"]}
+    assert list(ours["parecido"]) == sorted(ours["parecido"], reverse=True)
+    twin = ours.iloc[0]
+    assert data.similar_players(twin, players).iloc[0]["parecido"] == 100
+
+
+def test_comparator_against_whole_club_and_one_team():
+    at = _page("club-ejemplo", "comparator")
+    for group in ("Todo el club", "Cadete B"):
+        at.selectbox[1].set_value(group).run()
+        assert not at.exception

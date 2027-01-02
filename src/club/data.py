@@ -34,6 +34,21 @@ def load(club_id):
     return players, matches, upcoming
 
 
+def load_targets(club_id):
+    """Jugadores que el club sigue para firmar."""
+    path = CLUBS_FOLDER / club_id / "objetivos.csv"
+    columns = ["nombre", "nacimiento", "categoria", "posicion", "pierna", "procedencia", *ATTRIBUTES]
+    return pd.read_csv(path) if path.exists() else pd.DataFrame(columns=columns)
+
+
+def similar_players(target, players):
+    """Jugadores del mismo puesto ordenados por parecido (100 = mismos atributos)."""
+    same = players[players["posicion"] == target["posicion"]]
+    keys = list(ATTRIBUTES)
+    distance = (same[keys] - target[keys].astype(float)).abs().mean(axis=1)
+    return same.assign(parecido=(100 - distance * 100 / 9).round().astype(int)).sort_values("parecido", ascending=False)
+
+
 def teams(players):
     return list(dict.fromkeys(players["equipo"]))
 

@@ -186,7 +186,7 @@ def test_planner_opens_with_empty_pitch():
 def test_player_in_one_team_is_locked_in_the_others():
     cadet = planner_module.eligible(_pool(), "Juvenil B").query("equipo == 'Cadete A'").iloc[0]
     at = _page("club-ejemplo", "picker", {"team": "Juvenil B", "juvenil_a": {("DC1", 0): cadet["id"]}})
-    at.button_group(key="plan_from_Juvenil B").set_value(["Cadete A"]).run()
+    at.button_group(key="plan_from_Juvenil B").set_value("Cadete A").run()
     button = at.button(key=f"opt_{cadet['id']}")
     assert not at.exception and button.disabled and "ya en Juvenil A" in button.label
 

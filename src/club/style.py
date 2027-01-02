@@ -100,17 +100,20 @@ html, body, [class*="st-"]:not([data-testid="stIconMaterial"]) {{ font-family: '
 .fixture .rival {{ font-size: 19px; font-weight: 800; }}
 .fixture a {{ display: inline-block; margin-top: 8px; color: {GREEN}; font-weight: 700; text-decoration: none; }}
 /* campo del planificador */
-.st-key-pitch {{ border-radius: 18px; padding: 14px 12px; border: 3px solid rgba(255,255,255,.75);
-  background: repeating-linear-gradient(180deg, #13744c 0 70px, #0f6b47 70px 140px); }}
-[class*="st-key-slot_"] {{ background: rgba(11,23,38,.88); border-radius: 12px; padding: 6px 8px 8px; gap: 4px; }}
-.slot-name {{ color: #7ff0bd; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; text-align: center; }}
-[class*="st-key-slot_"] [role="group"] {{ min-height: 28px; height: 28px; background: #fff; }}
-[class*="st-key-slot_"] input {{ font-size: 12px; padding-top: 0; padding-bottom: 0; }}
-.st-key-pitch {{ gap: 8px; }}
-[class*="st-key-slot_"] {{ gap: 3px; padding: 4px 8px 6px; }}
-.tiles.line {{ display: flex; flex-wrap: wrap; }}
-.tiles.line .tile {{ display: flex; align-items: baseline; gap: 6px; padding: 3px 12px; }}
-.tiles.line .tile b {{ font-size: 16px; }}
+.st-key-pitch {{ max-width: 600px; min-height: 720px; margin: 0 auto; border-radius: 16px; padding: 18px 16px;
+  justify-content: space-between; gap: 6px; background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='white' stroke-opacity='.45' stroke-width='.5'%3E%3Crect x='2' y='2' width='96' height='126'/%3E%3Cpath d='M2 65H98'/%3E%3Ccircle cx='50' cy='65' r='12'/%3E%3Cpath d='M24 2V22H76V2M38 2V9H62V2M24 128V108H76V128M38 128V121H62V128'/%3E%3C/g%3E%3C/svg%3E"), repeating-linear-gradient(180deg, #13744c 0 60px, #0f6b47 60px 120px); }}
+[class*="st-key-slot_"] {{ background: rgba(11,23,38,.9); border-radius: 10px; padding: 4px 5px 5px; gap: 3px; }}
+.slot-name {{ color: #7ff0bd; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+[class*="st-key-slot_"] button {{ min-height: 25px; height: 25px; padding: 0 4px; border-radius: 6px; }}
+[class*="st-key-slot_"] button p {{ font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+[class*="st-key-full_"] button {{ background: #fff; font-weight: 700; }}
+[class*="st-key-free_"] button {{ background: transparent; border: 1px dashed rgba(255,255,255,.35); }}
+[class*="st-key-free_"] button p {{ color: #b9c6d8; }}
+[class*="st-key-opt_"] button {{ justify-content: flex-start; text-align: left; border-left: 5px solid {GREEN}; }}
+[class*="st-key-opt_"] button p {{ text-align: left; font-size: 13px; }}
+[class*="st-key-opt_"] button:disabled {{ border-left-color: #b8bfca; background: #eef0f4; }}
 [data-testid="stBaseButton-tertiary"] p {{ font-size: 12px; color: {MUTED}; }}
 </style>
 """

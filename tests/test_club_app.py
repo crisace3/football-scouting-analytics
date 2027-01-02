@@ -53,6 +53,16 @@ def _view(club_id, name, argument):
         from src.club.planner import planner
 
         planner(players, data.load_youth(club_id), data.load_targets(club_id))
+    elif name == "picker":
+        import streamlit as st
+
+        from src.club import planner
+
+        pool = planner.everyone(players, data.load_youth(club_id), data.load_targets(club_id))
+        st.session_state.setdefault("plan", {argument["team"]: {"formation": "4-3-3", "picks": {}},
+                                             "Juvenil A": {"formation": "4-3-3", "picks": argument["juvenil_a"]}})
+        average = players.set_index("id")[list(data.ATTRIBUTES)].mean(axis=1)
+        planner.picker(pool, average, argument["team"], "DC", ("DC1", 0))
     elif name == "comparator":
         view(players, data.load_targets(club_id))
     else:
@@ -168,18 +178,31 @@ def test_planner_excludes_players_finishing_their_cycle():
     assert {"Alevín A", "Infantil C"} <= set(infantil["equipo"]) and not infantil["equipo"].str.startswith("Cadete").any()
 
 
-def test_planner_keeps_picks_and_does_not_repeat_a_player():
+def test_planner_opens_with_empty_pitch():
     at = _page("club-ejemplo", "planner")
-    first = at.selectbox(key="pick_Juvenil A_POR1_0")
-    chosen = _pool().query("posicion == 'PORTERO' and categoria == 'Juvenil'").iloc[0]
-    first.select_index(0).run()
-    picked = at.session_state["plan"]["Juvenil A"]["picks"][("POR1", 0)]
-    assert not at.exception and picked and chosen["posicion"] == "PORTERO"
-    second = at.selectbox(key="pick_Juvenil A_POR1_1")
-    assert not any(option.startswith(_pool().loc[picked, "nombre"]) for option in second.options)
-    at.selectbox(key="plan_team").set_value("Cadete A").run()
-    at.selectbox(key="plan_team").set_value("Juvenil A").run()
-    assert at.selectbox(key="pick_Juvenil A_POR1_0").value == picked
+    assert not at.exception and len([b for b in at.button if b.key.startswith("free_")]) == 33
+
+
+def test_player_in_one_team_is_locked_in_the_others():
+    cadet = planner_module.eligible(_pool(), "Juvenil B").query("equipo == 'Cadete A'").iloc[0]
+    at = _page("club-ejemplo", "picker", {"team": "Juvenil B", "juvenil_a": {("DC1", 0): cadet["id"]}})
+    at.button_group(key="plan_from_Juvenil B").set_value(["Cadete A"]).run()
+    button = at.button(key=f"opt_{cadet['id']}")
+    assert not at.exception and button.disabled and "ya en Juvenil A" in button.label
+
+
+def test_picking_a_player_and_moving_him():
+    at = _page("club-ejemplo", "picker", {"team": "Juvenil B", "juvenil_a": {}})
+    first = next(b for b in at.button if b.key.startswith("opt_"))
+    first.click().run()
+    assert not at.exception and at.session_state["plan"]["Juvenil B"]["picks"][("DC1", 0)] == first.key[4:]
+
+
+def test_assign_never_leaves_a_player_twice():
+    plan = {"Juvenil A": {"formation": "4-3-3", "picks": {("DC1", 0): "J001"}},
+            "Juvenil B": {"formation": "4-3-3", "picks": {}}}
+    planner_module.assign(plan, "Juvenil B", ("POR1", 0), "J001")
+    assert planner_module.taken(plan) == {"J001": "Juvenil B"}
 
 
 def test_planner_save_and_restore():

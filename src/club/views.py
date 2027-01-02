@@ -282,6 +282,8 @@ def targets_page(targets):
             style.html(f'<div class="player-head"><div class="dorsal">{_age(t["nacimiento"])}</div><div>'
                        f'<div class="name">{escape(t["nombre"])}</div><div class="sub">{t["posicion"].capitalize()} · '
                        f'{t["pierna"].capitalize()} · {escape(t["procedencia"])}</div></div></div>')
+            style.html('<span class="badge titular">✅ Fichado</span>' if str(t.get("fichado", "")).upper() == "SI"
+                       else '<span class="badge suplente">👀 Ojeado, sin fichar</span>')
             style.html(_attribute_bars(t))
 
 

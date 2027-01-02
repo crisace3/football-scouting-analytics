@@ -1,7 +1,7 @@
-nombre,nacimiento,categoria,posicion,pierna,procedencia,velocidad,resistencia,fuerza,salto,remate,regate,golpeo_parado,remate_cabeza,centro
-Adrián Ejemplar Soto,2009-03-14,Juvenil,DELANTERO,DIESTRO,CD Robledal,8,7,7,8,9,6,5,8,4
-Bruno Ficticio Lara,2009-08-02,Juvenil,CENTRAL,ZURDO,UD Los Olivos,6,7,9,9,4,4,6,8,5
-Mario Muestra Vidal,2011-01-25,Cadete,EXTREMO,ZURDO,AD La Ribera,9,7,4,5,6,9,7,3,8
-Leo Inventado Ruiz,2011-06-11,Cadete,MEDIOCENTRO,DIESTRO,CF Fuenteclara,6,9,6,5,6,7,8,5,7
-Hugo Modelo Prieto,2013-02-08,Infantil,LATERAL,DIESTRO,CF Puente Viejo,8,8,5,5,4,6,5,4,8
-Iker Prueba Navas,2013-10-19,Infantil,PORTERO,DIESTRO,CD Torre Blanca,5,6,6,8,2,3,7,3,3
+nombre,nacimiento,categoria,posicion,pierna,procedencia,velocidad,resistencia,fuerza,salto,remate,regate,golpeo_parado,remate_cabeza,centro,fichado
+Adrián Ejemplar Soto,2009-03-14,Juvenil,DELANTERO,DIESTRO,CD Robledal,8,7,7,8,9,6,5,8,4,NO
+Bruno Ficticio Lara,2009-08-02,Juvenil,CENTRAL,ZURDO,UD Los Olivos,6,7,9,9,4,4,6,8,5,SI
+Mario Muestra Vidal,2011-01-25,Cadete,EXTREMO,ZURDO,AD La Ribera,9,7,4,5,6,9,7,3,8,NO
+Leo Inventado Ruiz,2011-06-11,Cadete,MEDIOCENTRO,DIESTRO,CF Fuenteclara,6,9,6,5,6,7,8,5,7,NO
+Hugo Modelo Prieto,2013-02-08,Infantil,LATERAL,DIESTRO,CF Puente Viejo,8,8,5,5,4,6,5,4,8,SI
+Iker Prueba Navas,2013-10-19,Infantil,PORTERO,DIESTRO,CD Torre Blanca,5,6,6,8,2,3,7,3,3,NO

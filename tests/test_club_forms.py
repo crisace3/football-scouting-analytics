@@ -139,3 +139,40 @@ def test_coach_sends_a_report(database, monkeypatch):
     assert not at.exception and at.success
     assert database.tables["club_match_reports"][0]["status"] == "pendiente"
     assert database.tables["club_observed_players"][0]["name"] == "Jugador Rival"
+
+
+def _coordinator_view(page):
+    from src.club import data, forms, store  # noqa: F401
+    players = data.load("club-ejemplo")[0]
+    if page == "send":
+        forms.send_page("club-ejemplo", players)
+    elif page == "inbox":
+        forms.inbox_page("club-ejemplo", players)
+    else:
+        forms.observed_page("club-ejemplo")
+
+
+def _coordinator(page):
+    return testing.AppTest.from_function(_coordinator_view, args=(page,), default_timeout=90).run()
+
+
+def test_coordinator_creates_link(database):
+    at = _coordinator("send")
+    at.button(key="create_link").click().run()
+    link = store.active_link("club-ejemplo", "Juvenil A")
+    assert not at.exception and link["token"] in at.code[0].value and len(link["pin"]) == 4
+
+
+def test_coordinator_approves_and_sees_rivals(database):
+    ids = _squad()
+    store.add_report({"club_id": "club-ejemplo", "team": "Juvenil A", "jornada": 15, "rival": "CD Rival",
+                      "condicion": "Fuera", "goals_for": 1, "goals_against": 0, "coach": "",
+                      "lineup": reports.lineup([_row(i, minutos=90) for i in ids[:11]], []),
+                      "status": "pendiente"},
+                     [{"name": "Rival Uno", "position": "Extremo", "shirt": 7, "comment": ""}])
+    seen = _coordinator("observed")
+    assert not seen.exception and seen.dataframe[0].value["Jugador"].tolist() == ["Rival Uno"]
+    at = _coordinator("inbox")
+    assert not at.exception and len(at.dataframe[0].value) == 11
+    next(b for b in at.button if b.label == "Aprobar").click().run()
+    assert not at.exception and store.reports("club-ejemplo", "aprobado")

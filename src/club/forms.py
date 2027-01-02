@@ -90,6 +90,12 @@ def match_form(link, players, matches, upcoming):
     st.rerun()
 
 
+@st.cache_resource
+def _failed_pins():
+    """Intentos fallidos por enlace, compartidos entre visitas: recargar no los borra."""
+    return {}
+
+
 def coach_page(token):
     """Lo único que ve quien entra con el enlace."""
     link = None
@@ -107,9 +113,9 @@ def coach_page(token):
                f'<div class="sub">{escape(club["name"])} · solo lo verá el coordinador</div>')
     unlocked = f"pin_ok_{token}"
     if not st.session_state.get(unlocked):
-        tries = st.session_state.get("pin_tries", 0)
-        if tries >= 5:
-            st.error("Demasiados intentos. Pide el PIN a tu coordinador.")
+        tries = _failed_pins().get(token, 0)
+        if tries >= 10:
+            st.error("Demasiados intentos. Pide a tu coordinador un enlace nuevo.")
             return
         with st.form("pin"):
             pin = st.text_input("PIN del equipo", max_chars=4, type="password")
@@ -117,7 +123,7 @@ def coach_page(token):
                 if pin == link["pin"]:
                     st.session_state[unlocked] = True
                     st.rerun()
-                st.session_state["pin_tries"] = tries + 1
+                _failed_pins()[token] = tries + 1
                 st.error("PIN incorrecto.")
         return
     if st.session_state.get("form_sent"):

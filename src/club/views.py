@@ -117,7 +117,7 @@ def _games(matches, player_id):
         call = game["Convocatoria"]
         kind = {"Titular": "titular", "Suplente": "suplente"}.get(call, "no")
         extra = f' · ⚽ {game["Goles"]}' if game["Goles"] else ""
-        extra += f' · 🅰️ {game["Asist."]}' if game["Asist."] else ""
+        extra += f' · 👟 {game["Asist."]}' if game["Asist."] else ""
         extra += {"Amarilla": " · 🟨", "Roja": " · 🟥"}.get(game["Tarjetas"], "")
         rows.append(f'<div class="game"><span class="j">J{game["J"]}</span><span>{escape(game["Rival"])}</span>'
                     f'<span class="badge {kind}">{call}</span><span><b>{game["Min"]}\'</b>{extra}</span></div>')
@@ -194,7 +194,7 @@ def squad(players, matches, upcoming, team, team_pages):
         for index, (_, p) in enumerate(members.iterrows()):
             columns[index // half].button(
                 f":green-badge[{p['dorsal']}] **{p['nombre']}**  \n"
-                f"{p['posicion'].capitalize()} · {p['minutos']}' · ⚽ {p['goles']} · 🅰️ {p['asistencias']}",
+                f"{p['posicion'].capitalize()} · {p['minutos']}' · ⚽ {p['goles']} · 👟 {p['asistencias']}",
                 key=f"pl_{p['id']}", width="stretch", type="primary" if p["id"] == selected else "secondary",
                 on_click=st.session_state.__setitem__, args=(f"sel_{team}", p["id"]),
             )

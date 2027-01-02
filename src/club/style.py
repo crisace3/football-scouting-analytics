@@ -72,6 +72,8 @@ html, body, [class*="st-"]:not([data-testid="stIconMaterial"]) {{ font-family: '
 [class*="st-key-grid"] [data-testid="stVerticalBlock"] {{ gap: 6px; }}
 [class*="st-key-pl_"] button {{ justify-content: flex-start; text-align: left; background: #fff; border: 1px solid #e3e7ee;
   border-left: 5px solid {GREEN}; border-radius: 12px; padding: 5px 12px; min-height: 50px; }}
+[class*="st-key-pl_"] button div {{ width: 100%; justify-content: flex-start; text-align: left; }}
+[class*="st-key-pl_"] [data-testid="stBaseButton-primary"] .stMarkdownBadge {{ background: {GREEN} !important; }}
 [class*="st-key-pl_"] button p {{ text-align: left; font-size: 13px; line-height: 1.35; }}
 [class*="st-key-pl_"] [data-testid="stBaseButton-primary"] {{ background: {NAVY}; border-color: {NAVY}; border-left-color: #7ff0bd; }}
 [class*="st-key-pl_"] [data-testid="stBaseButton-primary"] * {{ color: #fff !important; }}

@@ -48,14 +48,15 @@ html, body, [class*="st-"]:not([data-testid="stIconMaterial"]) {{ font-family: '
 .st-key-logout button {{ background: #c62828; border-color: #c62828; color: #fff; font-weight: 700; }}
 .st-key-logout button:hover {{ background: #a51f1f; border-color: #a51f1f; color: #fff; }}
 /* tarjetas de equipo */
-.team-head {{ border-radius: 12px; padding: 12px 14px; color: #fff; }}
+[class*="st-key-card_team"] {{ padding: 8px; gap: 2px; }}
+.team-head {{ border-radius: 12px; padding: 8px 12px; color: #fff; }}
 .team-head.juvenil {{ background: linear-gradient(135deg, {NAVY}, #173152); }}
 .team-head.cadete {{ background: linear-gradient(135deg, #0b3b33, #0f5a48); }}
 .team-head.infantil {{ background: linear-gradient(135deg, #0f6b47, #12935f); }}
 .team-head .name {{ font-size: 18px; font-weight: 800; }}
-.team-head .nums {{ display: flex; gap: 18px; margin-top: 6px; font-size: 11px; color: #cfe9dd; }}
-.team-head .nums b {{ display: block; font-size: 20px; color: #fff; }}
-.team-head .best {{ margin-top: 6px; font-size: 12px; color: #7ff0bd; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.team-head .nums {{ display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 2px; font-size: 11px; color: #cfe9dd; }}
+.team-head .nums b {{ font-size: 16px; color: #fff; margin-right: 3px; }}
+.team-head .best {{ margin-top: 2px; font-size: 12px; color: #7ff0bd; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 /* clasificaciones y listas */
 .rank {{ display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 7px 12px;
   margin-bottom: 6px; box-shadow: 0 1px 5px rgba(11,23,38,.07); }}

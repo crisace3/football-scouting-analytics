@@ -37,7 +37,7 @@ with sync_playwright() as p:
     try:
         page.locator('[data-testid="stHeader"]').get_by_text("Equipos", exact=True).click()
         shot(page, "2-desplegable")
-        page.get_by_role("link", name="Cadete A", exact=True).last.click()
+        page.get_by_text("Cadete A", exact=True).filter(visible=True).last.click()
         shot(page, "3-equipo")
         page.locator('[class*="st-key-pl_"] button').nth(4).click()
         shot(page, "3b-jugador")

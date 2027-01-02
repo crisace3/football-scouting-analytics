@@ -185,7 +185,7 @@ def picker(pool, average, team, role, slot):
         st.info("No hay ninguno que pueda estar en este equipo por edad.")
         return
     position = ROLES[role][1]
-    ordered = sorted(shown.index, key=lambda p: (p in used, pool.loc[p, "posicion"] != position,
+    ordered = sorted(shown.index, key=lambda p: (pool.loc[p, "posicion"] != position,
                                                  -average.get(p, 0), pool.loc[p, "nombre"]))
     with st.container(height=380, border=False, key="plan_list"):
         columns = st.columns(2)

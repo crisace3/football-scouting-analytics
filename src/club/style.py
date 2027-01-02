@@ -112,6 +112,7 @@ html, body, [class*="st-"]:not([data-testid="stIconMaterial"]) {{ font-family: '
 [class*="st-key-free_"] button {{ background: transparent; border: 1px dashed rgba(255,255,255,.35); }}
 [class*="st-key-free_"] button p {{ color: #b9c6d8; }}
 [class*="st-key-opt_"] button {{ justify-content: flex-start; text-align: left; border-left: 5px solid {GREEN}; }}
+[class*="st-key-opt_"] button div {{ width: 100%; justify-content: flex-start; text-align: left; }}
 [class*="st-key-opt_"] button p {{ text-align: left; font-size: 13px; }}
 [class*="st-key-opt_"] button:disabled {{ border-left-color: #b8bfca; background: #eef0f4; }}
 [data-testid="stBaseButton-tertiary"] p {{ font-size: 12px; color: {MUTED}; }}

@@ -64,7 +64,8 @@ def suggestions(players, youth, category, teams, games=None):
         percent = rank.iloc[position]
         if usual > 0 and _exceptional(p, games, note[p.id], top.iloc[position], level_above):
             level, kind = max(usual - 2, 0), "excepcional"
-            why = f"temporada sobresaliente: {figures}"
+            why = (f"temporada sobresaliente: {figures}" if p.goles + p.asistencias >= games
+                   else f"muy por encima del nivel de su equipo: {figures}")
         elif percent <= 0.25:
             level, kind = min(usual + 1, lowest), "duda"
             why = f"rendimiento bajo en el {p.equipo}: {figures}"

@@ -48,10 +48,16 @@ def everyone(players, youth, targets):
 
 
 def eligible(pool, team, include_below=True):
-    """Quién puede jugar en ese equipo: su categoría y, si se quiere, la inferior."""
+    """Su categoría y, si se quiere, los que suben: de la inferior, solo los de último año.
+
+    Así, para un juvenil entran los juveniles que siguen y todos los cadetes de hoy.
+    """
     target = team.split()[0]
-    allowed = [target, BELOW[target]] if include_below else [target]
-    return pool[pool["categoria"].isin(allowed)]
+    own = pool["categoria"] == target
+    if not include_below:
+        return pool[own]
+    older_below = (pool["categoria"] == BELOW[target]) & (pool["nacimiento"].map(year_in_category) == 2)
+    return pool[own | older_below]
 
 
 def slots(formation):

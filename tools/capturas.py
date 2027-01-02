@@ -44,6 +44,8 @@ with sync_playwright() as p:
         page.locator('[data-testid="stSelectbox"]').click()
         page.get_by_role("option", name="Juvenil B", exact=True).click()
         shot(page, "3c-selector")
+        menu(page, "Informes", "Atacantes")
+        shot(page, "4-informes")
         menu(page, "Scout", "Jugadores a firmar")
         shot(page, "6-scout")
         menu(page, "Scout", "Comparador")

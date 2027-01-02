@@ -162,7 +162,7 @@ def _pool():
 def test_planner_excludes_players_finishing_their_cycle():
     pool = _pool()
     juvenil = planner_module.eligible(pool, "Juvenil A")
-    assert set(juvenil["nacimiento"].str[:4]) == {"2009", "2010", "2011", "2012", "2013"}
+    assert set(juvenil["nacimiento"].str[:4]) == {"2009", "2010", "2011", "2012"}
     assert set(planner_module.eligible(pool, "Juvenil A", False)["categoria"]) == {"Juvenil"}
     infantil = planner_module.eligible(pool, "Infantil A")
     assert {"Alevín A", "Infantil C"} <= set(infantil["equipo"]) and not infantil["equipo"].str.startswith("Cadete").any()

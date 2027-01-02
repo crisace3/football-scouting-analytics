@@ -38,7 +38,7 @@ def _view(club_id, name, argument):
     from src.club import data, views
 
     players, matches, upcoming = data.load(club_id)
-    view = getattr(views, name)
+    view = getattr(views, name, None)
     if name == "squad":
         view(players, matches, upcoming, argument, {})
     elif name == "reports":

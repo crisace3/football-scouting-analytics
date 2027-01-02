@@ -111,6 +111,10 @@ html, body, [class*="st-"]:not([data-testid="stIconMaterial"]) {{ font-family: '
 [class*="st-key-full_"] button {{ background: #fff; font-weight: 700; }}
 [class*="st-key-free_"] button {{ background: transparent; border: 1px dashed rgba(255,255,255,.35); }}
 [class*="st-key-free_"] button p {{ color: #b9c6d8; }}
+.need {{ border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; font-size: 12px; border-left: 5px solid; }}
+.need.bad {{ background: #fbe6e6; border-color: #c62828; }}
+.need.warn {{ background: #fdf3d3; border-color: #c99a0c; }}
+.need.good {{ background: #e2f4ea; border-color: {GREEN}; }}
 [class*="st-key-opt_"] button {{ justify-content: flex-start; text-align: left; border-left: 5px solid {GREEN}; }}
 [class*="st-key-opt_"] button div {{ width: 100%; justify-content: flex-start; text-align: left; }}
 [class*="st-key-opt_"] button p {{ text-align: left; font-size: 13px; }}

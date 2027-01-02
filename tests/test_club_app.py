@@ -6,6 +6,7 @@ import pytest
 testing = pytest.importorskip("streamlit.testing.v1")
 
 from src.club import access, data  # noqa: E402
+from src.club import advice  # noqa: E402
 from src.club import planner as planner_module  # noqa: E402
 from src.club.views import LINES, last_matches  # noqa: E402
 
@@ -212,3 +213,53 @@ def test_planner_save_and_restore():
     frame = planner_module.to_frame(plan, pool)
     assert planner_module.from_frame(frame, pool, ["Juvenil A"]) == plan
     assert planner_module.from_frame(frame.assign(id="J001"), pool, ["Juvenil A"]) in ({}, {"Juvenil A": {"formation": "4-4-2", "picks": {}}})
+
+
+def _suggested(club_id="club-ejemplo"):
+    players = data.load(club_id)[0]
+    youth = data.load_youth(club_id)
+    teams = data.teams(players)
+    return players, youth, advice.suggestions(players, youth, planner_module.category, teams)
+
+
+def test_suggestions_are_advice_not_rules():
+    players, youth, suggested = _suggested()
+    current = players.set_index("id")["equipo"]
+    own = {p: s for p, s in suggested.items() if p in current.index}
+    # no todos los que pueden repetir repiten
+    assert any(s["kind"] == "duda" for s in own.values())
+    # el salto de dos escalones solo aparece como excepcional
+    for player_id, s in own.items():
+        name, letter = s["team"].split()
+        old_name, old_letter = current[player_id].split()
+        usual = min("ABC".index(old_letter) + (old_name != name), 2)
+        assert s["kind"] == "excepcional" or "ABC".index(letter) >= usual - 1
+
+
+def test_huge_season_allows_a_jump_from_c_to_a():
+    players, youth, _ = _suggested()
+    star = players[players["equipo"] == "Cadete C"].iloc[0]["id"]
+    players.loc[players["id"] == star, "goles"] = 70
+    suggested = advice.suggestions(players, youth, planner_module.category, data.teams(players), 14)
+    assert suggested[star]["kind"] == "excepcional" and suggested[star]["team"] == "Cadete A"
+
+
+def test_needs_flags_missing_position_and_weak_skill():
+    players = data.load("club-ejemplo")[0]
+    wingers = players[players["posicion"] == "EXTREMO"].head(1).assign(regate=2)
+    gaps = advice.needs(wingers, players, data.load_targets("club-ejemplo"), ["EXTREMO", "EXTREMO"])
+    assert [g["kind"] for g in gaps] == ["falta", "nivel"] and "regate" in gaps[1]["text"]
+
+
+def test_planner_notes_and_coach_are_kept_per_team_and_saved():
+    at = _page("club-ejemplo", "planner")
+    at.text_input(key="coach_Juvenil A").input("Entrenadora Ejemplo").run()
+    at.text_area(key="notes_Juvenil A").input("Falta un zurdo").run()
+    at.selectbox(key="plan_team").set_value("Cadete A").run()
+    assert not at.exception and at.text_area(key="notes_Cadete A").value == ""
+    at.selectbox(key="plan_team").set_value("Juvenil A").run()
+    assert at.text_area(key="notes_Juvenil A").value == "Falta un zurdo"
+    plan = at.session_state["plan"]
+    frame = planner_module.to_frame(plan, _pool())
+    assert planner_module.from_frame(frame, _pool(), ["Juvenil A"])["Juvenil A"] == {"formation": "4-3-3", "picks": {}, "notes": "Falta un zurdo",
+                                                                           "coach": "Entrenadora Ejemplo"}

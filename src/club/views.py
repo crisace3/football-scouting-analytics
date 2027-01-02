@@ -350,7 +350,7 @@ def navigation(players, matches, upcoming, targets, youth):
         "Análisis de vídeo": [st.Page(partial(pending, "Análisis de vídeo"), title="Vídeos", url_path="video")],
         "Partidos": [st.Page(partial(upcoming_matches, players, matches, upcoming),
                              title="Próximos partidos y horarios", url_path="partidos")],
-        "Temporada 27-28": [st.Page(partial(planner, players, youth, targets), title="Planificador",
+        "Temporada 27-28": [st.Page(partial(planner, players, youth, targets, matches), title="Planificador",
                                     url_path="temporada-27-28")],
     }
     return st.navigation(menu, position="top")

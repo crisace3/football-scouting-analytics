@@ -52,17 +52,19 @@ with sync_playwright() as p:
         shot(page, "8-partidos")
         menu(page, "Temporada 27-28", "Planificador")
         shot(page, "9-planificador")
-        for label in ("Portero 1", "Central 1", "Central 2", "Delantero 1", "Delantero 2"):
-            box = page.get_by_label(label).first
-            box.click()
+        boxes = page.locator('[class*="st-key-pick_"]')
+        print("HTML-SELECTOR", boxes.first.inner_html())
+        for slot in ("POR1_0", "DFC1_0", "DFC2_0", "DC1_0", "DC1_1"):
+            page.locator(f'[class*="{slot}"] input').first.click()
+            page.keyboard.press("ArrowDown")
+            page.wait_for_timeout(500)
             page.get_by_role("option").first.click()
             page.wait_for_timeout(2500)
-        page.get_by_label("Portero 1").first.scroll_into_view_if_needed()
+        page.locator('[class*="DC1_0"]').scroll_into_view_if_needed()
         shot(page, "9b-planificador-lleno")
-        page.get_by_label("Delantero 3").first.click()
+        page.locator('[class*="DC1_2"] input').first.click()
+        page.keyboard.press("ArrowDown")
         shot(page, "9c-opciones")
-        menu(page, "Informes", "Atacantes")
-        shot(page, "4-informes")
     except Exception as error:  # la captura del fallo ayuda a corregirlo
         print(error)
         shot(page, "error")

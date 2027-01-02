@@ -111,6 +111,14 @@ html, body, [class*="st-"]:not([data-testid="stIconMaterial"]) {{ font-family: '
 [class*="st-key-full_"] button {{ background: #fff; font-weight: 700; }}
 [class*="st-key-free_"] button {{ background: transparent; border: 1px dashed rgba(255,255,255,.35); }}
 [class*="st-key-free_"] button p {{ color: #b9c6d8; }}
+/* formulario: en el móvil las cifras van juntas bajo el jugador */
+[class*="st-key-row_"] {{ background: #fff; border-radius: 10px; padding: 4px 10px 8px; border-left: 4px solid {GREEN}; }}
+[class*="st-key-row_"] [data-testid="stNumberInput"] button {{ display: none; }}
+@media (max-width: 640px) {{
+  [class*="st-key-row_"] [data-testid="stHorizontalBlock"] {{ flex-wrap: wrap; gap: 6px; }}
+  [class*="st-key-row_"] [data-testid="stColumn"] {{ min-width: 0 !important; flex: 1 1 16% !important; width: 16% !important; }}
+  [class*="st-key-row_"] [data-testid="stColumn"]:first-child {{ flex-basis: 100% !important; width: 100% !important; }}
+}}
 .need {{ border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; font-size: 12px; border-left: 5px solid; }}
 .need.bad {{ background: #fbe6e6; border-color: #c62828; }}
 .need.warn {{ background: #fdf3d3; border-color: #c99a0c; }}

@@ -7,7 +7,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.club import data, style
+from src.club import data, forms, style
 from src.club.planner import planner
 
 DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
@@ -333,7 +333,7 @@ def pending(title):
     st.info("Esta pantalla es uno de los siguientes pasos.")
 
 
-def navigation(players, matches, upcoming, targets, youth):
+def navigation(players, matches, upcoming, targets, youth, club_id):
     """Menú superior: cada sección con su desplegable."""
     team_pages = {}
     for team in data.teams(players):
@@ -346,10 +346,15 @@ def navigation(players, matches, upcoming, targets, youth):
         "Informes": [st.Page(partial(reports, players, matches, upcoming, line), title=line,
                              url_path="informes-" + _slug(line)) for line in LINES],
         "Scout": [st.Page(partial(targets_page, targets), title="Jugadores a firmar", url_path="scout"),
-                  st.Page(partial(comparator, players, targets), title="Comparador", url_path="comparador")],
+                  st.Page(partial(comparator, players, targets), title="Comparador", url_path="comparador"),
+                  st.Page(partial(forms.observed_page, club_id), title="Vistos por entrenadores", url_path="vistos")],
         "Análisis de vídeo": [st.Page(partial(pending, "Análisis de vídeo"), title="Vídeos", url_path="video")],
         "Partidos": [st.Page(partial(upcoming_matches, players, matches, upcoming),
-                             title="Próximos partidos y horarios", url_path="partidos")],
+                             title="Próximos partidos y horarios", url_path="partidos"),
+                     st.Page(partial(forms.send_page, club_id, players), title="Formulario del entrenador",
+                             url_path="formulario"),
+                     st.Page(partial(forms.inbox_page, club_id, players), title="Partes recibidos",
+                             url_path="partes")],
         "Temporada 27-28": [st.Page(partial(planner, players, youth, targets, matches), title="Planificador",
                                     url_path="temporada-27-28")],
     }

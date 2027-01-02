@@ -20,6 +20,7 @@ jobs:
         run: |
           printf '[app]\npassword = "prueba-gestor"\n[clubs]\nclub-ejemplo = "prueba-club"\n' > .streamlit/secrets.toml
           streamlit run club_app.py --server.headless true --server.port 8501 > /tmp/app.log 2>&1 &
+          streamlit run tools/demo_form.py --server.headless true --server.port 8502 > /tmp/demo.log 2>&1 &
           sleep 12
           mkdir -p /tmp/capturas
           python tools/capturas.py /tmp/capturas
